@@ -6,7 +6,7 @@
 
 当前默认输入为 **Inception v3 原图区域 + 已有 CLIP ViT-B/16 的512维文本向量**，三折固定划分不变。先阅读 [CLIP 缓存接入说明](docs/clip_usage.md)。BERT、模拟数据与 AwA 路径保留为可选对照。
 
-**验证边界：数据/指标检查与 CUDA 网络验证分开记录；当前未运行训练或报告检索分数。** 原始公式解释仍见 [论文映射](docs/paper_mapping.md)，适配与证据范围见 [GZSL 迁移说明](docs/gzsl_migration.md)。
+**验证状态：已在物理 GPU 0 完成 MIRFlickr 第1折的1轮属性预训练＋1轮联合训练及完整库双向评价，并核验参数更新、有限值和排名重算一致。短程模型存在文本编码低多样性，完整三数据集训练尚未启动；短程指标不作为正式对比结果。** 原始公式解释仍见 [论文映射](docs/paper_mapping.md)，适配与证据范围见 [GZSL 迁移说明](docs/gzsl_migration.md)。
 
 ## 统一基准入口
 
@@ -23,7 +23,31 @@
 | `summarize_gzsl.py` | 核验条件一致后汇总三折均值 |
 | `configs/protocol_lock.json` | 锁定既有类别映射、索引和标签的 SHA-256 |
 
-统一基准入口默认 `--device cuda:1`，表示服务器物理设备编号1；单卡执行，不重映射设备。仅在本机另行运行时可显式传入 `--device cuda:0`。两条路径均不会回退 CPU。本文后续旧命令中的 `cuda:0` 仅属于原本地入口。
+已有单折入口默认 `--device cuda:1`；本轮用户已授权服务器物理 GPU 0，实际命令显式指定 `--device cuda:0`，新增一键入口固定使用 GPU 0。单卡串行，不重映射设备，不回退 CPU。
+
+## 三数据集一键训练与日志
+
+先完成编码退化问题的处置并确定正式运行设置，再执行以下入口。当前仅交付脚本，尚未启动完整训练。
+
+```bash
+bash train_all_gpu0.sh
+```
+
+使用服务器现有 `torch221` 环境，默认物理 GPU 0、32位区域码、batch 32、每折10轮属性预训练＋30轮联合训练。依次运行 MIRFlickr、COCO2017、NUS-WIDE，每套数据分别独立训练第1/2/3折并做统一库 MAP@50 双向评价，共9次训练和9次评价。脚本不修改原论文公式或根据查询指标选择模型。
+
+启动后显示 PID、总日志和输出目录，断开终端后继续运行。总日志在 `/home/gmn/logs/AG-MIH-reproduce/full_three_datasets_gpu0_<时间戳>.log`；模型和结果在 `runs/full_three_datasets_gpu0_<时间戳>/`。`PYTHON_BIN` 和 `LOG_ROOT` 可覆盖环境解释器和日志根目录。
+
+每个阶段的完整输出、命令、PID、起止时间和退出码另存 `logs/`；`run_manifest.json` 记录代码提交、配置、路径和各阶段状态；`working_tree.patch` 保留本项目已有改动快照。任一阶段失败立即停止，不继续运行后面的折或数据集。失败排查后重新运行会创建新目录，本入口不自动恢复中断训练。
+
+每折保存 `last.pt`、`train.jsonl`、评价指标、检索排名和 `evaluation/code_diagnostics.json`；编码诊断记录不同编码数和恒定位数，不用于选择检查点。每套数据完成后生成 `summary.json`，全部完成后生成 `summary_all.json`。总日志以 `SUITE_EXIT_STATUS 0` 且清单状态为 `completed` 表示完整成功。
+
+仅查看完整命令而不运行：
+
+```bash
+python run_all_gzsl.py --output runs/preview --device cuda:0
+```
+
+服务器已实测的环境为 Python 3.10、PyTorch 2.2.1+cu118、torchvision 0.17.1、NumPy 1.26.4。下方环境章节保留原目标组合的安装说明，一键脚本不会重新安装依赖或下载权重。
 
 ## 环境
 
