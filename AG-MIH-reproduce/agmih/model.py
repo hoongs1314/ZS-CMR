@@ -95,9 +95,10 @@ class AGMIH(nn.Module):
     def forward(self, instances, text_vectors):
         return [stream(instances, text_vectors, base=(i == 0)) for i, stream in enumerate(self.streams)]
 
-    def initialize_refinements(self):
-        # 原文未指定流间初始化；复制预训练基础流，之后每个流独立更新。
-        state = self.streams[0].state_dict()
+    def initialize_refinements(self, state=None):
+        # 显式状态用于对照属性阶段与对齐阶段初始化；缺省保持原调用行为。
+        if state is None:
+            state = self.streams[0].state_dict()
         for stream in self.streams[1:]:
             stream.load_state_dict(state)
             # 式 (18) 没有 HRN 的文本监督项，避免把其 TTA 当作已受训练的独立分支。

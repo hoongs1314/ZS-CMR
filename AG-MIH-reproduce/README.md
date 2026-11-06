@@ -25,6 +25,20 @@
 
 已有单折入口默认 `--device cuda:1`；本轮用户已授权服务器物理 GPU 0，实际命令显式指定 `--device cuda:0`，新增一键入口固定使用 GPU 0。单卡串行，不重映射设备，不回退 CPU。
 
+## 延后初始化的受控对照
+
+用户已批准验证“属性预训练→基础流图文对齐→复制基础流参数→联合细化”的重建方案。原 `configs/gzsl.json` 和一键完整训练入口的默认设置保留；对照完成前不自动切换正式实验设置。
+
+```bash
+python compare_refinement_init.py --device cuda:0 --output runs/init_comparison --execute
+```
+
+默认在 MIRFlickr 第1折运行1轮属性预训练、1轮基础流对齐，再从同一 `shared/alignment.pt` 分别启动两组1轮联合训练。`control` 使用属性阶段末的 CAR/TTA/ATH 初始化细化流，`delayed` 使用对齐阶段末参数；两组共享当前基础流、骨干、随机状态、样本顺序和全新 Adam 设置，细化流 TTA 仍冻结。基础流对齐阶段仅组合已有属性损失和跨模态损失，联合阶段的完整损失公式保持不变。
+
+每组初始化时记录参数摘要和随机状态摘要，逐轮记录样本顺序；`controlled_conditions.json` 核验一致性。诊断只使用固定5000条训练文本和32个训练图像，记录编码多样性及正负图文分数。固定训练结束后分别进行相同的全库评价，结果保留在 `comparison_summary.json`，不依据查询指标选轮次或调参。
+
+`configs/gzsl_delayed_short.json` 为1＋1＋1轮对照配置；`configs/gzsl_delayed.json` 为待验证后的10＋10＋20轮候选配置，阶段预算属于本项目的重建选择。`--stop-after-alignment` 保存共同前缀，`--resume-alignment` 仅恢复到联合阶段起点，不是任意中断点续训。
+
 ## 三数据集一键训练与日志
 
 先完成编码退化问题的处置并确定正式运行设置，再执行以下入口。当前仅交付脚本，尚未启动完整训练。
