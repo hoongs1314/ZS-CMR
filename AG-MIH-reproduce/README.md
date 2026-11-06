@@ -1,10 +1,29 @@
-# AG-MIH：按论文重建的 CUDA 项目
+# AG-MIH：固定三折图文 GZSL 适配
 
 论文：**Attribute-Guided Multiple Instance Hashing Network for Cross-Modal Zero-Shot Hashing**，Lingyun Song 等，IEEE TMM 25 (2023), 5305–5318，DOI：[10.1109/TMM.2022.3190222](https://doi.org/10.1109/TMM.2022.3190222)。
 
-本项目是依据正式论文重建的 PyTorch 实现，非作者源码。提供 CAR、TTA、共享模态 ATH、1 个基础流 + 4 个独立细化流、两阶段训练和 TBIR 评价。原图路径使用 Inception v3 的最后一个 Inception 模块；模拟路径直接生成区域特征，在相同尺寸的哈希网络上运行。
+本项目依据论文重建，非作者源码。当前主要入口迁移到项目提示词第14节：NUS-WIDE 21类、COCO2017 80类、MIRFlickr 24类的固定三折多标签图文基准。模型保留 CAR、TTA、共享模态 ATH 与五流结构，新增样本级文本、训练文本属性代理和双向 GZSL 评价。
 
-**交付状态：仅生成代码并做静态检查。没有安装环境、生成实验数据、运行 CUDA 检查、训练或评价，没有实验分数。** 论文中的公式歧义及本实现的具体解释见 [公式与实现对应](docs/paper_mapping.md)。尤其是独立细化流的文本对齐和最终流选择仍需作者实现进一步确认；当前代码用于可审查的复现起点。
+当前默认输入为 **Inception v3 原图区域 + 已有 CLIP ViT-B/16 的512维文本向量**，三折固定划分不变。先阅读 [CLIP 缓存接入说明](docs/clip_usage.md)。BERT、模拟数据与 AwA 路径保留为可选对照。
+
+**验证边界：数据/指标检查与 CUDA 网络验证分开记录；当前未运行训练或报告检索分数。** 原始公式解释仍见 [论文映射](docs/paper_mapping.md)，适配与证据范围见 [GZSL 迁移说明](docs/gzsl_migration.md)。
+
+## 统一基准入口
+
+先阅读 [CLIP 缓存接入说明](docs/clip_usage.md)，通用训练评价参数见 [固定基准使用说明](docs/gzsl_usage.md)。这是当前后续实验的默认路径；下面的旧模拟/AwA命令保留用于原论文路径的诊断与对照，不替代统一基准。
+
+| 文件 | 用途 |
+|---|---|
+| `check_protocol.py` | 只读核验固定文件指纹、9个划分及基础样本映射 |
+| `prepare_gzsl_clip_text.py` | 默认：核验并原样整理已有 CLIP 文本缓存，不运行编码器 |
+| `prepare_gzsl_text.py` | 可选 BERT 对照：重新编码原始文本 |
+| `train_gzsl.py` | 每折独立两阶段训练，只使用固定5000个纯已见样本 |
+| `evaluate_gzsl.py` | I2T/T2I，统一库已见/未见语义、分组诊断及独立分域对照 |
+| `run_gzsl.py` | 三折串行训练与评价；默认预览命令，`--execute` 才运行 |
+| `summarize_gzsl.py` | 核验条件一致后汇总三折均值 |
+| `configs/protocol_lock.json` | 锁定既有类别映射、索引和标签的 SHA-256 |
+
+统一基准入口默认 `--device cuda:1`，表示服务器物理设备编号1；单卡执行，不重映射设备。仅在本机另行运行时可显式传入 `--device cuda:0`。两条路径均不会回退 CPU。本文后续旧命令中的 `cuda:0` 仅属于原本地入口。
 
 ## 环境
 

@@ -1,4 +1,8 @@
+**当前文本默认改为已有 CLIP 512维缓存；原文空间区域机制及原图骨干微调保留，详见 [接入说明](clip_usage.md)。下文 BERT 描述属于此前可选配置。**
+
 # 数据契约
+
+本页适用于保留的原论文/模拟入口 `train.py`、`evaluate.py`。后续统一三折实验使用 `train_gzsl.py`、`evaluate_gzsl.py` 和 [固定基准说明](gzsl_usage.md)，直接引用已有基础数据和划分文件，不转换成这里的单标签NPZ。
 
 训练与评价使用同一份 `.npz` 归档，以 `numpy.savez_compressed` 写入，不含 pickle/object 数组。所有图像/区域、标签和样本 ID 必须按行对应。字符串用 NumPy Unicode 数组。
 

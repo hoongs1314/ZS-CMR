@@ -4,3 +4,5 @@ __pycache__/
 data/
 runs/
 torch_cache/
+weights/
+*.local.json

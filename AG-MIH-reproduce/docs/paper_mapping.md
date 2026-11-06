@@ -1,4 +1,8 @@
+**当前文本默认改为已有 CLIP 512维缓存；原文空间区域机制及原图骨干微调保留，详见 [接入说明](clip_usage.md)。下文 BERT 描述属于此前可选配置。**
+
 # 原文与实现对应
+
+本页描述保留的原论文重建路径。统一三折多标签迁移另见 [GZSL迁移说明](gzsl_migration.md)，原始公式实现没有因迁移而覆盖。
 
 依据：本地正式 IEEE TMM 14 页 PDF，印刷页码 5305–5318，DOI 10.1109/TMM.2022.3190222。已读取全文并核对 Fig. 2、核心公式页面。原材料位于 `C:\Users\27796\Zotero default\storage\MSGBJCRY\Song 等 - 2023 - Attribute-Guided Multiple Instance Hashing Network for Cross-Modal Zero-Shot Hashing.pdf`。本项目不修改 Zotero 原文件。
 

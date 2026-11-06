@@ -1,0 +1,14 @@
+{
+  "bits": 32,
+  "refinements": 4,
+  "alpha": 0.5,
+  "pseudo_threshold": 0.7,
+  "atanh_lambda": 0.01,
+  "batch_size": 32,
+  "lr": 0.001,
+  "pretrain_epochs": 10,
+  "joint_epochs": 30,
+  "max_attributes": 128,
+  "attribute_min_df": 3,
+  "attribute_max_df_ratio": 0.95
+}

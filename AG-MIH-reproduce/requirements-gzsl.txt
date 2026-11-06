@@ -1,0 +1,2 @@
+# 原有 torch/torchvision 仍使用 README 中的 CUDA 来源，不升级已有环境。
+transformers==4.51.3

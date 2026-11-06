@@ -1,0 +1,42 @@
+{
+  "version": "project_section14_gzsl_v2_locked_20261106",
+  "datasets": {
+    "nuswide": {
+      "files_sha256": {
+        "classes.json": "f852f797b8f91757031db45572cd9d7550992940252b596d693ee848986e7bcd",
+        "labels_task.npy": "09ab2f51a9240ef623b9b384ce5fd6bc2124a23fd37bda5ec330cc0055e91d88",
+        "protocol.json": "c59654f82abae5876ee103adf2dbc9eb62d9466e22aae363536538c404c0bb56",
+        "report.json": "a789c59e52de9a025a20451b2a61f85534b37b739f59fc30838bf7fdcf8db6ba",
+        "fold_1.npz": "be91e862cc4148b2be1025155402164d637fbeb0d69d073150b2bddb35fdfc48",
+        "fold_2.npz": "c28f1dc5f449ff65cfb8e1b5d4df5132c2bc1904f179017e781d8f72ec1eb6b3",
+        "fold_3.npz": "acf2b545aa87eca53ef032bd3e1e9c33a1266191b7026ab6d1a6154a79dc270b"
+      },
+      "text_source_sha256": {
+        "tags_1k.npy": "d5255aa2d01ae5ce9c7a8e2a668bf8902840bb2126a0d6336c15d2f9de3b9474",
+        "tag_vocabulary.json": "328cc49ad2cc4a17576127ad169194b3cc686ab5ecf621bf0b4b52e5cada6790"
+      }
+    },
+    "coco2017": {
+      "files_sha256": {
+        "classes.json": "efcbb5c21741f5e7722efcdd012bd86f0ec66270ae98615db6c56f381123fc5b",
+        "labels_task.npy": "4061c93f8a660890db4a199c82467a59f25bb145d2f919d09ce9e7ee26cdd810",
+        "protocol.json": "fbd67de9326988d9d1c251a5a69245c4c2ec41b003387565051f272ba283fb76",
+        "report.json": "c1247d0805fae05c5267f02e7bda9e6dfdbf2c8bf35eaf24ef853d1e242c4a9d",
+        "fold_1.npz": "6b4d2523d51c72763906ad71d2acd90d29c644baeb350acfe401cbf964ba9ab5",
+        "fold_2.npz": "4249bfa4d3aa3e7572d99129d6ef482d2da4872e654a1c068deece9cff927c45",
+        "fold_3.npz": "24761243a0e875066073c0c149cce146f05e03048d7e882055fc9e5e45e76c7d"
+      }
+    },
+    "mirflickr": {
+      "files_sha256": {
+        "classes.json": "b71f06acfa52469f1a6365dafc295bcd5877352518726d1b6562f4e418474885",
+        "labels_task.npy": "46613d910c89b634f8909de25fae6dc4424267b6f1d73e74867addf5227e5589",
+        "protocol.json": "e2d214aaabb640677d2b6b035b36dbf89ed695430edbadc1f1047596f3bf2412",
+        "report.json": "14dd53a0f29e35d858efa62b0faf4ef2fe898a63b7a1e68510ee7a669cb316da",
+        "fold_1.npz": "5b139639205bb4c5e6fa89bf2cc056343885f3190283817ea5d604966adbe1eb",
+        "fold_2.npz": "ba99baa34f8bed023eb5834e331f21ed73d17cc2613f143292656094bd9dec31",
+        "fold_3.npz": "d5d6a80d32d92c32425ebc830f95a401e1c6c5c79385b2f0b3a9dd8c125d73c6"
+      }
+    }
+  }
+}
