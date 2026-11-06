@@ -88,10 +88,18 @@ def inspect_batch(model, batch, seen, prototypes, similarity, device):
     de_gradient = gradient(losses['de_4'], ath)
     same_gradient = gradient(same_loss, ath)
     different_gradient = gradient(different_loss, ath)
+    valid_pair = (~empty)[:, :, None] & (~empty)[:, None, :]
+    valid_loss = (element * valid_pair).sum((1, 2)).mean()
+    unsupported_loss = (element * ~valid_pair).sum((1, 2)).mean()
+    valid_gradient = gradient(valid_loss, ath)
+    unsupported_gradient = gradient(unsupported_loss, ath)
+    assert torch.allclose(valid_gradient + unsupported_gradient, de_gradient, rtol=1e-4, atol=1e-4)
     # 只作为已有公式的测量探针，绝不加到训练目标或执行参数更新。
     probe = paired_intermodal_loss(h, output['text_hash'], labels)
     probe_gradient = gradient(probe, ath)
     att_car, de_car = gradient(losses['att_4'], car), gradient(losses['de_4'], car)
+    valid_car = gradient(valid_loss, car)
+    unsupported_car = gradient(unsupported_loss, car)
     h_gradient = torch.autograd.grad(losses['de_4'], h, retain_graph=True)[0]
     image_codes = (h.detach() >= 0).to(torch.int8).flatten(0, 1)
     _, counts = torch.unique(image_codes, dim=0, return_counts=True)
@@ -108,6 +116,18 @@ def inspect_batch(model, batch, seen, prototypes, similarity, device):
                        'images_single_pseudo_class': (category.max(1).values == category.min(1).values).sum().item(),
                        'same_class_pair_fraction': same.float().mean().item()},
             'decorrelation': {'attribute_cosine': stats(cos), 'modified_cosine': stats(modified),
+                              'pair_evidence_decomposition': {
+                                  'valid_pair_fraction': valid_pair.float().mean().item(),
+                                  'valid_loss': valid_loss.item(), 'unsupported_loss': unsupported_loss.item(),
+                                  'valid_ath_gradient_norm': valid_gradient.norm().item(),
+                                  'unsupported_ath_gradient_norm': unsupported_gradient.norm().item(),
+                                  'valid_vs_unsupported_ath_cosine': cosine(valid_gradient, unsupported_gradient),
+                                  'valid_vs_alignment_ath_cosine': cosine(valid_gradient, probe_gradient),
+                                  'unsupported_vs_alignment_ath_cosine': cosine(unsupported_gradient, probe_gradient),
+                                  'valid_car_gradient_norm': valid_car.norm().item(),
+                                  'unsupported_car_gradient_norm': unsupported_car.norm().item(),
+                                  'valid_car_vs_att_cosine': cosine(valid_car, att_car),
+                                  'unsupported_car_vs_att_cosine': cosine(unsupported_car, att_car)},
                               'same_pair_loss': same_loss.item(), 'different_pair_loss': different_loss.item(),
                               'ath_gradient_norm': de_gradient.norm().item(),
                               'same_pair_ath_gradient_norm': same_gradient.norm().item(),
