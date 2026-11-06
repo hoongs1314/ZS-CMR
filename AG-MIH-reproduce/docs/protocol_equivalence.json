@@ -1,0 +1,1123 @@
+{
+  "checked_date": "2026-11-06",
+  "datasets": {
+    "mirflickr": {
+      "class_mapping_equal": true,
+      "labels_file_equal": true,
+      "all_fold_arrays_equal": true,
+      "array_digests": {
+        "1": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "9eca55bc66d49178b81f87741cee9f9c75cbcaceddf1b3e9e33e6565af7289e2"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "da12da0b6505d8f2aa2a00a40f66c1804c0f494ff2fc8e9f2bfe6bb199e12511"
+          },
+          "gallery": {
+            "shape": [
+              18483
+            ],
+            "dtype": "int64",
+            "values_sha256": "e6986d336c01e11eae446118f82fc6930595661c9c3dd9c6cd9e82439d3fe75f"
+          },
+          "seen_columns": {
+            "shape": [
+              16
+            ],
+            "dtype": "int64",
+            "values_sha256": "12c0f582d9789f4ca52d2ea7fb67789a51a3007b6c501794b9c42b7cd51e2817"
+          },
+          "unseen_columns": {
+            "shape": [
+              8
+            ],
+            "dtype": "int64",
+            "values_sha256": "3aa4281e1f240db09ef2c3e49f384ae951a882a812b9dc996b6d5b226957ba77"
+          },
+          "eligible": {
+            "shape": [
+              22483
+            ],
+            "dtype": "int64",
+            "values_sha256": "371ea7024b2515cc823a928cdedaf05d98032cb752e69be946041a4914e4f13a"
+          },
+          "pool_seen_only": {
+            "shape": [
+              11077
+            ],
+            "dtype": "int64",
+            "values_sha256": "11713a7e4c396a064c55667aff11da7d4af7599c51115f7e89bceded4ba758de"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              1684
+            ],
+            "dtype": "int64",
+            "values_sha256": "a09bb7819b2b50f8913d257c739922f20db32bc4618d602b9fb81f5bb6f692bc"
+          },
+          "pool_mixed": {
+            "shape": [
+              9722
+            ],
+            "dtype": "int64",
+            "values_sha256": "070669ee20f0288fd3986d9143e993cd5fa2427fffb11ef51999a717e216f349"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "264c34073b3185f7bdbc1cd4d44895f120236b794990d426b5aae87b509c959f"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "89c32d930d5afc23651aaeb6372ca526a1a04153048618e9deb383eba710a0b5"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              9077
+            ],
+            "dtype": "int64",
+            "values_sha256": "88f8d95b9bd18f8d66886fe68d9563f63010c1654d7b85a2a970b222d8e14db5"
+          },
+          "query_unseen_only": {
+            "shape": [
+              285
+            ],
+            "dtype": "int64",
+            "values_sha256": "762c2098dba84d6bd90dac392c6678fb865e569fba0729d58b7b37dee426fff7"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              1399
+            ],
+            "dtype": "int64",
+            "values_sha256": "2d3b4a9b92c391587904fc0468735c7b683931a51f39deaa06f1c0f54b90bd22"
+          },
+          "query_mixed": {
+            "shape": [
+              1715
+            ],
+            "dtype": "int64",
+            "values_sha256": "f5f069c71f1254ad9751234e7654e5e48d9f28392e674d1a12a138b223cb1ddd"
+          },
+          "gallery_mixed": {
+            "shape": [
+              8007
+            ],
+            "dtype": "int64",
+            "values_sha256": "0a723510c68b4be180e254ed423d961aa68e2f61333978cf12e1308751b8b547"
+          }
+        },
+        "2": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "2939f69a482f93308868832d09d20548b55269a7ac233e7f1c3cff68927e192b"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "9bb0ec67ee17d1c2829a9c11c9f843a83551acfe7f5d374853abb2a049d2fcf6"
+          },
+          "gallery": {
+            "shape": [
+              18483
+            ],
+            "dtype": "int64",
+            "values_sha256": "688673f43d49ab6badd7fee50dd24d15368c1787bafe05acd78be47b3ee63e87"
+          },
+          "seen_columns": {
+            "shape": [
+              16
+            ],
+            "dtype": "int64",
+            "values_sha256": "217cba83759e1f04eb72e331ffdf554052a0913f307b6f83b3c0cc03b9253582"
+          },
+          "unseen_columns": {
+            "shape": [
+              8
+            ],
+            "dtype": "int64",
+            "values_sha256": "c73f9d5c122d0c4f7646e5b43f6f8fae1811e6664d8c163638782d221303af3c"
+          },
+          "eligible": {
+            "shape": [
+              22483
+            ],
+            "dtype": "int64",
+            "values_sha256": "371ea7024b2515cc823a928cdedaf05d98032cb752e69be946041a4914e4f13a"
+          },
+          "pool_seen_only": {
+            "shape": [
+              8340
+            ],
+            "dtype": "int64",
+            "values_sha256": "1ba1fe73d04fa3b5bafd7a5111ca7c2bda0b53209e2d496443e95a4840fedf15"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              5918
+            ],
+            "dtype": "int64",
+            "values_sha256": "78190b3f05206d9c517b16105b4f00aacef6765b1b0095277aab13a9b4aacb47"
+          },
+          "pool_mixed": {
+            "shape": [
+              8225
+            ],
+            "dtype": "int64",
+            "values_sha256": "fd58f76911634dcd0ba9e2cd8afc440b55aa8c75c318e22454106a9b303ba2e6"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "1ab03d391944bf747b2e3e3b4c755de0d8ff68e2e0b78783d52a581983b15ab5"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "1aa71a843dd14b82ef2adb93a4defb38e8c1a84f428e966105fb1ca609bed219"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              6340
+            ],
+            "dtype": "int64",
+            "values_sha256": "fb4c2bb476300539e900c5df2459e9bab8af57bd618ed59572f5ca88c399e30a"
+          },
+          "query_unseen_only": {
+            "shape": [
+              841
+            ],
+            "dtype": "int64",
+            "values_sha256": "1ac57aa4032f9ac37d90f88ae4db4ccd387f353d95019c76c4b56f3d1bd90e87"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              5077
+            ],
+            "dtype": "int64",
+            "values_sha256": "5bd249e0e8c8d2d32aadc13e5ba35bf95fbece5642bde5acd699dc6515ec1804"
+          },
+          "query_mixed": {
+            "shape": [
+              1159
+            ],
+            "dtype": "int64",
+            "values_sha256": "d93439f3835e3b762e328d6407b3541351b9f090a17e998d348cdcf8895b43d2"
+          },
+          "gallery_mixed": {
+            "shape": [
+              7066
+            ],
+            "dtype": "int64",
+            "values_sha256": "e9aa484604d6ecf777feff0812d381d4dcf97f6c6afac6edfa5534ee0a3aecc5"
+          }
+        },
+        "3": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "7e0f561e35baf916ee5e8c20d29012921d09b3b6613b7c30308109c5a7b22502"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "97bbeda07545153d751d0fe9a3eb2afed7953b6a6f9417985d99905841aa221d"
+          },
+          "gallery": {
+            "shape": [
+              18483
+            ],
+            "dtype": "int64",
+            "values_sha256": "d0c729944e5605a25c0b696169aae4b8e2503960ec14dbb9d231e206dd9d9c70"
+          },
+          "seen_columns": {
+            "shape": [
+              16
+            ],
+            "dtype": "int64",
+            "values_sha256": "2c21846ac30332011d429494345c943fe5e21e3b4d94f36be60b2577677006bd"
+          },
+          "unseen_columns": {
+            "shape": [
+              8
+            ],
+            "dtype": "int64",
+            "values_sha256": "facecb9f6837d819f46e214d1a5ad9ba0d6538cb109656b826c008a2d6a6a3f4"
+          },
+          "eligible": {
+            "shape": [
+              22483
+            ],
+            "dtype": "int64",
+            "values_sha256": "371ea7024b2515cc823a928cdedaf05d98032cb752e69be946041a4914e4f13a"
+          },
+          "pool_seen_only": {
+            "shape": [
+              9590
+            ],
+            "dtype": "int64",
+            "values_sha256": "6bd4bf254028ecebd9ed9e3a8b8ced3d5de297744d969c0ad4e3933da13a6c1a"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              2012
+            ],
+            "dtype": "int64",
+            "values_sha256": "acda767a40f200c79ee18719f4b48fc15d25b3b917ff9a8b0c8da9b151c72852"
+          },
+          "pool_mixed": {
+            "shape": [
+              10881
+            ],
+            "dtype": "int64",
+            "values_sha256": "fe7b62410a4f03e6eabcf5411db00d0c8f2fa2a10ea65a9ca724dbc8c55cfeb6"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "7d91ab73caa728a69b439fa58beade60c63a2051234ab37eb53baba7f0a999ad"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "53da2d4e660c1a8b73b2fe6be53c3b2585583a14addef11710c5caf82ae8b4af"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              7590
+            ],
+            "dtype": "int64",
+            "values_sha256": "8576ec95eaa7d8ba026e505a1daee715b298d1dfe2ccc2e80ff4eb3b560b70de"
+          },
+          "query_unseen_only": {
+            "shape": [
+              305
+            ],
+            "dtype": "int64",
+            "values_sha256": "cb358fdd8c4b9e3c7737b8c60da75eb6ca1569186b090cb950c5e491819b7734"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              1707
+            ],
+            "dtype": "int64",
+            "values_sha256": "cfb0fc10df45b52e646d57d52475adaa9368288ad0d4d92ae433827bb0b6bbde"
+          },
+          "query_mixed": {
+            "shape": [
+              1695
+            ],
+            "dtype": "int64",
+            "values_sha256": "e3d06d578fcdda1461f4fa490ee74d482e4eecc174819dd99e37a752be9942bc"
+          },
+          "gallery_mixed": {
+            "shape": [
+              9186
+            ],
+            "dtype": "int64",
+            "values_sha256": "5cdb119de854b2956591ed802bbb5691fec38bd84fae8f4f2785d9e4384b526d"
+          }
+        }
+      },
+      "local_files_sha256": {
+        "classes.json": "b71f06acfa52469f1a6365dafc295bcd5877352518726d1b6562f4e418474885",
+        "labels_task.npy": "46613d910c89b634f8909de25fae6dc4424267b6f1d73e74867addf5227e5589",
+        "protocol.json": "e2d214aaabb640677d2b6b035b36dbf89ed695430edbadc1f1047596f3bf2412",
+        "report.json": "14dd53a0f29e35d858efa62b0faf4ef2fe898a63b7a1e68510ee7a669cb316da",
+        "fold_1.npz": "5b139639205bb4c5e6fa89bf2cc056343885f3190283817ea5d604966adbe1eb",
+        "fold_2.npz": "ba99baa34f8bed023eb5834e331f21ed73d17cc2613f143292656094bd9dec31",
+        "fold_3.npz": "d5d6a80d32d92c32425ebc830f95a401e1c6c5c79385b2f0b3a9dd8c125d73c6"
+      },
+      "server_files_sha256": {
+        "classes.json": "fe0fd0ba4e427e5ae0d3bb3e24d7e71504399e3fd4d78dc660fd77ecf165594b",
+        "labels_task.npy": "46613d910c89b634f8909de25fae6dc4424267b6f1d73e74867addf5227e5589",
+        "protocol.json": "18e33cffc95b1bb788d1ed3b46b214941415eebc40acc50340123c4e05b17463",
+        "report.json": "6a2a6a32aa9e7f565ff675567989db8f541b91c861f49fbd6e5d7c71bd9b8704",
+        "fold_1.npz": "96c3f54ef8e95af6295958ed3108c45ebc3a8f23b9b0cee5dd72b572ba66b59e",
+        "fold_2.npz": "b38ec86cb40b96ecc3fc4d714d0ac95447d422464f9f3157cc9342cc6ee5903e",
+        "fold_3.npz": "ca6a90c1d5205c118bd2dac0d1752f23a3e1233e27fdaea3d7881770ed5abdf4"
+      },
+      "protocol_metadata_differences": [
+        "runtime",
+        "base_directory"
+      ],
+      "nonconsumed_source_file_differences": []
+    },
+    "coco2017": {
+      "class_mapping_equal": true,
+      "labels_file_equal": true,
+      "all_fold_arrays_equal": true,
+      "array_digests": {
+        "1": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "58a7d331bc0bacff746cbe658aa096310a9b2f04d3adb1b8c4b00692e1f82c5b"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "813ec6a222e2bbcffbe316c21dd6cda3fefff9ce71b3a48fdfb37c2e91f0fabc"
+          },
+          "gallery": {
+            "shape": [
+              118218
+            ],
+            "dtype": "int64",
+            "values_sha256": "f7cd711a48e596fd50ff156be8e498ef32fbe369cb2f8e58b1bfa1d187309a92"
+          },
+          "seen_columns": {
+            "shape": [
+              53
+            ],
+            "dtype": "int64",
+            "values_sha256": "501de0e94211e28a50902d868664c96fb0240208a06d18aef90c214838391cd2"
+          },
+          "unseen_columns": {
+            "shape": [
+              27
+            ],
+            "dtype": "int64",
+            "values_sha256": "911cd62d71673b34e45f6d3490a5ec3af18a832213f9adfb28b8ddd779f57e65"
+          },
+          "eligible": {
+            "shape": [
+              122218
+            ],
+            "dtype": "int64",
+            "values_sha256": "fe3bd15a4673768edaad96c031a182427a8311a2393f09597ea876dbb10b4c84"
+          },
+          "pool_seen_only": {
+            "shape": [
+              45713
+            ],
+            "dtype": "int64",
+            "values_sha256": "b926f90f57c7533950666c854374a3e1a1eb7505b499d6a611eea576a60f63c7"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              13499
+            ],
+            "dtype": "int64",
+            "values_sha256": "d0827ba791c265c08a7a99e8752daf020f31a836a9666b28f6fe65f88754bee2"
+          },
+          "pool_mixed": {
+            "shape": [
+              63006
+            ],
+            "dtype": "int64",
+            "values_sha256": "0986aec54edc0b8e91b78e76818611c6b0af4bc52a8b1d4f9a0e80872658d297"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "c11807c88e9aeaab8b3bc343825e8af7be5e20e5ff4fc2e2ba1d73d838246b23"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "7e2655b6c5860adc2cd5511ba8f7cf354ac87b756407113f09a1495665b9cdea"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              43713
+            ],
+            "dtype": "int64",
+            "values_sha256": "a3f9f658c9887c2d9ea873758a1fc87def71bd6b0f706176a3ad51d1b10f947c"
+          },
+          "query_unseen_only": {
+            "shape": [
+              346
+            ],
+            "dtype": "int64",
+            "values_sha256": "1152e6f08b5ea08e30cc0a689aa52993faa5566b7f600508ec18c700d7e828bf"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              13153
+            ],
+            "dtype": "int64",
+            "values_sha256": "fca226b312db6d4a6ba9755a4be747a56cbcf3bb09acd4b238766e4debda5069"
+          },
+          "query_mixed": {
+            "shape": [
+              1654
+            ],
+            "dtype": "int64",
+            "values_sha256": "28eaec7aa853f5b44d5c66137c95d4ceffe43a9dfba224d7efa4367af2166694"
+          },
+          "gallery_mixed": {
+            "shape": [
+              61352
+            ],
+            "dtype": "int64",
+            "values_sha256": "f83b22c34428e722194aea355c6e4c90245bc2cf23a3a0cc383d6c2c29a949e6"
+          }
+        },
+        "2": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "2734bb6f21139012d8dd854411b174ddc5190f04c904d7655d9fe55957a625b1"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "b1f001525142961a630b6d0f843ed3e9e7e073a78cf1f76cf2e6d54e7d9215c9"
+          },
+          "gallery": {
+            "shape": [
+              118218
+            ],
+            "dtype": "int64",
+            "values_sha256": "70364669f379cba572710061b7930c96ca528eaa9e8c4ba6c8720cb7c73a9e2e"
+          },
+          "seen_columns": {
+            "shape": [
+              53
+            ],
+            "dtype": "int64",
+            "values_sha256": "8360d670ff15e41283b0c271afb1634729060ee13fcefd6cabc554a300524151"
+          },
+          "unseen_columns": {
+            "shape": [
+              27
+            ],
+            "dtype": "int64",
+            "values_sha256": "dbe48db9ac57edf9664d6c52e9bcc97c5c7c211793d92859fbd118584a22706b"
+          },
+          "eligible": {
+            "shape": [
+              122218
+            ],
+            "dtype": "int64",
+            "values_sha256": "fe3bd15a4673768edaad96c031a182427a8311a2393f09597ea876dbb10b4c84"
+          },
+          "pool_seen_only": {
+            "shape": [
+              30017
+            ],
+            "dtype": "int64",
+            "values_sha256": "066f65dc965170738969d52d28e12fb0ad5d5684ad7ad66b50406a5588acc6f1"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              15350
+            ],
+            "dtype": "int64",
+            "values_sha256": "1fa76032befe37cf8b7c0b726734e5a4340e2bd9d477231d4f9f7784d8c5355a"
+          },
+          "pool_mixed": {
+            "shape": [
+              76851
+            ],
+            "dtype": "int64",
+            "values_sha256": "5a561ecd900edde26f4c895cbdd1d99ba0f52a41e3c27b0dda3a260d74300ea1"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "c54519723f6aa0a088037f3eea2da857778910017586b78aed566f45e39ccbfd"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "86d8b8287c35a123adc867c085ca7f2078a70d32437247d79394d3ea38ee7fd4"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              28017
+            ],
+            "dtype": "int64",
+            "values_sha256": "55843ce120f23e5bd6b4a8c1d7bb5d21546237e053be43f60eb7112288712023"
+          },
+          "query_unseen_only": {
+            "shape": [
+              347
+            ],
+            "dtype": "int64",
+            "values_sha256": "4050dd6101c173a7e247d9e8f7fe4572e141b7640a514c78f04f1e8906474c6c"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              15003
+            ],
+            "dtype": "int64",
+            "values_sha256": "49b3b61fb3464f0d0f48adf69a45de7f138d6194d69eea3570a81f4177e3dccb"
+          },
+          "query_mixed": {
+            "shape": [
+              1653
+            ],
+            "dtype": "int64",
+            "values_sha256": "20e36a71d76524b4119e4582f12f168df2ba153f5117c40d0662284db2d39230"
+          },
+          "gallery_mixed": {
+            "shape": [
+              75198
+            ],
+            "dtype": "int64",
+            "values_sha256": "9f46b818a783344db4eb35c8f86010ea018048907d73091ac8bc3f9223f9d616"
+          }
+        },
+        "3": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "2d9ec8d00b4dda4ef1ad4c501b50551e427af995dcff0a552b74ad565d2b7313"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "2e09a0f3ac21076f7842fe921322e004e5aa9dd7a0c911b8ed590008fa1f50bd"
+          },
+          "gallery": {
+            "shape": [
+              118218
+            ],
+            "dtype": "int64",
+            "values_sha256": "57a13b8027293a876650f13d65cabf6745c9b0f0f4777c63dcbb5d23e752858c"
+          },
+          "seen_columns": {
+            "shape": [
+              54
+            ],
+            "dtype": "int64",
+            "values_sha256": "ea730636b1da2022d1ea9e43d01ec262fb3ab2647790f069405124b7962176fc"
+          },
+          "unseen_columns": {
+            "shape": [
+              26
+            ],
+            "dtype": "int64",
+            "values_sha256": "b9a2245e0925cc74249296b5cb636abc841e9a6176fca6701751a01516cf2f9f"
+          },
+          "eligible": {
+            "shape": [
+              122218
+            ],
+            "dtype": "int64",
+            "values_sha256": "fe3bd15a4673768edaad96c031a182427a8311a2393f09597ea876dbb10b4c84"
+          },
+          "pool_seen_only": {
+            "shape": [
+              56205
+            ],
+            "dtype": "int64",
+            "values_sha256": "0902b99fe4040361be4e01d0971bf249b759534e96304a17303736d76507fc98"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              10034
+            ],
+            "dtype": "int64",
+            "values_sha256": "c55f0d487a15379372bc318524eceb00305445262ad0b27d5ac3247c8d7c34d9"
+          },
+          "pool_mixed": {
+            "shape": [
+              55979
+            ],
+            "dtype": "int64",
+            "values_sha256": "f3bfdc25347525fb7ddc7fb0d9e9e92ee9d61e106881b9c99a89f4d53984ff48"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "c6a4cc7e74e0cc145569009f93de8c034e13087a0f3a98489c3952874469c2a7"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "2031c2f1d1ea10b7ee7d397efa79bf03ccf6f45ae65927c37cf0bb2ae1a87cf6"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              54205
+            ],
+            "dtype": "int64",
+            "values_sha256": "b6f88908bf860140426a06d6f2cf86f26521dd47cd57b8d8a496aed5f1eb52ee"
+          },
+          "query_unseen_only": {
+            "shape": [
+              314
+            ],
+            "dtype": "int64",
+            "values_sha256": "06e106adbf10ab8055dc2e46a8f13f63f4942462cdb8497f0a3706aa0b7e1f5d"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              9720
+            ],
+            "dtype": "int64",
+            "values_sha256": "f4f58240629e99ca3ae16494ea23c9d4ff4268c3ab0cc78a89fd6ea57ad97d54"
+          },
+          "query_mixed": {
+            "shape": [
+              1686
+            ],
+            "dtype": "int64",
+            "values_sha256": "75a42a2e4c33846b6885a62b18d87a2daaaf92836e48aede1157f921cf81d7a9"
+          },
+          "gallery_mixed": {
+            "shape": [
+              54293
+            ],
+            "dtype": "int64",
+            "values_sha256": "764485871cf4d80b6a61d17688c7d17fc355498105ad3c1ba962d45f785d95cb"
+          }
+        }
+      },
+      "local_files_sha256": {
+        "classes.json": "efcbb5c21741f5e7722efcdd012bd86f0ec66270ae98615db6c56f381123fc5b",
+        "labels_task.npy": "4061c93f8a660890db4a199c82467a59f25bb145d2f919d09ce9e7ee26cdd810",
+        "protocol.json": "fbd67de9326988d9d1c251a5a69245c4c2ec41b003387565051f272ba283fb76",
+        "report.json": "c1247d0805fae05c5267f02e7bda9e6dfdbf2c8bf35eaf24ef853d1e242c4a9d",
+        "fold_1.npz": "6b4d2523d51c72763906ad71d2acd90d29c644baeb350acfe401cbf964ba9ab5",
+        "fold_2.npz": "4249bfa4d3aa3e7572d99129d6ef482d2da4872e654a1c068deece9cff927c45",
+        "fold_3.npz": "24761243a0e875066073c0c149cce146f05e03048d7e882055fc9e5e45e76c7d"
+      },
+      "server_files_sha256": {
+        "classes.json": "515afd034b2133c62e18f43953f14cea709c278e8cfaa1227c996cb92361c18c",
+        "labels_task.npy": "4061c93f8a660890db4a199c82467a59f25bb145d2f919d09ce9e7ee26cdd810",
+        "protocol.json": "40d7fba8a7e2ef379601f39c99b3ff1c5084fd2411ff1281b6d99dc40474160d",
+        "report.json": "600f3bde756750abed024a67851727f1e6e65193da6fbd9061eeae6fb9a731df",
+        "fold_1.npz": "d4375b1b81f532f908996af9d7d71cfc9de38fd82ee563e4229a648c3441b902",
+        "fold_2.npz": "cffde2a45d34f550e31aa14f9fdf10895f1e0a64e7eb835b33d02bb55ab4931e",
+        "fold_3.npz": "143c3b09c0123c2d9212ef2b815ec2cd286ae79683053779fcdcb196e6f116bb"
+      },
+      "protocol_metadata_differences": [
+        "runtime",
+        "base_directory"
+      ],
+      "nonconsumed_source_file_differences": []
+    },
+    "nuswide": {
+      "class_mapping_equal": true,
+      "labels_file_equal": true,
+      "all_fold_arrays_equal": true,
+      "array_digests": {
+        "1": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "95fac8b2861dcbeabae87c2a74b93df3fff6b36d8c959bb4ea408e6e3f06913d"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "50ca128f27e736a97c28cc3f5108554d9f841b16a8555b882afd2a1ca2cc6ee9"
+          },
+          "gallery": {
+            "shape": [
+              186421
+            ],
+            "dtype": "int64",
+            "values_sha256": "ed5629c3411a6689002c96093ddd41794f5bcd2d7afc30f8721f5a3d22c4578f"
+          },
+          "seen_columns": {
+            "shape": [
+              14
+            ],
+            "dtype": "int64",
+            "values_sha256": "35a71718d5bd8b3635c69e008e744ced50278c4c199c36ea05c21f3da0c8fba4"
+          },
+          "unseen_columns": {
+            "shape": [
+              7
+            ],
+            "dtype": "int64",
+            "values_sha256": "81845a01dafa45c9b26e10a7af52a92e8604d5d8ef690f1e3ccdcfe3b5c6ae98"
+          },
+          "eligible": {
+            "shape": [
+              190421
+            ],
+            "dtype": "int64",
+            "values_sha256": "2d318e75ac44a42aa26f9915ab7efdce984227c3015bc4bc2b16630d6a87cb43"
+          },
+          "pool_seen_only": {
+            "shape": [
+              75571
+            ],
+            "dtype": "int64",
+            "values_sha256": "0a4ac8803fa983ce4b48d212545d6a5adaffcf53e3c31df45c4fcfae97981213"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              35026
+            ],
+            "dtype": "int64",
+            "values_sha256": "f4bc2f5190d26fa0aeef95c92bf2945dfd2404c01edbb179829387f5d761c496"
+          },
+          "pool_mixed": {
+            "shape": [
+              79824
+            ],
+            "dtype": "int64",
+            "values_sha256": "9498383fc91d7a621957f8d6a3b48eb793228640c3c952a5f7de56c6ce743c1f"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "3a40317b58020c1983a5e51b18d6827a0ba568fe4bfbfd094e823e9d2eade66e"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "3f8e6eef0496f393a32ee0f1caa2b23247b158e2815dfedfd4036d17f606f601"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              73571
+            ],
+            "dtype": "int64",
+            "values_sha256": "33da5a1c6284de8fa62b0558c8e06be6981bb47c1f56f7c46c3bce619919b4db"
+          },
+          "query_unseen_only": {
+            "shape": [
+              635
+            ],
+            "dtype": "int64",
+            "values_sha256": "de8406b48123c2582eb7563f617daa5a1507f721e07b03560ebfebd4e4af9cde"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              34391
+            ],
+            "dtype": "int64",
+            "values_sha256": "a8d3832a81ab263838a0e26862fafa10f7712c320f381591076972c93e09855a"
+          },
+          "query_mixed": {
+            "shape": [
+              1365
+            ],
+            "dtype": "int64",
+            "values_sha256": "880cba7447787375e9bc33ae811cea725eb4d7b2d3ce7f0f1f3ea1cc0f522014"
+          },
+          "gallery_mixed": {
+            "shape": [
+              78459
+            ],
+            "dtype": "int64",
+            "values_sha256": "0e0ddb63be9c50a27f149c1bb0bee70907f3e8c58aae96c1f79012a6ee80c608"
+          }
+        },
+        "2": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "8b8300c4119a4b7e8a3c5ab4dfd3e9b449861c6f3692ae4fe48479099ea7f38e"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "71398768733bbe2c5c475d4c3316a8660aaf4f92567cfb761966baab6a5eb925"
+          },
+          "gallery": {
+            "shape": [
+              186421
+            ],
+            "dtype": "int64",
+            "values_sha256": "c8002e888d0d627def188197e1dd69d31df7a9cde25a7de9bb533f94fba72d88"
+          },
+          "seen_columns": {
+            "shape": [
+              14
+            ],
+            "dtype": "int64",
+            "values_sha256": "45cc3aaeab34ab841cded6b9112e93fc0016ce3549cf3cb2ee0abc4faa238068"
+          },
+          "unseen_columns": {
+            "shape": [
+              7
+            ],
+            "dtype": "int64",
+            "values_sha256": "d611dfd21083595c6fe9b32dcedb3e6323523bb087a847b27a429f6c5626dfef"
+          },
+          "eligible": {
+            "shape": [
+              190421
+            ],
+            "dtype": "int64",
+            "values_sha256": "2d318e75ac44a42aa26f9915ab7efdce984227c3015bc4bc2b16630d6a87cb43"
+          },
+          "pool_seen_only": {
+            "shape": [
+              98004
+            ],
+            "dtype": "int64",
+            "values_sha256": "4cc143add35ebcd6263cf1a65c4773b60b2a40330d6669c6a78bb6fdf51525e3"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              41198
+            ],
+            "dtype": "int64",
+            "values_sha256": "f9b75c6e319a6d708e81db1160c653972f4f8d0167aba1ae22c4695efdfc689f"
+          },
+          "pool_mixed": {
+            "shape": [
+              51219
+            ],
+            "dtype": "int64",
+            "values_sha256": "fad4a80be8bae0c15c94a3a5764fca83031c610355f400736796f1ca867fabb1"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "1a8c2774a3223afe2d23a831aa02861827ab8eb8dd5dd5dc04e35c4bb913da33"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "dc694a73d2bbf0ff4d19f92a3a9c43458bf8580f477280d3433f204d2c8b93c5"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              96004
+            ],
+            "dtype": "int64",
+            "values_sha256": "900615f451621dde9a731216709aa4debdf4f67d1b0f24fa99d1e1d39bbb6a0e"
+          },
+          "query_unseen_only": {
+            "shape": [
+              873
+            ],
+            "dtype": "int64",
+            "values_sha256": "df7ba48522945a6c27ea7ae20349662b329d844052ee76196375fa583afcbe35"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              40325
+            ],
+            "dtype": "int64",
+            "values_sha256": "c5d0823afe732e2283b8122f19746e7ff5f51f751940c4034862348b461edc46"
+          },
+          "query_mixed": {
+            "shape": [
+              1127
+            ],
+            "dtype": "int64",
+            "values_sha256": "4a6548381ed5389383a8430b827b65d0359d7ba816bfe851ae0fff774f98970d"
+          },
+          "gallery_mixed": {
+            "shape": [
+              50092
+            ],
+            "dtype": "int64",
+            "values_sha256": "7d52c3ff15105f58d80c4ba9b3afee4469c5b128e9bdb4f4e9fdba7a6dd4c3d7"
+          }
+        },
+        "3": {
+          "train": {
+            "shape": [
+              5000
+            ],
+            "dtype": "int64",
+            "values_sha256": "9fb7723a9e669cf6a63f75ccb636d733d716e94161875146a1a244ca8f022375"
+          },
+          "query": {
+            "shape": [
+              4000
+            ],
+            "dtype": "int64",
+            "values_sha256": "a4d87a4e75b0fdbbf1906edc4b3b68c7175434adc440457ca7539ea2894db1c8"
+          },
+          "gallery": {
+            "shape": [
+              186421
+            ],
+            "dtype": "int64",
+            "values_sha256": "5d2074b242ca7f449d0a9a3e535aaa8845cf1fca27c6c0bd84ec5f37abdbc81b"
+          },
+          "seen_columns": {
+            "shape": [
+              14
+            ],
+            "dtype": "int64",
+            "values_sha256": "8d6386596e4beae87c4c1f35717ed59d15725eff8bd3521b8bb4f8608bc2afdd"
+          },
+          "unseen_columns": {
+            "shape": [
+              7
+            ],
+            "dtype": "int64",
+            "values_sha256": "2f7e04fc8a59e850e8fd0e5e69600f848c4508066cbd85d13caee9bc9518e288"
+          },
+          "eligible": {
+            "shape": [
+              190421
+            ],
+            "dtype": "int64",
+            "values_sha256": "2d318e75ac44a42aa26f9915ab7efdce984227c3015bc4bc2b16630d6a87cb43"
+          },
+          "pool_seen_only": {
+            "shape": [
+              86733
+            ],
+            "dtype": "int64",
+            "values_sha256": "deefe586fd53820ecbb90195e2d37dffc807f8dba65990e45af2fc36ec322474"
+          },
+          "pool_unseen_only": {
+            "shape": [
+              21915
+            ],
+            "dtype": "int64",
+            "values_sha256": "aee1e6255d139590d5e034577d195eef6c674a128fd20230a170cfc1a31ff62b"
+          },
+          "pool_mixed": {
+            "shape": [
+              81773
+            ],
+            "dtype": "int64",
+            "values_sha256": "4887ed5e116a775adc5b1ee5c0d8ce6801897f9fdb248d0b83cd1c7b80f646d1"
+          },
+          "query_with_unseen": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "73f846f3385e31f0594ae72c70db292b63634908068c9c8f4338658031628ccc"
+          },
+          "query_seen_only": {
+            "shape": [
+              2000
+            ],
+            "dtype": "int64",
+            "values_sha256": "e41244fe0ab0ef8d424a95fd655674b4e2711572f8d8ebe9bca092684cf70cfe"
+          },
+          "gallery_seen_only": {
+            "shape": [
+              84733
+            ],
+            "dtype": "int64",
+            "values_sha256": "b8b62971a712e6e215c1a5fdb5badc864a27ab57d7a4298d9b9a95f8e600865b"
+          },
+          "query_unseen_only": {
+            "shape": [
+              457
+            ],
+            "dtype": "int64",
+            "values_sha256": "5e4e203bab18aa006e3a6cd4ea49055bb3705e3cda82ac04ff9e150be0b85fb3"
+          },
+          "gallery_unseen_only": {
+            "shape": [
+              21458
+            ],
+            "dtype": "int64",
+            "values_sha256": "0bf0a9a531a7dd22ecc4b947ca4780d44410c0db90d0fcb5e34923b1698f807b"
+          },
+          "query_mixed": {
+            "shape": [
+              1543
+            ],
+            "dtype": "int64",
+            "values_sha256": "62708c2836a30d91af77d9e537f9a77930dde464f8dd61d4fd49e213ba7778cf"
+          },
+          "gallery_mixed": {
+            "shape": [
+              80230
+            ],
+            "dtype": "int64",
+            "values_sha256": "daff32ded466b6b9cc202b3dd97f64c73e8dba7cec15f2f915bfe9b90996aec2"
+          }
+        }
+      },
+      "local_files_sha256": {
+        "classes.json": "f852f797b8f91757031db45572cd9d7550992940252b596d693ee848986e7bcd",
+        "labels_task.npy": "09ab2f51a9240ef623b9b384ce5fd6bc2124a23fd37bda5ec330cc0055e91d88",
+        "protocol.json": "c59654f82abae5876ee103adf2dbc9eb62d9466e22aae363536538c404c0bb56",
+        "report.json": "a789c59e52de9a025a20451b2a61f85534b37b739f59fc30838bf7fdcf8db6ba",
+        "fold_1.npz": "be91e862cc4148b2be1025155402164d637fbeb0d69d073150b2bddb35fdfc48",
+        "fold_2.npz": "c28f1dc5f449ff65cfb8e1b5d4df5132c2bc1904f179017e781d8f72ec1eb6b3",
+        "fold_3.npz": "acf2b545aa87eca53ef032bd3e1e9c33a1266191b7026ab6d1a6154a79dc270b"
+      },
+      "server_files_sha256": {
+        "classes.json": "425326bb31d1f8c028a0a7d0bccc797acadbc49087ab8502a17f690f59fc0cd3",
+        "labels_task.npy": "09ab2f51a9240ef623b9b384ce5fd6bc2124a23fd37bda5ec330cc0055e91d88",
+        "protocol.json": "09681e7bc6df1796c10a044a40ba2ec0cac95967fa36b0719f20393cf746bec1",
+        "report.json": "898114cc9a80756973107dd2ae18efbf7424b7bcae876d1ab1b9e850152267db",
+        "fold_1.npz": "c073a8dd72d4287a526c97499bf45e55fd22f6b8568212065cd911c3cbefb091",
+        "fold_2.npz": "04dc5fc3b12b95ff8eed4e48b38b0580030cf9dd8fbcbd5b6c226c1f06a738c6",
+        "fold_3.npz": "be99dc572f195f90f711ec52d1b3697878ba4f4c4a4a08c3ca294bb673318a7d"
+      },
+      "protocol_metadata_differences": [
+        "runtime",
+        "base_directory"
+      ],
+      "nonconsumed_source_file_differences": [
+        "texts.jsonl"
+      ]
+    }
+  }
+}

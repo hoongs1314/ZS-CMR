@@ -13,7 +13,9 @@ CLIP_SHA = '5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f'
 
 def check_source(meta, report, bundle):
     n = len(bundle['split']['eligible'])
-    require(meta['dataset'] == bundle['dataset'], 'CLIP 缓存数据集不匹配')
+    # 基础工具使用 coco，任务入口使用 coco2017；年份由下面的完整来源/划分指纹锁定。
+    names = (bundle['dataset'], 'coco') if bundle['dataset'] == 'coco2017' else (bundle['dataset'],)
+    require(meta['dataset'] in names, 'CLIP 缓存数据集不匹配')
     require(meta['weight_sha256'] == CLIP_SHA, 'CLIP 权重版本不匹配')
     require(meta['base_sha256'] == bundle['base_sha256'], 'CLIP 基础数据指纹不匹配')
     expected = {k: v for k, v in bundle['sha256'].items() if k != 'report.json'}

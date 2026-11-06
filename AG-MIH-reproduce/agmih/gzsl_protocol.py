@@ -37,7 +37,8 @@ def load_protocol(dataset, splits, fold):
     root = Path(splits)
     lock = read_json(LOCK_PATH)["datasets"][dataset]
     actual = {name: digest(root / name) for name in FIXED_FILES}
-    require(actual == lock["files_sha256"], "固定划分文件 SHA-256 不一致；禁止静默替换或重生成")
+    accepted = [lock["files_sha256"], *lock.get("verified_equivalent_files_sha256", [])]
+    require(actual in accepted, "固定划分文件 SHA-256 不一致；禁止静默替换或重生成")
     protocol, classes = read_json(root / "protocol.json"), read_json(root / "classes.json")
     report = read_json(root / "report.json")
     labels = np.load(root / "labels_task.npy", allow_pickle=False)
