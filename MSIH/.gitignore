@@ -3,3 +3,8 @@ __pycache__/
 /runs/
 /feature_prep/weights/
 /feature_prep/*.log
+
+# 作者协议的机器专用配置与数据；共享示例配置正常提交。
+/config/common_config.local.yaml
+/config/common_config_generalization.local.yaml
+/data/author_features/

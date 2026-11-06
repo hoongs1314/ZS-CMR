@@ -1,0 +1,22 @@
+{
+  "visual_dim": 64,
+  "text_dim": 48,
+  "attributes": 16,
+  "seen_classes": 8,
+  "unseen_classes": 4,
+  "instances": 16,
+  "bits": 16,
+  "refinements": 4,
+  "alpha": 0.5,
+  "pseudo_threshold": 0.7,
+  "atanh_lambda": 0.01,
+  "batch_size": 16,
+  "lr": 0.001,
+  "pretrain_epochs": 2,
+  "joint_epochs": 2,
+  "active_attributes": 4,
+  "train_per_class": 8,
+  "gallery_per_class": 16,
+  "background_fraction": 0.2,
+  "noise": 0.08
+}

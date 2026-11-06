@@ -1,0 +1,17 @@
+{
+  "visual_dim": 2048,
+  "text_dim": 1000,
+  "attributes": 85,
+  "seen_classes": 40,
+  "unseen_classes": 10,
+  "instances": 64,
+  "bits": 64,
+  "refinements": 4,
+  "alpha": 0.5,
+  "pseudo_threshold": 0.7,
+  "atanh_lambda": 0.01,
+  "batch_size": 32,
+  "lr": 0.001,
+  "pretrain_epochs": 10,
+  "joint_epochs": 30
+}

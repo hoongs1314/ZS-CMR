@@ -7,6 +7,8 @@ import torch.nn.functional as F
 
 from collections import OrderedDict
 import pickle
+from pathlib import Path
+from dataset.load_data import read_yaml
 import numpy as np
 
 from models.transformer import TransformerEncoderLayerwithAttn, TransformerEncoderwithAttn
@@ -430,7 +432,8 @@ class ImgNet(nn.Module):
         self.alpha = math.pow((1.0 * epoch + 1.0), 0.5)
         
     def load_word_embedding(self):
-        file_path = f'/data/wbw/clip_data/raw_split_f/raw/{self.args.DATASET_NAME}/{self.args.DATASET_NAME}_tags_feat.pkl'
+        config = read_yaml('config/common_config.yaml')
+        file_path = Path(config['paths']['word_embedding_root']) / self.args.DATASET_NAME / f'{self.args.DATASET_NAME}_tags_feat.pkl'
         with open(file_path, 'rb') as file:
             return pickle.load(file)
     
@@ -681,7 +684,8 @@ class TxtNet(nn.Module):
         # return txt_hash_tokens, None
     
     def load_word_embedding(self):
-        file_path = f'/data/wbw/clip_data/raw_split_f/raw/{self.args.DATASET_NAME}/{self.args.DATASET_NAME}_tags_feat.pkl'
+        config = read_yaml('config/common_config.yaml')
+        file_path = Path(config['paths']['word_embedding_root']) / self.args.DATASET_NAME / f'{self.args.DATASET_NAME}_tags_feat.pkl'
         with open(file_path, 'rb') as file:
             return pickle.load(file)
 

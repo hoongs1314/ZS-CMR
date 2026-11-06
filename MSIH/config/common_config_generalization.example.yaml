@@ -1,5 +1,5 @@
 MIRFlickr:
-  root: /data/wbw/clip_data/raw_split_f_G/MIRFlickr/Generalization_6/
+  root: data/author_features/generalization/MIRFlickr/Generalization_6/
   source:
     image:
       feature: MIRFlickr_feature_image.pkl
@@ -28,7 +28,7 @@ MIRFlickr:
     label: MIRFlickr_label.pkl
 
 NUSWIDE:
-  root: /data/wbw/clip_data/raw_split_f_G/NUSWIDE/Generalization_6/
+  root: data/author_features/generalization/NUSWIDE/Generalization_6/
   source:
     image:
       feature: NUSWIDE_feature_image.pkl
@@ -78,7 +78,7 @@ NUSWIDE:
       attn: NUSWIDE_attn_text_chunk_3.pkl
   
 MSCOCO:
-  root: /data/wbw/clip_data/raw_split_f_G/MSCOCO/Generalization_6/
+  root: data/author_features/generalization/MSCOCO/Generalization_6/
   source:
     image:
       feature: MSCOCO_feature_image.pkl
@@ -121,5 +121,3 @@ MSCOCO:
       attn: MSCOCO_attn_image_chunk_2.pkl
     text:
       attn: MSCOCO_attn_text_chunk_2.pkl
-
-  

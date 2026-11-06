@@ -1,5 +1,11 @@
+# 路径相对于 MSIH 工作目录；按实际数据位置修改本地配置。
+paths:
+  raw_dataset_root: data/author_features/raw_dataset_split
+  split_index_root: data/author_features/raw_dataset_split/split_index
+  word_embedding_root: data/author_features/word_embeddings
+
 MIRFlickr:
-  root: /data/wbw/clip_data/raw_split_f/MIRFlickr/
+  root: data/author_features/closed_set/MIRFlickr/
   image:
     feature: MIRFlickr_feature_image.pkl
     mlp: MIRFlickr_mlp_image.pkl
@@ -14,7 +20,7 @@ MIRFlickr:
   label: MIRFlickr_label.pkl
   
 NUSWIDE:
-  root: /data/wbw/clip_data/raw_split_f/NUSWIDE/
+  root: data/author_features/closed_set/NUSWIDE/
   image:
     feature: NUSWIDE_feature_image.pkl
     mlp: NUSWIDE_mlp_image.pkl
@@ -50,7 +56,7 @@ NUSWIDE:
       attn: NUSWIDE_attn_text_chunk_3.pkl
   
 MSCOCO:
-  root: /data/wbw/clip_data/raw_split_f/MSCOCO/
+  root: data/author_features/closed_set/MSCOCO/
   image:
     feature: MSCOCO_feature_image.pkl
     mlp: MSCOCO_mlp_image.pkl
@@ -78,5 +84,3 @@ MSCOCO:
       attn: MSCOCO_attn_image_chunk_2.pkl
     text:
       attn: MSCOCO_attn_text_chunk_2.pkl
-
-  

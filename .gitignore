@@ -1,42 +1,118 @@
-
-# 本地环境、缓存和编辑器配置
+# Python 字节码和工具缓存（适用于任意层级）
 __pycache__/
 *.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.ipynb_checkpoints/
+.cache/
+
+# 虚拟环境与本地依赖
 .venv/
 venv/
+env/
+ENV/
+.env/
+.conda/
+__pypackages__/
+
+# 构建、打包与测试产物
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# 编辑器与操作系统本地文件
 .idea/
 .vscode/
-.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# 本地配置；共享配置、依赖清单和示例配置仍保留
 .env
 .env.*
 !.env.example
 !.env.template
+*.local.json
+*.local.yaml
+*.local.yml
 
-# 数据、权重和实验输出
+# 训练输出、实验跟踪与日志（适用于每篇论文的子目录）
+runs/
+run/
+outputs/
+output/
+logs/
+log/
+wandb/
+mlruns/
+mlartifacts/
+lightning_logs/
+tensorboard/
+tb_logs/
+ray_results/
+*.log
+*.log.*
+events.out.tfevents.*
+
+# 模型权重与检查点
 checkpoints/
+checkpoint/
+ckpts/
+weights/
 pretrained/
 pretrained_models/
-weights/
-logs/
-runs/
-outputs/
-wandb/
 *.pt
 *.pth
 *.ckpt
 *.safetensors
+*.onnx
+*.keras
 *.h5
 *.hdf5
+*.data-?????-of-?????
+
+# 大型数据、特征和序列化缓存
+# 不整体忽略 data/、dataset/ 或 models/，这些目录可能包含源码。
+/datasets/
+**/data/raw/
+**/data/processed/
+**/data/features/
+**/data/downloads/
 *.npy
 *.npz
 *.mat
 *.pkl
 *.pickle
-*.log
-events.out.tfevents.*
+*.tfrecord
+*.tfrecords
+
+# 下载包与临时文件
 *.zip
 *.tar
 *.tar.gz
 *.tgz
 *.7z
 *.rar
+*.tmp
+*.temp
+*.part
+*.partial
+
+# 保留 JSON/YAML/TXT/CSV、文档图片和 results/，便于提交配置、划分及结果表。
+# 不全局忽略 *.gz 或 *.bin，避免隐藏 tokenizer 词表等必要资源。
+# 若确需提交被忽略的小型必要文件，请添加精确的例外规则。

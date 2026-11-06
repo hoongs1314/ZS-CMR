@@ -1,0 +1,5 @@
+# CUDA 版 torch 和 torchvision 按 README 中的官方索引命令先安装。
+torch==2.7.0
+torchvision==0.22.0
+numpy==2.2.6
+Pillow==11.2.1

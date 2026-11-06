@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import numpy as np
 import pickle
 import yaml
@@ -6,12 +7,14 @@ import torch
 import re
 
 def read_yaml(file_path):
-    with open(file_path, 'r') as file:
-        try:
-            data = yaml.safe_load(file)
-            return data
-        except yaml.YAMLError as e:
-            print(e)
+    # 优先使用机器本地配置；未配置时读取仓库中的相对路径示例。
+    config_path = Path(__file__).resolve().parents[1] / file_path
+    local_path = config_path.with_name(config_path.stem + '.local.yaml')
+    example_path = config_path.with_name(config_path.stem + '.example.yaml')
+    config_path = local_path if local_path.is_file() else example_path
+    with config_path.open('r', encoding='utf-8') as file:
+        return yaml.safe_load(file)
+
 
 def load_pickle(file_path):
     with open(file_path, 'rb') as file:
@@ -23,8 +26,7 @@ def save_pickle(data, file_path):
         
 def load_dataset_path(dataset_name:str = 'MIRFlickr'):
     common_config = read_yaml('config/common_config.yaml') 
-    root = '/data/wbw/clip_data/raw_dataset_split/'
-    # root = '/home/wbw/clip_data/raw_dataset_split/'
+    root = common_config['paths']['raw_dataset_root']
     file_path = os.path.join(root, dataset_name, 'instance')
     file_name = sorted(os.listdir(file_path))
     file_paths = [os.path.join(file_path, file) for file in file_name]
@@ -32,8 +34,7 @@ def load_dataset_path(dataset_name:str = 'MIRFlickr'):
 
 def load_split_index(dataset_name:str = 'MIRFlickr', folder_num:int = 3, folder_type:str = 'train'):
     common_config = read_yaml('config/common_config.yaml') 
-    root = '/data/wbw/clip_data/raw_dataset_split/split_index/'
-    # root = '/home/wbw/clip_data/raw_dataset_split/split_index/'
+    root = common_config['paths']['split_index_root']
     file_path = os.path.join(root, f'{dataset_name}_folders_{folder_num}_{folder_type}.pkl')
     split_index = load_pickle(file_path)
     return split_index
@@ -41,7 +42,7 @@ def load_split_index(dataset_name:str = 'MIRFlickr', folder_num:int = 3, folder_
 
 def load_dataset_bow(dataset_name:str = 'MIRFlickr', file_type:str = 'feature', data_type:str = 'train', modal:str = None):
     common_config = read_yaml('config/common_config.yaml')
-    root = '/data/wbw/clip_data/raw_dataset_split/'
+    root = common_config['paths']['raw_dataset_root']
     file_path = os.path.join(root, dataset_name, 'instance')
     file_name = sorted(os.listdir(file_path))
     file_paths = [os.path.join(file_path, file) for file in file_name]
@@ -182,7 +183,8 @@ def load_dataset_chunk(dataset_name:str = 'NUSWIDE', file_type:str = 'attn', dat
         return data_img, data_txt
     
 def load_dataset_filepath(dataset_name:str = 'NUSWIDE', file_type:str = 'image'):
-    folder_path = f'/data/wbw/clip_data/raw_dataset_split/{dataset_name}/image'
+    common_config = read_yaml('config/common_config.yaml')
+    folder_path = os.path.join(common_config['paths']['raw_dataset_root'], dataset_name, 'image')
     files = [f for f in os.listdir(folder_path) if f.endswith('.npy')]
     pass
     

@@ -1,5 +1,4 @@
 import os
-# os.environ['CUDA_VISIBLE_DEVICES'] = '2'
 import re
 from http import HTTPStatus
 import argparse
@@ -10,6 +9,7 @@ import torch
 
 def parse_args():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--device", default="cuda:1", help="物理 CUDA 设备，例如 cuda:1")
     parser.add_argument("--cfg", default="configs", type=str)
     parser.add_argument("--SEED", default=2024, type=int)
     parser.add_argument("--ROOT", default='', type=str)
@@ -52,7 +52,7 @@ def parse_args():
     parser.add_argument("--SMAP_Topk", default=50, type=int, help='50')
     parser.add_argument("--Recall_Topk_Ratio", default=0.125, type=float, help='') 
     
-    parser.add_argument("--RESULT_SAVE_PATH", default='/data/wbw/TCMH_97/results/sens/hmt', type=str, help='') 
+    parser.add_argument("--RESULT_SAVE_PATH", default='outputs/author_protocol', type=str, help='')
     parser.add_argument("--GLOBAL_CONCAT", default='False', type=str, help='') 
     parser.add_argument("--GLOBAL_CONCAT_Learned", default='False', type=str, help='')
     parser.add_argument("--HARD_MASK", default='True', type=str, help='')
@@ -76,6 +76,8 @@ def parse_args():
     return args
 
 def main(args):
+    # 作者训练器中的 .cuda() 沿用这里选择的物理设备。
+    torch.cuda.set_device(args.device)
     set_seed(seed=2024)
     # logger, stream_log, txt_log = get_logger()
     if args.Trainer_Type == 'Trainer_g_folder':
@@ -86,58 +88,6 @@ def main(args):
     
     trainer.train()
     pass
-
-def get_args_parser():
-    parser = argparse.ArgumentParser("Completeness part", add_help=False)
-
-    # Model parameters
-    parser.add_argument(
-        "--model",
-        default="ViT-B-16",
-        type=str,
-        metavar="MODEL",
-        help="Name of model to use",
-    )
-    parser.add_argument(
-        "--text_descriptions",
-        # default="image_descriptions_general",
-        default="google_3498_english",
-        type=str,
-        help="name of the evalauted text set",
-    )
-    parser.add_argument(
-        "--text_outsummary",
-        default="head_description_summary",
-        type=str,
-        help="The folder with the text files",
-    )
-    parser.add_argument(
-        "--text_outscores",
-        default="head_description_scores",
-        type=str,
-        help="The folder with the text files",
-    )
-    parser.add_argument(
-        "--root", type=str, default="/data/WangBoWen/TCMH/text_span", help="project root"
-    )
-    parser.add_argument(
-        "--dataset", type=str, default="MIRFlickr", help="MIRFlickr, NUSWIDE or MSCOCO"
-        # "--dataset", type=str, default="MSCOCO", help="MIRFlickr, NUSWIDE or MSCOCO"
-    )
-    parser.add_argument(
-        "--num_of_last_layers",
-        type=int,
-        default=4,
-        help="How many attention layers to replace.",
-    )
-    parser.add_argument(
-        "--texts_per_head",
-        type=int,
-        default=5,
-        help="The number of text examples per head.",
-    )
-    parser.add_argument("--device", default="cuda:0", help="device to use for testing")
-    return parser 
 
 if __name__ == '__main__':
 
