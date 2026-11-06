@@ -34,7 +34,7 @@ python -B prepare_gzsl_clip_text.py --dataset nuswide --base /home/gmn/datasets/
 
 本路径依赖 PyTorch、torchvision、NumPy、Pillow；无需安装 transformers 或下载 BERT。沿用兼容的现有 CUDA 环境，不因整理文本更换 PyTorch。
 
-2026-11-06 读取服务器 `torch221` 环境包元数据为 torch 2.2.1+cu118、torchvision 0.17.1+cu118、NumPy 2.2.6、Pillow 11.2.1。实际导入 PyTorch 已报告 `Failed to initialize NumPy: _ARRAY_API not found`，因此该环境尚不能用于本项目训练；NumPy 文件整理可独立完成。环境未调整，GPU网络未执行。
+2026-11-06 经用户授权，服务器 `torch221` 已从被 pip 覆盖的 NumPy 2.2.6 恢复为 Conda NumPy 1.26.4。保持 torch 2.2.1+cu118、torchvision 0.17.1+cu118、Pillow 11.2.1 及其他依赖版本不变。`pip check` 无冲突，NumPy/PyTorch 双向数组转换和物理 GPU 1 的最小张量运算通过，13项数据与指标测试通过。未运行神经网络前向/反向、训练或正式评价。
 
 服务器统一入口默认物理 `cuda:1`，参数是设备编号，不是GPU数量。不设置 CUDA_VISIBLE_DEVICES；不可用时停止，不回退CPU。
 
@@ -53,3 +53,5 @@ python run_gzsl.py --paths configs/paths.server.json --dataset mirflickr --outpu
 本地与服务器代码通过 Git 提交同步，只提交本项目改动。服务器已有未提交的 `requirements.txt` 保留；不提交特征、权重、原始数据或运行产物。数据转换输出留在 `/home/gmn/datasets`，不进入代码仓库。
 
 2026-11-06 已核对本地/服务器三套类别映射和九折全部索引数组（含顺序、形状、类型）一致，任务标签文件也逐字节一致；NPZ/JSON 序列化与运行路径信息造成文件 SHA 差异。锁文件保留本地指纹并增加这套经过核验的服务器完整文件指纹，未知指纹仍拒绝。证据见 `protocol_equivalence.json`。NUS 的 `texts.jsonl` 指纹也不同，但实际使用的 `tags_1k.npy`、`tag_vocabulary.json` 指纹一致；本路径只从这两个结构化文件取得 NUS 文本，未替换原文件。COCO 缓存内部标识 `coco` 对应任务标识 `coco2017`，同时严格核对年份对应的来源及划分指纹。
+
+服务器 `torch221` 已有兼容 PyTorch，保留其本地 requirements.txt 中移除 torch/torchvision 固定版本的修改；不要用原论文对照环境的版本清单重装整个服务器环境。NumPy统一固定为1.26.4。

@@ -9,7 +9,7 @@
 沿用已有兼容环境，无需为迁移重装原有包。新建环境时完整命令为：
 
 ```bash
-conda create -n agmih python=3.10 numpy=2.2.6 pillow=11.2.1 pip -c conda-forge -y
+conda create -n agmih python=3.10 numpy=1.26.4 pillow=11.2.1 pip -c conda-forge -y
 conda activate agmih
 python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu126
 python -m pip install -r requirements-gzsl.txt

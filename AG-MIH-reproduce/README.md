@@ -30,7 +30,7 @@
 所有命令均在本项目根目录执行，使用独立 Conda 环境。Python 3.10、PyTorch 2.7.0、torchvision 0.22.0 是本项目的目标组合；本次未验证 CUDA 运行兼容性。以下官方 CUDA 12.6 wheel 同时适用于 Windows/Linux，显卡驱动需支持相应运行时。
 
 ```bash
-conda create -n agmih python=3.10 numpy=2.2.6 pillow=11.2.1 pip -c conda-forge -y
+conda create -n agmih python=3.10 numpy=1.26.4 pillow=11.2.1 pip -c conda-forge -y
 conda activate agmih
 python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu126
 python -m pip check
