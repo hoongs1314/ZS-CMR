@@ -1,0 +1,5 @@
+nohup sh ./scripts/msih_generalization_nuswide.sh > ./logs/msih_generalization_nuswide.log 2>&1 &
+
+nohup sh ./scripts/msih_generalization_mscoco.sh > ./logs/msih_generalization_mscoco.log 2>&1 &
+
+

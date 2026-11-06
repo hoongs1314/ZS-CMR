@@ -1,0 +1,125 @@
+MIRFlickr:
+  root: /data/wbw/clip_data/raw_split_f_G/MIRFlickr/Generalization_6/
+  source:
+    image:
+      feature: MIRFlickr_feature_image.pkl
+      mlp: MIRFlickr_mlp_image.pkl
+      cls_attn: MIRFlickr_cls_attn_image.pkl
+      attn: MIRFlickr_attn_image.pkl
+    text:
+      feature: MIRFlickr_feature_text.pkl
+      bow: MIRFlickr_bow.pkl
+      mlp: MIRFlickr_mlp_text.pkl
+      cls_attn: MIRFlickr_cls_attn_text.pkl
+      attn: MIRFlickr_attn_text.pkl
+    label: MIRFlickr_label.pkl
+  target:
+    image:
+      feature: MIRFlickr_feature_image.pkl
+      mlp: MIRFlickr_mlp_image.pkl
+      cls_attn: MIRFlickr_cls_attn_image.pkl
+      attn: MIRFlickr_attn_image.pkl
+    text:
+      feature: MIRFlickr_feature_text.pkl
+      bow: MIRFlickr_bow.pkl
+      mlp: MIRFlickr_mlp_text.pkl
+      cls_attn: MIRFlickr_cls_attn_text.pkl
+      attn: MIRFlickr_attn_text.pkl
+    label: MIRFlickr_label.pkl
+
+NUSWIDE:
+  root: /data/wbw/clip_data/raw_split_f_G/NUSWIDE/Generalization_6/
+  source:
+    image:
+      feature: NUSWIDE_feature_image.pkl
+      mlp: NUSWIDE_mlp_image.pkl
+      cls_attn: NUSWIDE_cls_attn_image.pkl
+      attn: NUSWIDE_attn_image.pkl
+    text:
+      feature: NUSWIDE_feature_text.pkl
+      bow: NUSWIDE_bow.pkl
+      mlp: NUSWIDE_mlp_text.pkl
+      cls_attn: NUSWIDE_cls_attn_text.pkl
+      attn: NUSWIDE_attn_text.pkl
+    label: NUSWIDE_label.pkl
+  target:
+    image:
+      feature: NUSWIDE_feature_image.pkl
+      mlp: NUSWIDE_mlp_image.pkl
+      cls_attn: NUSWIDE_cls_attn_image.pkl
+      attn: NUSWIDE_attn_image.pkl
+    text:
+      feature: NUSWIDE_feature_text.pkl
+      bow: NUSWIDE_bow.pkl
+      mlp: NUSWIDE_mlp_text.pkl
+      cls_attn: NUSWIDE_cls_attn_text.pkl
+      attn: NUSWIDE_attn_text.pkl
+    label: NUSWIDE_label.pkl
+  
+  chunk0:
+    image:
+      attn: NUSWIDE_attn_image_chunk_0.pkl
+    text:
+      attn: NUSWIDE_attn_text_chunk_0.pkl
+  chunk1:
+    image:
+      attn: NUSWIDE_attn_image_chunk_1.pkl
+    text:
+      attn: NUSWIDE_attn_text_chunk_1.pkl
+  chunk2:
+    image:
+      attn: NUSWIDE_attn_image_chunk_2.pkl
+    text:
+      attn: NUSWIDE_attn_text_chunk_2.pkl
+  chunk3:
+    image:
+      attn: NUSWIDE_attn_image_chunk_3.pkl
+    text:
+      attn: NUSWIDE_attn_text_chunk_3.pkl
+  
+MSCOCO:
+  root: /data/wbw/clip_data/raw_split_f_G/MSCOCO/Generalization_6/
+  source:
+    image:
+      feature: MSCOCO_feature_image.pkl
+      mlp: MSCOCO_mlp_image.pkl
+      cls_attn: MSCOCO_cls_attn_image.pkl
+      attn: MSCOCO_attn_image.pkl
+    text:
+      feature: MSCOCO_feature_text.pkl
+      bow: MSCOCO_bow.pkl
+      mlp: MSCOCO_mlp_text.pkl
+      cls_attn: MSCOCO_cls_attn_text.pkl
+      attn: MSCOCO_attn_text.pkl
+    label: MSCOCO_label.pkl
+  target:
+    image:
+      feature: MSCOCO_feature_image.pkl
+      mlp: MSCOCO_mlp_image.pkl
+      cls_attn: MSCOCO_cls_attn_image.pkl
+      attn: MSCOCO_attn_image.pkl
+    text:
+      feature: MSCOCO_feature_text.pkl
+      bow: MSCOCO_bow.pkl
+      mlp: MSCOCO_mlp_text.pkl
+      cls_attn: MSCOCO_cls_attn_text.pkl
+      attn: MSCOCO_attn_text.pkl
+    label: MSCOCO_label.pkl
+    
+  chunk0:
+    image:
+      attn: MSCOCO_attn_image_chunk_0.pkl
+    text:
+      attn: MSCOCO_attn_text_chunk_0.pkl
+  chunk1:
+    image:
+      attn: MSCOCO_attn_image_chunk_1.pkl
+    text:
+      attn: MSCOCO_attn_text_chunk_1.pkl
+  chunk2:
+    image:
+      attn: MSCOCO_attn_image_chunk_2.pkl
+    text:
+      attn: MSCOCO_attn_text_chunk_2.pkl
+
+  

@@ -1,0 +1,15 @@
+{
+  "extract_msih_features.py": "b32454ac72bc602a478c8173131ab67678d0ea1d93bc6343ad990309a1e949be",
+  "feature_dataset.py": "78cf8200ab695e1d8510023f27129e253a18fd69cff5e050e1079d15a7876202",
+  "test_extract_msih_features.py": "6c68c50cf78708fc6aa50a23eb2d648273b8bff8b5fe89f677aefae35bc72053",
+  "requirements.txt": "cdbffa543c32f74dc67972da787a35448d6566462a5c6057ed10f47c69bbc34d",
+  "README_zh.md": "0f8948cd6f2201df3a86d27cd3c03ed0c4c9dc7fa8036ca9d12751b0612f2bb0",
+  "METHOD.md": "850ca9b9de3f0c8a537b2edaac3c5a39d8197cf7465e2b7ac4001feabc9f592c",
+  "validation.json": "27b9e492b8eb273cf0008794c0ad7ab6b3b01a150326e1c644a5e0f94940c4d6",
+  "validation_integration.json": "f8f2ea5169d428f600f191c4fbcfe8a0c0ee1456bb60bb27fd4a14e834d59ac1",
+  "vendor_clip/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "vendor_clip/bpe_simple_vocab_16e6.txt.gz": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+  "vendor_clip/LICENSE": "987e63b32f6c89ff5160e429458a872ff048e6860b590a3912e938f9da8f14db",
+  "vendor_clip/model.py": "9902cbe5ee90a1da2aa3e6f043e8a23dc1f8831193b963785c9af03d5c7bef2c",
+  "vendor_clip/simple_tokenizer.py": "d1b09f10ed3d1e2c343619cb98cbfacb92363dd8607526a43aa7fe2d60d15bad"
+}

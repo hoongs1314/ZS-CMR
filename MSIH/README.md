@@ -1,0 +1,124 @@
+# MSIH
+
+重建 CLIP 特征、自定义 GZSL 划分。已有完整特征可直接执行第 4 节。
+
+## 1. 环境
+
+已有环境：`conda activate torch221`。新环境：
+
+```bash
+conda create -n msih --override-channels -c conda-forge -y \
+  python=3.10 pip numpy=1.26.4 scipy=1.12.0 scikit-learn=1.4.2 \
+  matplotlib=3.8.4 tqdm=4.66.5 pyyaml=6.0.2 six=1.16.0 joblib=1.4.2
+conda activate msih
+python -m pip install torch==2.2.1 torchvision==0.17.1 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install transformers==4.40.2 torch-kmeans==0.2.0 Pillow==11.3.0 ftfy==6.3.1 regex==2026.8.31 --index-url https://pypi.org/simple
+python -m pip check
+```
+
+使用物理 `cuda:1`，不设置 `CUDA_VISIBLE_DEVICES`；无需另装 CUDA Toolkit。
+
+## 2. 数据与划分
+
+原始数据放在 `/home/gmn/datasets/raw/`：
+
+- `flickr25k/`：`mirflickr/` 图片及 `meta/tags/`，`mirflickr25k_annotations_v080/` 的 24 类标注。
+- `NUSWIDE/`：`Flickr/`、`Groundtruth/AllLabels/`、`ImageList/`、`NUS_WID_Tags/`、`Concepts81.txt`。
+- `coco2017/`：`train2017/`、`val2017/`，`annotations/` 下对应的 captions、instances 共四份 JSON。
+
+详细文件名见[公共整理工具说明](../../dataset_extra/crossmodal_data_prep/README_zh.md)。已有完整基础数据及划分可跳过；重新处理使用空输出目录。
+
+```bash
+cd /home/gmn/codes/dataset_extra/crossmodal_data_prep
+python prepare_datasets.py mirflickr --input /home/gmn/datasets/raw/flickr25k --output /home/gmn/datasets/processed/mirflickr_base_v1
+python prepare_datasets.py nuswide --input /home/gmn/datasets/raw/NUSWIDE --output /home/gmn/datasets/processed/nuswide_base_v1
+python prepare_datasets.py coco --input /home/gmn/datasets/raw/coco2017 --output /home/gmn/datasets/processed/coco2017_base_v1
+
+cd /home/gmn/codes/ZS-CMR/MSIH
+python ../../dataset_extra/gzsl_splits_v1.1/make_gzsl_splits.py --input /home/gmn/datasets/processed/mirflickr_base_v1 --output /home/gmn/datasets/processed/mirflickr_gzsl_v2
+python ../../dataset_extra/gzsl_splits_v1.1/make_gzsl_splits.py --input /home/gmn/datasets/processed/nuswide_base_v1 --output /home/gmn/datasets/processed/nuswide_gzsl_v2
+python ../../dataset_extra/gzsl_splits_v1.1/make_gzsl_splits.py --input /home/gmn/datasets/processed/coco2017_base_v1 --output /home/gmn/datasets/processed/coco2017_gzsl_v2
+```
+
+三折轮换未见类：MIR 固定 8/8/8，NUS 字母序 7/7/7，COCO 字母序 27/27/26，类别见 `classes.json`。每折训练 5000 个纯已见样本，查询 2000 个纯已见＋2000 个含未见类样本；混合标签保留且不进训练。其余样本为统一检索库，包含训练样本。划分种子 2024/2025/2026。
+
+## 3. 特征提取
+
+使用项目内 `feature_prep/`，三套特征预留 180 GB；已有完整特征直接复用。
+
+```bash
+cd /home/gmn/codes/ZS-CMR/MSIH/feature_prep
+mkdir -p weights
+curl --fail --location --continue-at - --retry 20 --retry-delay 5 \
+  --connect-timeout 30 --speed-limit 1024 --speed-time 60 \
+  --output weights/ViT-B-16.download \
+  https://modelscope.cn/models/susetiankong/SC2_WM/resolve/master/ViT-B-16.pt
+echo "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f  weights/ViT-B-16.download" | sha256sum -c - && mv weights/ViT-B-16.download weights/ViT-B-16.pt
+```
+
+已有完整权重跳过下载。下面三条提取命令依次执行：
+
+```bash
+python -B -u extract_msih_features.py \
+  --input /home/gmn/datasets/processed/mirflickr_base_v1 \
+  --splits /home/gmn/datasets/processed/mirflickr_gzsl_v2 \
+  --output /home/gmn/datasets/features/mirflickr_msih_v1 \
+  --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
+
+python -B -u extract_msih_features.py \
+  --input /home/gmn/datasets/processed/nuswide_base_v1 \
+  --splits /home/gmn/datasets/processed/nuswide_gzsl_v2 \
+  --output /home/gmn/datasets/features/nuswide_msih_v1 \
+  --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
+
+python -B -u extract_msih_features.py \
+  --input /home/gmn/datasets/processed/coco2017_base_v1 \
+  --splits /home/gmn/datasets/processed/coco2017_gzsl_v2 \
+  --output /home/gmn/datasets/features/coco2017_msih_v1 \
+  --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
+```
+
+ViT-B/16 权重下载支持续传与 SHA256 校验。输出每图一个 NPY（图像 144 头、文本 96 头、每头 512 维），三折共用。文本分别使用 MIR tags、NUS 1k 标签、COCO 全部 caption 的编码均值。
+
+`report.json` 为 `complete` 才可训练。提取中断后重跑原命令；保持输入、划分、代码和 PyTorch 版本一致。图片迁移用 `--image-root`；试提取用 `--limit 16`。
+
+## 4. 一次运行完整实验
+
+共 45 组：3 个数据集 × 3 折 × 8/16/32/64/128 位，串行使用物理 GPU 1。MIR/NUS 训练 10 轮，COCO 100 轮，训练种子 2024。
+
+```bash
+conda activate torch221
+cd /home/gmn/codes/ZS-CMR/MSIH
+mkdir -p runs/full_experiment
+nohup python -B -u run_experiments.py >> runs/full_experiment/launcher.log 2>&1 &
+```
+
+查看进度：
+
+```bash
+tail -f /home/gmn/codes/ZS-CMR/MSIH/runs/full_experiment/launcher.log
+cat /home/gmn/codes/ZS-CMR/MSIH/runs/full_experiment/progress.json
+```
+
+中断或失败后重跑同一启动命令：已完成组跳过，未完成组恢复；单组失败继续其余组。同一输出目录禁止重复启动。数据或训练代码改变时使用新的 `--output`。
+
+输出位于 `runs/full_experiment/`：每组子目录含检查点、指标和日志；`results.csv` 保存各折结果，`summary.csv` 保存三折均值及样本标准差。完整汇总应为 `completed_folds=3`；空查询组记为空值，`valid_folds` 为参与统计的折数。`progress.json` 的 `status=complete` 表示 45 组全部通过结果校验。
+
+仅查看任务，不启动训练：
+
+```bash
+python -B run_experiments.py --dry-run
+```
+
+## 5. 按作者公式重新评价
+
+复用 45 组哈希码，不重新训练，默认使用 4 个 CPU 线程：
+
+```bash
+python -B -u reevaluate_hash_codes.py
+```
+
+输出在 `runs/author_metric_reeval/`。重跑跳过已完成组。
+`author_unified` 只把 AP@50 分母改为前 50 名相关命中数，零命中计 0；查询、统一库和语义规则保持不变。
+`original_unified` 回算原指标并逐项核对；`author_domain_approx` 将纯已见与含未见样本分别检索，使用完整标签，作为分域近似对照。
+`summary.csv` 保存三折均值和样本标准差。原始结果及模型保留。

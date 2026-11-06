@@ -1,0 +1,47 @@
+{
+  "device": "cpu",
+  "torch": "2.14.1+xpu",
+  "weight_sha256": "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f",
+  "coco2017": {
+    "status": "partial",
+    "selected": 2,
+    "eligible": 122218,
+    "processed": 2,
+    "reused": 0,
+    "truncated_text_records": 0,
+    "image_check": "Pillow decoding during extraction",
+    "images": "real local COCO images, original files copied without modification",
+    "caption_count": 5,
+    "caption_mean_max_error": 2.384185791015625e-07
+  },
+  "mirflickr": {
+    "status": "partial",
+    "selected": 2,
+    "eligible": 22483,
+    "processed": 2,
+    "reused": 0,
+    "truncated_text_records": 0,
+    "image_check": "Pillow decoding during extraction",
+    "images": "synthetic test pixels"
+  },
+  "nuswide": {
+    "status": "partial",
+    "selected": 2,
+    "eligible": 190421,
+    "processed": 0,
+    "reused": 2,
+    "truncated_text_records": 0,
+    "image_check": "Pillow decoding during extraction",
+    "resume_unchanged_bytes_and_mtime": true,
+    "images": "real local NUS-WIDE images, original files copied without modification"
+  },
+  "nuswide_text_diagnostic": {
+    "unique_tags_1k_samples": 269648,
+    "duplicate_tags_1k_records": 113895,
+    "malformed_lines": [
+      539297
+    ],
+    "matrix_text_mismatches": 0
+  },
+  "status": "passed"
+}
