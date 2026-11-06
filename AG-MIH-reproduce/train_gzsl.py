@@ -59,7 +59,7 @@ def main():
     save_json(out / "config.json", cfg)
     save_json(out / "attributes.json", attribute_meta)
     feature_signature = {"text": text_meta, "backbone_sha256": digest(args.backbone_weights),
-                         "image_preprocess": "torchvision Inception_V3_Weights.IMAGENET1K_V1.transforms",
+                         "image_preprocess": "torchvision Inception_V3_Weights.IMAGENET1K_V1.transforms + transform_input=True",
                          "freeze_backbone": args.freeze_backbone}
     signature = {"dataset": args.dataset, "fold": args.fold, "split_seed": bundle["split_seed"],
                  "training_seed": args.seed, "split_sha256": bundle["sha256"],
