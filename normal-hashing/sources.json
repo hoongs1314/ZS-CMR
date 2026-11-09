@@ -1,0 +1,18 @@
+{
+  "IDGH": {
+    "url": "https://github.com/QinLab-WFU/IDGH.git",
+    "commit": "8ff92caf65a0375bf37f74cb3f59340b5bbcc8c7"
+  },
+  "DPBE": {
+    "url": "https://github.com/QinLab-WFU/DPBE.git",
+    "commit": "fea14063735c7f17f62ce3f0333b32982e8f087f"
+  },
+  "DDSPH": {
+    "url": "https://github.com/QinLab-WFU/DDSPH.git",
+    "commit": "2720dde072fefc9b4325e1bf7424606180d7d256"
+  },
+  "KDPH": {
+    "url": "https://github.com/Senmo996/KDPH-official-code.git",
+    "commit": "01e07f419db9accadc21b342c4d6e6b9c9925492"
+  }
+}

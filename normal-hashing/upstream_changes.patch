@@ -1,0 +1,468 @@
+--- a/IDGH/README.md
++++ b/IDGH/README.md
+@@ -1,3 +1,14 @@
++# IDGH：ZS-CMR 接入说明
++
++作者仓库：https://github.com/QinLab-WFU/IDGH.git  
++固定提交：`8ff92caf65a0375bf37f74cb3f59340b5bbcc8c7`
++
++本目录作为主仓库普通源码目录。统一条件的 Linux 环境、数据契约、训练/评价命令、验证状态见 [上级 README](../README.md)，修改原因见 [REPAIRS](../REPAIRS.md)。默认不使用本目录原 main.py 进行统一零样本实验；请执行上级 `run.py` 或 `run_linux.sh`。作者预训练 CLIP ViT-B/32 保留并参与更新，训练只读固定纯已见5000样本，最终评价四口径。
++
++以下保留作者原说明与论文链接。
++
++---
++
+ # IDGH
+ This is the official implementation of "Intra-class Distribution-guided Generative Hashing with Neighbor Refinement for Cross-modal Retrieval" (CVPR 2026)
+ 
+--- a/IDGH/model/hash_model_a.py
++++ b/IDGH/model/hash_model_a.py
+@@ -41,7 +41,8 @@
+ 
+     def load_clip(self, clipPath: str) -> tuple:
+         try:
+-            model = torch.jit.load(clipPath, map_location="cpu").eval()
++            with open(clipPath, "rb") as checkpoint_file:
++                model = torch.jit.load(checkpoint_file, map_location="cpu").eval()
+             state_dict = model.state_dict()
+         except RuntimeError:
+             state_dict = torch.load(clipPath, map_location="cpu")
+@@ -53,13 +54,8 @@
+         image_embed = self.image_hash(image_embed)
+         return image_embed
+ 
+-    def eval(self):
+-        self.image_hash.eval()
+-        self.text_hash.eval()
+-
+-    def train(self):
+-        self.image_hash.train()
+-        self.text_hash.train()
++    def train(self, mode=True):
++        return super().train(mode)
+     
+     def encode_text(self, text):
+ 
+--- a/IDGH/train/base.py
++++ b/IDGH/train/base.py
+@@ -15,7 +15,7 @@
+         os.makedirs(args.save_dir, exist_ok=True)
+         self._init_writer()
+         self.logger.info(self.args)
+-        self.rank = rank
++        self.rank = args.rank
+ 
+         # self._init_model()
+         self._init_dataset()
+--- a/IDGH/train/hash_train.py
++++ b/IDGH/train/hash_train.py
+@@ -45,13 +45,13 @@
+         if self.args.loss == 'Contrastive':
+             self.criterion = ContrastiveLoss(batch_size=self.args.batch_size).to(self.rank)
+         elif self.args.loss == 'MS':
+-            self.criterion = TripletLoss3(opt=self.args, reduction='mean').to(0)
++            self.criterion = TripletLoss3(opt=self.args, reduction='mean').to(self.rank)
+         else:
+             raise Exception('loss function not found!')
+ 
+         if self.args.intra:
+             self.estimator = Estimate_Covariance(opts=self.args, class_num=self.args.n_classes,
+-                                                 feature_num=self.args.output_dim).to(self.rank)
++                                                 feature_num=self.args.output_dim, device=self.rank).to(self.rank)
+         else:
+             self.estimator = None
+ 
+@@ -67,7 +67,7 @@
+             self.model.load_state_dict(torch.load(self.args.pretrained, map_location=f"cuda:{self.rank}"))
+ 
+         self.optimizer = BertAdam(to_opt, lr=self.args.lr, warmup=self.args.warmup_proportion, schedule='warmup_cosine',
+-                                  b1=0.9, b2=0.98, e=1e-6, t_total=5000 * self.args.epochs,
++                                  b1=0.9, b2=0.98, e=1e-6, t_total=len(self.train_loader) * self.args.epochs,
+                                   weight_decay=1e-4, max_grad_norm=1.0)
+ 
+         self.total_time = 0
+@@ -87,7 +87,7 @@
+                                                             query_num=self.args.query_num,
+                                                             train_num=self.args.train_num,
+                                                             seed=self.args.seed)
+-        self.train_labels = train_data.get_all_label().to(1)
++        self.train_labels = train_data.get_all_label().to(self.rank)
+         self.query_labels = query_data.get_all_label()
+         self.retrieval_labels = retrieval_data.get_all_label()
+         self.args.retrieval_num = len(self.retrieval_labels)
+--- a/IDGH/utils/get_args.py
++++ b/IDGH/utils/get_args.py
+@@ -101,4 +101,4 @@
+ 
+     return args
+ 
+-args = get_args()
++# Parse only at an explicit entry point, never during import.
+--- a/IDGH/utils/intra.py
++++ b/IDGH/utils/intra.py
+@@ -350,12 +350,13 @@
+ 
+     lamda = torch.tensor(lamda, device=cv_temp_i.device).sqrt()
+ 
++    # Each draw uses the same standard deviation, not repeated square roots.
++    cv_temp_i = cv_temp_i.sqrt()
++    cv_temp_t = cv_temp_t.sqrt()
+     for i in range(aug_num):
+-        cv_temp_i = cv_temp_i.sqrt()
+         aug_i = feat_i + lamda * cv_temp_i.mul(torch.randn_like(feat_i))
+         features_aug_i.append(aug_i)
+ 
+-        cv_temp_t = cv_temp_t.sqrt()
+         aug_t = feat_t + lamda * cv_temp_t.mul(torch.randn_like(feat_t))
+         features_aug_t.append(aug_t)
+ 
+--- a/IDGH/utils/Losses_s.py
++++ b/IDGH/utils/Losses_s.py
+@@ -27,7 +27,7 @@
+     ideal_list = torch.sort(sim_origin, dim=1, descending=True)[0]
+     ph = torch.arange(0., batch_size) + 2
+     ph = ph.repeat(1, batch_size).reshape(batch_size, batch_size)
+-    th = torch.log2(ph).to(1)
++    th = torch.log2(ph).to(s_labels.device)
+     Z = (((2 ** ideal_list - 1) / th).sum(axis=1)).reshape(-1, 1)
+     sim_origin = 2 ** sim_origin - 1
+     sim_origin = sim_origin / Z
+--- a/DPBE/README.md
++++ b/DPBE/README.md
+@@ -1,3 +1,14 @@
++# DPBE：ZS-CMR 接入说明
++
++作者仓库：https://github.com/QinLab-WFU/DPBE.git  
++固定提交：`fea14063735c7f17f62ce3f0333b32982e8f087f`
++
++本目录作为主仓库普通源码目录。统一条件的 Linux 环境、数据契约、训练/评价命令、验证状态见 [上级 README](../README.md)，修改原因见 [REPAIRS](../REPAIRS.md)。默认不使用本目录原 main.py 进行统一零样本实验；请执行上级 `run.py` 或 `run_linux.sh`。作者预训练 CLIP ViT-B/32 保留并参与更新，训练只读固定纯已见5000样本，最终评价四口径。
++
++以下保留作者原说明与论文链接。
++
++---
++
+ # DPBE [paper](https://dl.acm.org/doi/10.1145/3746027.3754811)
+ Source code for ACM MM 2025 paper “Deep Probabilistic Binary Embedding via Learning Reliable Uncertainty for Cross-Modal Retrieval”
+ 
+--- a/DPBE/model/DPBE.py
++++ b/DPBE/model/DPBE.py
+@@ -24,7 +24,7 @@
+             self.image_hash = nn.Sequential(nn.Linear(self.embedDim, outputDim), L2Norm())
+             self.text_hash = nn.Sequential(nn.Linear(self.embedDim, outputDim), L2Norm())
+ 
+-        def encoding(self, image, text):
++    def encoding(self, image, text):
+         image_embed = self.clip.encode_image(image)
+         text_embed = self.clip.encode_text(text)
+         return image_embed, text_embed
+--- a/DPBE/model/modelbase.py
++++ b/DPBE/model/modelbase.py
+@@ -67,7 +67,8 @@
+ 
+     def load_clip(self, clipPath: str) -> tuple:
+         try:
+-            model = torch.jit.load(clipPath, map_location="cpu").eval()
++            with open(clipPath, "rb") as checkpoint_file:
++                model = torch.jit.load(checkpoint_file, map_location="cpu").eval()
+             state_dict = model.state_dict()
+         except RuntimeError:
+             state_dict = torch.load(clipPath, map_location="cpu")
+@@ -83,13 +84,8 @@
+ 
+         return image_embed
+ 
+-    def eval(self):
+-        self.image_hash.eval()
+-        self.text_hash.eval()
+-
+-    def train(self):
+-        self.image_hash.train()
+-        self.text_hash.train()
++    def train(self, mode=True):
++        return super().train(mode)
+ 
+     def encode_text(self, text):
+ 
+--- a/DPBE/train/DPBE/hash_train.py
++++ b/DPBE/train/DPBE/hash_train.py
+@@ -18,6 +18,7 @@
+ from model.base.optimization import BertAdam
+ 
+ from .get_args import get_args
++from .triplet_miner import TripletMinner
+ 
+ 
+ class DPBETrainer(TrainBase):
+@@ -100,7 +101,8 @@
+             if hasattr(self.args, "noise-rate") and self.args.warm_up <= epoch and self.args.noise_rate > 0:
+                 label = self.add_noise_to_labels(label)
+ 
+-            embed_i, embed_t = self.model(image, text)
++            self.optimizer.zero_grad()
++            embed_i, embed_t = self.model.encoding(image, text)
+ 
+             if not self.args.use_lam:
+ 
+@@ -121,6 +123,7 @@
+                 loss = 0
+                 hessian_i = 0
+                 hessian_t = 0
++                sample_losses = []
+                 for sample_i, sample_t in zip(self.nn_weight_samples_i, self.nn_weight_samples_t):
+ 
+                     # replace the network parameters with the sampled parameters
+@@ -140,6 +143,9 @@
+                     loss = self.criterion(H_i.mm(H_i.t()), aff_label) + self.criterion(H_t.mm(H_t.t()), aff_label)
+                     loss += self.criterion(H_i.mm(H_t.t()), aff_label)
+                     
++                    (loss / self.args.train_n_samples).backward(retain_graph=True)
++                    sample_losses.append(loss.detach())
++
+                     with torch.inference_mode():
+ 
+                         # hessian_indices_tuple = self.hessian_miner(z, y)
+@@ -160,19 +166,19 @@
+                         h_s_i = self.hessian_calculator.compute_hessian(
+                             embed_i.detach(), self.model.image_hash, hessian_indices_tuple
+                         )
+-                        h_s_i = self.laplace.scale(h_s_i, min(n_triplets, self.args.max_pairs), self.scale_hs)
++                        h_s_i = self.laplace.scale(h_s_i, max(1, min(n_triplets, self.args.max_pairs)), self.scale_hs)
+                         hessian_i += h_s_i
+ 
+                         h_s_t = self.hessian_calculator.compute_hessian(
+                             embed_t.detach(), self.model.text_hash, hessian_indices_tuple
+                         )
+-                        h_s_t = self.laplace.scale(h_s_t, min(n_triplets, self.args.max_pairs), self.scale_hs)
++                        h_s_t = self.laplace.scale(h_s_t, max(1, min(n_triplets, self.args.max_pairs)), self.scale_hs)
+                         hessian_t += h_s_t
+ 
+                 # reset the network parameters with the mean parameter (MAP estimate parameters)
+                 vector_to_parameters(self.mu_q_i, self.model.image_hash.parameters())
+                 vector_to_parameters(self.mu_q_t, self.model.text_hash.parameters())
+-                loss /= self.args.train_n_samples
++                loss = torch.stack(sample_losses).mean()
+                 hessian_i = hessian_i / self.args.train_n_samples
+                 hessian_t = hessian_t / self.args.train_n_samples
+ 
+@@ -180,8 +186,8 @@
+                 self.model.hessian_t = self.args.hessian_memory_factor * self.model.hessian_t + torch.relu(hessian_t)
+ 
+             all_loss += loss.data
+-            self.optimizer.zero_grad()
+-            loss.backward()
++            if not self.args.use_lam:
++                loss.backward()
+             self.optimizer.step()
+             self.total_time += time.time() - start_time
+ 
+@@ -203,7 +209,7 @@
+             index = index.numpy()
+ 
+             if not self.args.use_lam:
+-                z_i, z_t = self.model(image, text)
++                z_i, z_t = self.model.encoding(image, text)
+                 z_i, z_t = self.model.hashing(z_i, z_t)
+                 z_i = torch.sign(z_i)
+                 z_t = torch.sign(z_t)
+@@ -218,6 +224,7 @@
+ 
+                 zs_i = []
+                 zs_t = []
++                sample_losses = []
+                 for sample_i, sample_t in zip(self.nn_weight_samples_i, self.nn_weight_samples_t):
+                     vector_to_parameters(sample_i, self.model.image_hash.parameters())
+                     vector_to_parameters(sample_t, self.model.text_hash.parameters())
+--- a/DPBE/train/DPBE/triplet_miner.py
++++ b/DPBE/train/DPBE/triplet_miner.py
+@@ -3,7 +3,7 @@
+ 
+ 
+ def get_matches_and_diffs(labels):
+-    matches = (labels.float() @ labels.float().T).byte()
++    matches = (labels.float() @ labels.float().T > 0).byte()
+     diffs = matches ^ 1  # 异或运算得到负标签的矩阵
+     return matches, diffs
+ 
+--- a/DDSPH/base.py
++++ b/DDSPH/base.py
+@@ -6,9 +6,9 @@
+ from tqdm import tqdm
+ import torch
+ 
+-from utils import get_logger, get_summary_writer, add_noise_to_labels
+-
+-from train.MITH.data import generate_dataset
++from utils import get_logger, get_summary_writer
++
++# MITH is not part of the released DDSPH implementation.
+ from dataset.dataloader import dataloader
+ from torch.utils.data import DataLoader
+ import time
+--- a/DDSPH/README.md
++++ b/DDSPH/README.md
+@@ -1,3 +1,14 @@
++# DDSPH：ZS-CMR 接入说明
++
++作者仓库：https://github.com/QinLab-WFU/DDSPH.git  
++固定提交：`2720dde072fefc9b4325e1bf7424606180d7d256`
++
++本目录作为主仓库普通源码目录。统一条件的 Linux 环境、数据契约、训练/评价命令、验证状态见 [上级 README](../README.md)，修改原因见 [REPAIRS](../REPAIRS.md)。默认不使用本目录原 main.py 进行统一零样本实验；请执行上级 `run.py` 或 `run_linux.sh`。作者预训练 CLIP ViT-B/32 保留并参与更新，训练只读固定纯已见5000样本，最终评价四口径。
++
++以下保留作者原说明与论文链接。
++
++---
++
+ # DDSPH 
+ Source code for ICML 2026 paper “Deep Discriminative Structure Proxy Hashing for Cross-modal Retrieval”
+ 
+--- a/DDSPH/model/modelbase.py
++++ b/DDSPH/model/modelbase.py
+@@ -68,7 +68,7 @@
+             self.text_hash = LinearHash(inputDim=self.embedDim, outputDim=outputDim)
+ 
+     def load_model(self, preload):
+-        module = importlib.import_module(model.clip)
++        module = importlib.import_module("model.clip")
+         return module.load_backbone(preload=preload)
+ 
+     def encode_image(self, image):
+@@ -77,13 +77,8 @@
+         image_embed = self.image_hash(image_embed)
+         return image_embed
+ 
+-    def eval(self):
+-        self.image_hash.eval()
+-        self.text_hash.eval()
+-
+-    def train(self):
+-        self.image_hash.train()
+-        self.text_hash.train()
++    def train(self, mode=True):
++        return super().train(mode)
+ 
+     def encode_text(self, text):
+ 
+--- a/DDSPH/model/clip/model.py
++++ b/DDSPH/model/clip/model.py
+@@ -470,7 +470,8 @@
+     if preload is None:
+         preload = "/home/yuebai/Data/Preload/ViT-B-32.pt"
+     try:
+-        model = torch.jit.load(preload, map_location="cpu").eval()
++        with open(preload, "rb") as checkpoint_file:
++            model = torch.jit.load(checkpoint_file, map_location="cpu").eval()
+         state_dict = model.state_dict()
+     except RuntimeError:
+         state_dict = torch.load(preload, map_location="cpu")
+--- a/DDSPH/train/hash_train.py
++++ b/DDSPH/train/hash_train.py
+@@ -11,7 +11,7 @@
+ from torch.nn import functional as F
+ 
+ from model.modelbase import BaseBackbone
+-from train.base import TrainBase
++from base import TrainBase
+ from model.clip.optimization import BertAdam
+ from utils.calc_utils import calc_map_k_matrix
+ 
+@@ -23,7 +23,7 @@
+     def __init__(self, args, rank):
+         args = get_args(args)
+         args.rank = rank
+-        super(GMLTrainer, self).__init__(args)
++        super(DDSPHTrainer, self).__init__(args)
+         self.logger.info("dataset len: {}".format(len(self.train_loader.dataset)))
+ 
+         self.run()
+@@ -70,14 +70,15 @@
+             text = text.to(self.rank, non_blocking=True)
+             label = label.to(self.rank, non_blocking=True).float()
+ 
+-            label = self.add_noise_to_labels(label)
++            # Unified clean-label baseline: no synthetic label corruption.
+ 
+             img_embs, txt_embs = self.model(image, text)
+             L_s, L_p, L_t = self.criterion(img_embs, txt_embs, label)
+             stat_meters["L_s"].update(L_s.item())
+             stat_meters["L_p"].update(L_p.item())
+             stat_meters["L_t"].update(L_t.item())
+-            loss = L_s / L_s.detach() + L_p / L_p.detach() + L_t / L_t.detach()
++            # A zero triplet term has zero contribution; avoid undefined 0/0.
++            loss = sum(v / v.detach().clamp_min(1e-12) for v in (L_s, L_p, L_t))
+ 
+             stat_meters["loss"].update(loss.item())
+ 
+--- a/DDSPH/train/loss.py
++++ b/DDSPH/train/loss.py
+@@ -93,7 +93,7 @@
+         elif self.args.proxy_reg_type == "bce":
+             L_p = F.binary_cross_entropy_with_logits(center_logits, self.proxy_labels) # 改为多标签
+         elif self.args.proxy_reg_type == "sigmoid":
+-            L_p = -(self.proxy_labels * torch.logsigmoid(center_logits)).mean()
++            L_p = -(self.proxy_labels * F.logsigmoid(center_logits)).mean()
+         elif self.args.proxy_reg_type == "l2":
+             L_p = (center_sims ** 2).mean()
+         else:
+--- a/KDPH/README.md
++++ b/KDPH/README.md
+@@ -1,3 +1,14 @@
++# KDPH：ZS-CMR 接入说明
++
++作者仓库：https://github.com/Senmo996/KDPH-official-code.git  
++固定提交：`01e07f419db9accadc21b342c4d6e6b9c9925492`
++
++本目录作为主仓库普通源码目录。统一条件的 Linux 环境、数据契约、训练/评价命令、验证状态见 [上级 README](../README.md)，修改原因见 [REPAIRS](../REPAIRS.md)。默认不使用本目录原 main.py 进行统一零样本实验；请执行上级 `run.py` 或 `run_linux.sh`。作者预训练 CLIP ViT-B/32 保留并参与更新，训练只读固定纯已见5000样本，最终评价四口径。
++
++以下保留作者原说明与论文链接。
++
++---
++
+ # KDPH: Absorbing Gradient Conflicts via Kent Distributions for Cross-Modal Hashing
+ 
+ <div align="center">
+--- a/KDPH/models/base.py
++++ b/KDPH/models/base.py
+@@ -19,7 +19,8 @@
+ 
+         if os.path.exists(clipPath):
+             try:
+-                model = torch.jit.load(clipPath, map_location="cpu").eval()
++                with open(clipPath, "rb") as checkpoint_file:
++                    model = torch.jit.load(checkpoint_file, map_location="cpu").eval()
+                 state_dict = model.state_dict()
+             except RuntimeError:
+                 state_dict = torch.load(clipPath, map_location="cpu")
+--- a/KDPH/models/KDPH/KDPH.py
++++ b/KDPH/models/KDPH/KDPH.py
+@@ -5,11 +5,11 @@
+ from .hash.hash import HashLayer
+ from ..base import BaseModel
+ from common.register import registry
+-from .loss import HyP, MagnaProxyLoss, KentProxyLoss
++from .loss import KentProxyLoss
+ import numpy as np
+ from scipy.optimize import linear_sum_assignment
+ import math
+-import xlrd
++from openpyxl import load_workbook
+ 
+ def rand_unit_rect(npoints, ndim):
+     '''
+@@ -77,8 +77,11 @@
+         self.hash = HashLayer(inputDim=embed_dim, outputDim=outputDim)
+         self.output_dim = outputDim
+         pwd = os.path.dirname(os.path.realpath(__file__))
+-        sheet = xlrd.open_workbook(os.path.join(pwd, 'loss/codetable.xlsx')).sheet_by_index(0)
+-        threshold = sheet.row(outputDim)[math.ceil(math.log(numclass, 2))].value
++        workbook = load_workbook(os.path.join(pwd, 'loss/codetable.xlsx'), read_only=True, data_only=True)
++        threshold = workbook.worksheets[0].cell(outputDim + 1, math.ceil(math.log(numclass, 2)) + 1).value
++        workbook.close()
++        if not isinstance(threshold, (float, int)):
++            raise ValueError(f'No author code-table threshold for {outputDim} bits / {numclass} classes')
+ 
+         self.hyp = KentProxyLoss(numclass=numclass, output_dim=outputDim, threshold=threshold, alpha=alpha, lambda_cm=lambda_cm, base_margin=base_margin, gamma=gamma, tau=tau)
+ 
+--- a/KDPH/models/KDPH/loss/__init__.py
++++ b/KDPH/models/KDPH/loss/__init__.py
+@@ -1 +1 @@
+-from .HyP import HyP, MagnaProxyLoss, KentProxyLoss+from .HyP import KentProxyLoss
