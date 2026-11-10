@@ -116,3 +116,29 @@ pretrained_models/
 # 保留 JSON/YAML/TXT/CSV、文档图片和 results/，便于提交配置、划分及结果表。
 # 不全局忽略 *.gz 或 *.bin，避免隐藏 tokenizer 词表等必要资源。
 # 若确需提交被忽略的小型必要文件，请添加精确的例外规则。
+
+
+# 运行锁、编辑器残留和 Git 传输包；依赖清单 *.lock.txt 仍保留
+.*.lock
+*.pid
+*.swn
+*.bundle
+
+# 已完成批次的部署快照、运行计划和自动输出；磁盘原件仍保留
+/v11_reeval_20261109/
+/metric_comparison_20261108/results/
+/metric_comparison_20261108/plan.json
+/*/plan_v11.json
+/data_access/validation/
+/MDVAE/validation_launch.json
+/MDVAE/full_two_datasets_launch_*.json
+/MDVAE/preflight.json
+/MDVAE/environment_validation.json
+
+# 本机配置和环境探测报告；共享模板及依赖清单仍跟踪
+/AG-MIH-reproduce/configs/paths.server.json
+/normal-hashing/validation/local_environment.json
+
+# 论文全文在文献库维护，不作为运行依赖提交
+/normal-hashing/KDPH/*.pdf
+/MDVAE/paper.pdf
