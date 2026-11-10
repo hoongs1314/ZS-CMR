@@ -1,0 +1,20 @@
+{
+  "nuswide": {
+    "classes.json": "f852f797b8f91757031db45572cd9d7550992940252b596d693ee848986e7bcd",
+    "fold_1.npz": "be91e862cc4148b2be1025155402164d637fbeb0d69d073150b2bddb35fdfc48",
+    "fold_2.npz": "c28f1dc5f449ff65cfb8e1b5d4df5132c2bc1904f179017e781d8f72ec1eb6b3",
+    "fold_3.npz": "acf2b545aa87eca53ef032bd3e1e9c33a1266191b7026ab6d1a6154a79dc270b",
+    "labels_task.npy": "09ab2f51a9240ef623b9b384ce5fd6bc2124a23fd37bda5ec330cc0055e91d88",
+    "protocol.json": "c59654f82abae5876ee103adf2dbc9eb62d9466e22aae363536538c404c0bb56",
+    "report.json": "a789c59e52de9a025a20451b2a61f85534b37b739f59fc30838bf7fdcf8db6ba"
+  },
+  "coco2017": {
+    "classes.json": "efcbb5c21741f5e7722efcdd012bd86f0ec66270ae98615db6c56f381123fc5b",
+    "fold_1.npz": "6b4d2523d51c72763906ad71d2acd90d29c644baeb350acfe401cbf964ba9ab5",
+    "fold_2.npz": "4249bfa4d3aa3e7572d99129d6ef482d2da4872e654a1c068deece9cff927c45",
+    "fold_3.npz": "24761243a0e875066073c0c149cce146f05e03048d7e882055fc9e5e45e76c7d",
+    "labels_task.npy": "4061c93f8a660890db4a199c82467a59f25bb145d2f919d09ce9e7ee26cdd810",
+    "protocol.json": "fbd67de9326988d9d1c251a5a69245c4c2ec41b003387565051f272ba283fb76",
+    "report.json": "c1247d0805fae05c5267f02e7bda9e6dfdbf2c8bf35eaf24ef853d1e242c4a9d"
+  }
+}

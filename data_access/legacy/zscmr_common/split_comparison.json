@@ -1,0 +1,163 @@
+{
+  "nuswide": {
+    "classes.json": {
+      "content_equal": true,
+      "different_keys": []
+    },
+    "protocol.json": {
+      "content_equal": false,
+      "different_keys": [
+        "sources_sha256",
+        "base_directory",
+        "runtime"
+      ]
+    },
+    "report.json": {
+      "content_equal": true,
+      "different_keys": []
+    },
+    "fold_1.npz": {
+      "all_arrays_equal": true,
+      "keys": [
+        "train",
+        "query",
+        "gallery",
+        "seen_columns",
+        "unseen_columns",
+        "eligible",
+        "pool_seen_only",
+        "pool_unseen_only",
+        "pool_mixed",
+        "query_with_unseen",
+        "query_seen_only",
+        "gallery_seen_only",
+        "query_unseen_only",
+        "gallery_unseen_only",
+        "query_mixed",
+        "gallery_mixed"
+      ]
+    },
+    "fold_2.npz": {
+      "all_arrays_equal": true,
+      "keys": [
+        "train",
+        "query",
+        "gallery",
+        "seen_columns",
+        "unseen_columns",
+        "eligible",
+        "pool_seen_only",
+        "pool_unseen_only",
+        "pool_mixed",
+        "query_with_unseen",
+        "query_seen_only",
+        "gallery_seen_only",
+        "query_unseen_only",
+        "gallery_unseen_only",
+        "query_mixed",
+        "gallery_mixed"
+      ]
+    },
+    "fold_3.npz": {
+      "all_arrays_equal": true,
+      "keys": [
+        "train",
+        "query",
+        "gallery",
+        "seen_columns",
+        "unseen_columns",
+        "eligible",
+        "pool_seen_only",
+        "pool_unseen_only",
+        "pool_mixed",
+        "query_with_unseen",
+        "query_seen_only",
+        "gallery_seen_only",
+        "query_unseen_only",
+        "gallery_unseen_only",
+        "query_mixed",
+        "gallery_mixed"
+      ]
+    }
+  },
+  "coco2017": {
+    "classes.json": {
+      "content_equal": true,
+      "different_keys": []
+    },
+    "protocol.json": {
+      "content_equal": false,
+      "different_keys": [
+        "base_directory",
+        "runtime"
+      ]
+    },
+    "report.json": {
+      "content_equal": true,
+      "different_keys": []
+    },
+    "fold_1.npz": {
+      "all_arrays_equal": true,
+      "keys": [
+        "train",
+        "query",
+        "gallery",
+        "seen_columns",
+        "unseen_columns",
+        "eligible",
+        "pool_seen_only",
+        "pool_unseen_only",
+        "pool_mixed",
+        "query_with_unseen",
+        "query_seen_only",
+        "gallery_seen_only",
+        "query_unseen_only",
+        "gallery_unseen_only",
+        "query_mixed",
+        "gallery_mixed"
+      ]
+    },
+    "fold_2.npz": {
+      "all_arrays_equal": true,
+      "keys": [
+        "train",
+        "query",
+        "gallery",
+        "seen_columns",
+        "unseen_columns",
+        "eligible",
+        "pool_seen_only",
+        "pool_unseen_only",
+        "pool_mixed",
+        "query_with_unseen",
+        "query_seen_only",
+        "gallery_seen_only",
+        "query_unseen_only",
+        "gallery_unseen_only",
+        "query_mixed",
+        "gallery_mixed"
+      ]
+    },
+    "fold_3.npz": {
+      "all_arrays_equal": true,
+      "keys": [
+        "train",
+        "query",
+        "gallery",
+        "seen_columns",
+        "unseen_columns",
+        "eligible",
+        "pool_seen_only",
+        "pool_unseen_only",
+        "pool_mixed",
+        "query_with_unseen",
+        "query_seen_only",
+        "gallery_seen_only",
+        "query_unseen_only",
+        "gallery_unseen_only",
+        "query_mixed",
+        "gallery_mixed"
+      ]
+    }
+  }
+}
