@@ -39,6 +39,7 @@ def main():
     parser.add_argument("--stop-after-alignment", action="store_true")
     parser.add_argument("--resume-alignment", type=Path, help="共同对齐阶段检查点，恢复联合阶段起点")
     parser.add_argument("--refinement-init", choices=("attributes", "aligned"))
+    parser.add_argument("--refinement-alignment-weight", type=float, help="受控对照仅改变 HRN 对齐权重")
     args = parser.parse_args()
     device = cuda_device(args.device)
     set_seed(args.seed)
@@ -46,8 +47,12 @@ def main():
     samples, texts = load_base(args.base, bundle)
     text_features, positions, text_meta = load_text_features(args.text_features, bundle, samples)
     config = read_json(args.config)
+    config.setdefault("atanh_mode", "inverse_square")
+    config.setdefault("refinement_alignment_weight", 0.0)
     if args.refinement_init:
         config["refinement_init"] = args.refinement_init
+    if args.refinement_alignment_weight is not None:
+        config["refinement_alignment_weight"] = args.refinement_alignment_weight
     alignment_epochs = config.get("alignment_epochs", 0)
     init_source = config.get("refinement_init", "attributes")
     if (args.stop_after_alignment or args.resume_alignment or init_source == "aligned") and alignment_epochs < 1:
@@ -82,7 +87,8 @@ def main():
     signature = {"dataset": args.dataset, "fold": args.fold, "split_seed": bundle["split_seed"],
                  "training_seed": args.seed, "split_sha256": bundle["sha256"],
                  "feature_signature": feature_signature, "requested_config": config,
-                 "adaptation": "agmih_multilabel_text_proxy_v1"}
+                 "adaptation": ("agmih_hrn_alignment_v2" if config["refinement_alignment_weight"] > 0
+                                else "agmih_multilabel_text_proxy_v1")}
     attribute_state = None
     prefix = None
     if args.resume_alignment:
@@ -92,10 +98,15 @@ def main():
         for key in ("dataset", "fold", "training_seed", "split_sha256", "feature_signature"):
             if prefix["signature"][key] != signature[key]:
                 raise ValueError(f"共同检查点的实验条件不一致：{key}")
-        expected = {k: v for k, v in prefix["signature"]["requested_config"].items() if k != "refinement_init"}
-        actual = {k: v for k, v in config.items() if k != "refinement_init"}
+        previous_config = dict(prefix["signature"]["requested_config"])
+        previous_config.setdefault("atanh_mode", "legacy_minus_one")
+        previous_config.setdefault("refinement_alignment_weight", 0.0)
+        # 共同前缀没有训练 HRN；仅允许对照 HRN 初始化来源和后续对齐权重。
+        comparison_keys = {"refinement_init", "refinement_alignment_weight"}
+        expected = {k: v for k, v in previous_config.items() if k not in comparison_keys}
+        actual = {k: v for k, v in config.items() if k not in comparison_keys}
         if expected != actual:
-            raise ValueError("恢复时除细化初始化来源外，配置必须相同")
+            raise ValueError("恢复时除细化初始化来源及HRN对齐权重外，配置必须相同")
         model.load_state_dict(prefix["model"])
         attribute_state = prefix["attribute_stream_state"]
         restore_rng(prefix["rng"], loader.generator, device)
@@ -113,9 +124,11 @@ def main():
     offsets = {"attributes": 0, "alignment": cfg["pretrain_epochs"], "joint": cfg["pretrain_epochs"] + alignment_epochs}
     def write_diagnostics(label):
         if fixed_batch is not None:
-            result = training_diagnostics(model, np.asarray(text_features[positions[train]]), fixed_batch, seen, device)
+            result = training_diagnostics(model, np.asarray(text_features[positions[train]]), fixed_batch, seen, device,
+                                          bundle["labels"][train][:, seen])
             save_json(out / f"diagnostics_{label}.json", {"training_rows": train.tolist(), "streams": result})
             print("TRAINING_DIAGNOSTICS", label, json.dumps(result), flush=True)
+    frozen_tta_hashes = None
     with (out / "train.jsonl").open("w", encoding="utf-8") as log:
         for phase, epochs in phases:
             if epochs == 0:
@@ -133,6 +146,7 @@ def main():
                     "backbone_sha256": state_digest(backbone.state_dict()),
                     "rng_sha256": state_digest({key: rng[key] for key in ("torch", "cuda", "loader")}),
                     "refinement_tta_frozen": all(not p.requires_grad for s in model.streams[1:] for p in s.tta.parameters())})
+                frozen_tta_hashes = [state_digest(stream.tta.state_dict()) for stream in model.streams[1:]]
                 write_diagnostics("joint_start")
             parameters = list(model.streams.parameters()) if phase == "joint" else list(model.streams[0].parameters())
             if not args.freeze_backbone:
@@ -188,6 +202,13 @@ def main():
                             "signature": signature, "attribute_stream_state": attribute_state,
                             "rng": capture_rng(loader.generator, device),
                             "class_attribute_prototypes": prototypes.cpu()}, out / "alignment.pt")
+    if any(not torch.isfinite(p).all().item() for p in model.parameters()):
+        raise FloatingPointError("结束时模型参数含 NaN/Inf")
+    run["model_parameters_finite"] = True
+    if frozen_tta_hashes is not None:
+        run["frozen_tta_unchanged"] = frozen_tta_hashes == [state_digest(s.tta.state_dict()) for s in model.streams[1:]]
+        if not run["frozen_tta_unchanged"]:
+            raise RuntimeError("冻结 TTA 在联合训练中被修改")
     if args.stop_after_alignment:
         run.update(status="alignment_completed", elapsed_seconds=time.perf_counter()-start,
                    executed_epochs=cfg["pretrain_epochs"] + alignment_epochs)

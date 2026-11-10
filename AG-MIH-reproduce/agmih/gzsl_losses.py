@@ -25,4 +25,9 @@ def paired_joint_losses(model, outputs, instances, attributes, seen_labels, prot
         att, de = refinement_losses(outputs[u], outputs[u-1], instances, attributes, prototypes,
                                     model.cfg["pseudo_threshold"])
         losses[f"att_{u}"], losses[f"de_{u}"] = att, de
+        # 适配开关：在每个 HRN 实际使用的输入上持续约束图文关系。
+        weight = model.cfg.get("refinement_alignment_weight", 0.0)
+        if weight > 0:
+            losses[f"inter_{u}"] = weight * paired_intermodal_loss(
+                outputs[u]["image_hash"], outputs[u]["text_hash"], seen_labels)
     return losses

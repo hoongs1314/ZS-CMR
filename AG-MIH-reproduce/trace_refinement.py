@@ -36,7 +36,8 @@ def main():
     prefix_path = args.comparison/'shared/alignment.pt'
     prefix_hash = digest(prefix_path)
     prefix = torch.load(prefix_path, map_location='cpu', weights_only=True)
-    cfg = prefix['config']
+    cfg = dict(prefix['config'])
+    cfg.setdefault('atanh_mode', 'legacy_minus_one')  # 只重放历史实验。
     bundle = load_protocol('mirflickr', entry['splits'], 1)
     assert prefix['signature']['split_sha256'] == bundle['sha256']
     samples, texts = load_base(entry['base'], bundle)

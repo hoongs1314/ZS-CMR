@@ -23,6 +23,8 @@ def main():
     device = cuda_device(args.device)
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     cfg = checkpoint["config"]
+    cfg = dict(cfg)
+    cfg.setdefault("atanh_mode", "legacy_minus_one")  # 未标版本的历史检查点保持原数值。
     data = load_data(args.data, cfg)
     if sha256_file(args.data) != checkpoint["data_sha256"]:
         raise ValueError("评价数据与本次训练记录不一致，请使用相同的数据归档")

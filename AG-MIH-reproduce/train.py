@@ -31,6 +31,7 @@ def main():
     device = cuda_device(args.device)
     set_seed(args.seed)
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    cfg.setdefault("atanh_mode", "inverse_square")
     data = load_data(args.data, cfg)
     out = Path(args.output or f"runs/{datetime.now():%Y%m%d_%H%M%S_%f}_seed{args.seed}")
     out.mkdir(parents=True, exist_ok=False)

@@ -35,7 +35,7 @@ def restore_rng(state, generator, device):
 
 
 @torch.no_grad()
-def training_diagnostics(model, text_features, fixed_batch, seen, device):
+def training_diagnostics(model, text_features, fixed_batch, seen, device, train_labels=None):
     """5000条训练文本的编码分布，以及固定32个训练样本的图文分数。"""
     was_training = model.training
     backbone_training = model.backbone.training
@@ -55,17 +55,37 @@ def training_diagnostics(model, text_features, fixed_batch, seen, device):
                 raise FloatingPointError("训练诊断编码含 NaN/Inf")
             codes.append(torch.where(hashes >= 0, 1, -1).to(torch.int8).cpu().numpy())
         codes = np.concatenate(codes)
-        _, counts = np.unique(codes, axis=0, return_counts=True)
+        _, inverse, counts = np.unique(codes, axis=0, return_inverse=True, return_counts=True)
         output = outputs[index]
         local = 0.5 * (output["image_hash"] @ output["text_hash"].T)
         scores = (local.softmax(1) * local).sum(1)
         pos = scores[positive].mean().item()
         neg = scores[~positive].mean().item() if (~positive).any() else None
+        image_binary = torch.where(output["image_hash"] >= 0, 1., -1.).sum(1)
+        text_binary = torch.where(output["text_hash"] >= 0, 1., -1.)
+        binary_scores = image_binary @ text_binary.T
+        binary_gap = (binary_scores[positive].mean()-binary_scores[~positive].mean()).item() if (~positive).any() else None
+        collision = None
+        if train_labels is not None:
+            assert len(train_labels) == len(codes)
+            label_tensor = torch.as_tensor(train_labels, device=device, dtype=torch.float32)
+            groups = torch.as_tensor(inverse, device=device)
+            positions = torch.arange(len(codes), device=device)
+            bad, unrelated = 0, 0
+            for start in range(0, len(codes), 256):
+                end = min(start+256, len(codes))
+                upper = positions[start:end, None] < positions[None, :]
+                disjoint = (label_tensor[start:end] @ label_tensor.T == 0) & upper
+                bad += ((groups[start:end, None] == groups[None, :]) & disjoint).sum().item()
+                unrelated += disjoint.sum().item()
+            collision = {"disjoint_label_same_code_pairs": bad, "all_disjoint_label_pairs": unrelated,
+                         "rate": bad/unrelated if unrelated else None}
         result[str(index)] = {"unique_codes": len(counts),
                               "constant_bits": int((codes.max(0) == codes.min(0)).sum()),
                               "dominant_code_fraction": float(counts.max()/len(codes)),
                               "positive_score_mean": pos, "negative_score_mean": neg,
-                              "positive_minus_negative": None if neg is None else pos-neg}
+                              "positive_minus_negative": None if neg is None else pos-neg,
+                              "binary_positive_minus_negative": binary_gap, "semantic_collision": collision}
     model.train(was_training)
     model.backbone.train(backbone_training)
     return result

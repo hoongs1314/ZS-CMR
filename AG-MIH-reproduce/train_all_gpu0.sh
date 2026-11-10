@@ -10,7 +10,7 @@ log_file="$log_root/full_three_datasets_gpu0_$stamp.log"
 mkdir -p -- "$log_root"
 cd -- "$project_dir"
 nohup "$python_bin" -B -u run_all_gzsl.py \
-  --paths configs/paths.server.json --config configs/gzsl.json \
+  --paths configs/paths.server.json --config configs/gzsl_alignment_repair.json \
   --device cuda:0 --seed 2026 --workers 0 \
   --output "$output_dir" --execute > "$log_file" 2>&1 < /dev/null &
 run_pid=$!

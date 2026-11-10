@@ -40,20 +40,28 @@ class CAR(nn.Module):
 
 
 class ATH(nn.Module):
-    def __init__(self, attributes, bits, atanh_lambda=0.01):
+    def __init__(self, attributes, bits, atanh_lambda=0.01, atanh_mode="inverse_square"):
+        if atanh_mode not in ("inverse_square", "legacy_minus_one"):
+            raise ValueError(f"未知 ATanh 模式: {atanh_mode}")
         super().__init__()
         self.layers = nn.Sequential(nn.Linear(attributes, 256), nn.ReLU(),
                                     nn.Linear(256, 128), nn.Sigmoid(), nn.Linear(128, bits))
         self.raw_mu = nn.Parameter(torch.tensor(math.log(math.expm1(1.0))))
         self.atanh_lambda = atanh_lambda
+        self.atanh_mode = atanh_mode
 
     @property
     def mu(self):
         return F.softplus(self.raw_mu)
 
+    @property
+    def activation_offset(self):
+        # 式 (9) 是 μ 的倒数平方；减一平方仅用于读取旧实验。
+        factor = self.mu.reciprocal() if self.atanh_mode == "inverse_square" else self.mu - 1
+        return self.atanh_lambda * factor.square()
+
     def forward(self, attributes):
-        # 严格保留式 (9) 中的加法位置；没有私自把第二项移入损失函数。
-        return torch.tanh(self.mu * self.layers(attributes)) + self.atanh_lambda * (self.mu - 1).square()
+        return torch.tanh(self.mu * self.layers(attributes)) + self.activation_offset
 
 
 class Stream(nn.Module):
@@ -63,7 +71,8 @@ class Stream(nn.Module):
                        cooccurrence, cfg["alpha"])
         self.tta = nn.Sequential(nn.Linear(cfg["text_dim"], 1000), nn.ReLU(),
                                  nn.Linear(1000, cfg["attributes"]), nn.Sigmoid())
-        self.ath = ATH(cfg["attributes"], cfg["bits"], cfg["atanh_lambda"])
+        self.ath = ATH(cfg["attributes"], cfg["bits"], cfg["atanh_lambda"],
+                       cfg.get("atanh_mode", "inverse_square"))
 
     def forward(self, instances, text_vectors, base):
         attributes = self.car(instances)
@@ -81,6 +90,9 @@ class AGMIH(nn.Module):
     def __init__(self, cfg, cooccurrence, backbone=None):
         super().__init__()
         self.cfg = cfg
+        alignment_weight = float(cfg.get("refinement_alignment_weight", 0.0))
+        if not math.isfinite(alignment_weight) or alignment_weight < 0:
+            raise ValueError("refinement_alignment_weight 必须为有限非负数")
         self.streams = nn.ModuleList([Stream(cfg, cooccurrence) for _ in range(cfg["refinements"] + 1)])
         self.streams.apply(self._initialize)
         # 避免 Xavier 初始化覆盖已经载入的视觉骨干权重。

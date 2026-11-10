@@ -47,7 +47,7 @@ def fold_commands(args, paths, dataset, fold, stream):
     common = ["--base", item["base"], "--splits", item["splits"],
               "--text-features", item["text_features"], "--image-root", item["image_root"],
               "--device", args.device, "--workers", str(args.workers)]
-    python = [sys.executable, "-B", "-u"]
+    python = [sys.executable, "-X", "faulthandler", "-B", "-u"]
     return [
         ("train", [*python, "train_gzsl.py", "--dataset", dataset, "--fold", str(fold),
                    "--config", str(args.config), "--output", str(out), "--seed", str(args.seed),
@@ -79,22 +79,52 @@ def main():
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument("--reuse-completed-from", type=Path, help="在新目录复用旧批次中已验收的完整折，不续写旧目录")
+    parser.add_argument("--datasets", nargs="+", choices=DATASETS, default=list(DATASETS), help="按指定顺序运行数据集；默认全部")
     parser.add_argument("--execute", action="store_true", help="缺省只预览，不训练")
     args = parser.parse_args()
     args.paths, args.config, args.output = args.paths.resolve(), args.config.resolve(), args.output.resolve()
     paths, config = read_json(args.paths), read_json(args.config)
     if not args.device.startswith("cuda:") or os.environ.get("CUDA_VISIBLE_DEVICES"):
         raise ValueError("请直接指定物理 CUDA 设备，禁止 CPU 或设备编号重映射")
+    selected_datasets = list(dict.fromkeys(args.datasets))
+    reused = {}
+    if args.reuse_completed_from:
+        source = args.reuse_completed_from.resolve()
+        previous = read_json(source / "run_manifest.json")
+        if previous["status"] != "failed":
+            raise ValueError("只接受已明确失败、停止的源批次")
+        if previous["config"] != config or previous["paths"] != paths or previous["training_seed"] != args.seed or previous["device"] != args.device:
+            raise ValueError("恢复批次必须保持原配置、数据路径、种子和设备")
+        for dataset in selected_datasets:
+            for fold in (1, 2, 3):
+                steps = [s for s in previous["steps"] if s["dataset"] == dataset and s["fold"] == fold]
+                if len(steps) != 2 or any(s["status"] != "completed" or s["exit_code"] != 0 for s in steps):
+                    continue
+                directory = source / dataset / f"fold_{fold}"
+                verified = read_json(directory / "evaluation/verification.json")
+                metrics = read_json(directory / "evaluation/metrics.json")
+                if not verified["passed"] or verified["dataset"] != dataset or verified["fold"] != fold:
+                    raise ValueError("复用折缺少对应的通过验收记录")
+                if verified["metrics_sha256"] != digest(directory / "evaluation/metrics.json") or verified["codes_and_ranks_sha256"] != digest(directory / "evaluation/codes_and_ranks.npz"):
+                    raise ValueError("已验收结果被改变")
+                if metrics["checkpoint_sha256"] != digest(directory / "last.pt") or metrics["signature"]["requested_config"] != config:
+                    raise ValueError("复用检查点或训练配置不匹配")
+                reused[(dataset, fold)] = (directory, steps)
     plan = []
-    for dataset in DATASETS:
+    for dataset in selected_datasets:
         item = paths["datasets"][dataset]
         plan.append((dataset, None, "check_protocol", [sys.executable, "-B", "-u", "check_protocol.py",
                      "--dataset", dataset, "--base", item["base"], "--splits", item["splits"]]))
-    for dataset in DATASETS:
+    for dataset in selected_datasets:
         for fold in (1, 2, 3):
+            if (dataset, fold) in reused:
+                continue
             plan.extend((dataset, fold, phase, command) for phase, command in
                         fold_commands(args, paths, dataset, fold, config["refinements"]))
     if not args.execute:
+        for (dataset, fold), (directory, _) in reused.items():
+            print("REUSE_VERIFIED", dataset, fold, directory)
         for dataset, fold, phase, command in plan:
             print(dataset, fold, phase, shlex.join(command))
         return 0
@@ -104,13 +134,19 @@ def main():
     logs.mkdir()
     manifest = {"status": "running", "started": now(), "pid": os.getpid(),
                 "command": sys.argv, "device": args.device, "python": sys.executable,
-                "config": config, "paths": paths, "training_seed": args.seed,
+                "config": config, "paths": paths, "training_seed": args.seed, "datasets": selected_datasets,
                 "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 "config_sha256": digest(args.config), "steps": []}
     (args.output / "working_tree.patch").write_bytes(subprocess.check_output(
         ["git", "diff", "HEAD", "--", "."], cwd=ROOT))
     (args.output / "git_status.txt").write_bytes(subprocess.check_output(
         ["git", "status", "--short", "--", "."], cwd=ROOT))
+    manifest["reused_from"] = str(args.reuse_completed_from.resolve()) if args.reuse_completed_from else None
+    for (dataset, fold), (directory, steps) in reused.items():
+        destination = args.output / dataset / f"fold_{fold}"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(directory, target_is_directory=True)
+        manifest["steps"].extend({**step, "reused_from": str(directory)} for step in steps)
     state_path = args.output / "run_manifest.json"
     save_json(state_path, manifest)
     print("RUN_METADATA", json.dumps(manifest, ensure_ascii=False), flush=True)
@@ -138,7 +174,11 @@ def main():
                     summary = summarize([args.output / dataset / f"fold_{i}/evaluation/metrics.json" for i in (1, 2, 3)])
                     save_json(args.output / dataset / "summary.json", summary)
                     print("THREE_FOLD_MEAN", dataset, json.dumps(summary["three_fold_mean"]), flush=True)
-        save_json(args.output / "summary_all.json", {name: read_json(args.output / name / "summary.json") for name in DATASETS})
+        for dataset in selected_datasets:
+            summary_path = args.output / dataset / "summary.json"
+            if not summary_path.exists():
+                save_json(summary_path, summarize([args.output / dataset / f"fold_{i}/evaluation/metrics.json" for i in (1, 2, 3)]))
+        save_json(args.output / "summary_all.json", {name: read_json(args.output / name / "summary.json") for name in selected_datasets})
         manifest["status"] = "completed"
         exit_code = 0
     except (Exception, KeyboardInterrupt) as error:

@@ -1,4 +1,13 @@
 """固定完整库的双向检索；区域码之和用于精确计算汉明距离和，不再二值化。"""
+# v1.1 重评只调用本项目指标模块，跳过模型构建与训练；历史入口保持原样。
+import sys as _v11_sys
+if '--reevaluate-v11' in _v11_sys.argv:
+    from pathlib import Path as _v11_Path
+    import runpy as _v11_runpy
+    _v11_sys.argv.remove('--reevaluate-v11')
+    _v11_runpy.run_path(str(_v11_Path(__file__).with_name('reevaluate_v11.py')), run_name='__main__')
+    raise SystemExit(0)
+
 import argparse
 from datetime import datetime
 from pathlib import Path
@@ -54,6 +63,8 @@ def main():
     device = cuda_device(args.device)
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     cfg, signature = checkpoint["config"], checkpoint["signature"]
+    cfg = dict(cfg)
+    cfg.setdefault("atanh_mode", "legacy_minus_one")  # 未标版本的历史检查点保持原数值。
     bundle = load_protocol(signature["dataset"], args.splits, signature["fold"])
     require(bundle["sha256"] == signature["split_sha256"], "检查点与固定划分不同")
     samples, texts = load_base(args.base, bundle)

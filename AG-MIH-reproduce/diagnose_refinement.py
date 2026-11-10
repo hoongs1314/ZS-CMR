@@ -54,7 +54,7 @@ def text_diagnostics(stream, features, device):
             'unique_codes': len(counts), 'dominant_fraction': counts.max().item()/len(codes),
             'constant_bits': (codes.max(0).values == codes.min(0).values).sum().item(),
             'mu': stream.ath.mu.item(),
-            'activation_offset': (stream.ath.atanh_lambda*(stream.ath.mu-1).square()).item()}
+            'activation_offset': stream.ath.activation_offset.item()}
 
 
 def inspect_batch(model, batch, seen, prototypes, similarity, device):
@@ -163,7 +163,8 @@ def main():
     samples, texts = load_base(entry['base'], bundle)
     features, positions, _ = load_text_features(entry['text_features'], bundle, samples)
     train, seen = bundle['split']['train'], bundle['split']['seen_columns']
-    cfg = prefix['config']
+    cfg = dict(prefix['config'])
+    cfg.setdefault('atanh_mode', 'legacy_minus_one')  # 只重放历史实验。
     attrs, metadata = fit_attributes(texts, train, cfg['max_attributes'], cfg['attribute_min_df'], cfg['attribute_max_df_ratio'])
     train_features = np.asarray(features[positions[train]])
     prototypes, category_text = class_prototypes(attrs, train_features, bundle['labels'][train][:, seen])
