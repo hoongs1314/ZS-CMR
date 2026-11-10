@@ -1,3 +1,5 @@
+[本项目 COCO/NUS-WIDE 固定三折配置与运行说明](README_GZSL.md)
+
 # Code_JFSE
 This is the source code of our paper "Joint Feature Synthesis and Embedding: Adversarial Cross-modal Retrieval Revisited", which is an extension of our previous conference work entitled "Adversarial Cross-modal Retrieval" published in ACM Multimedia Conference (ACM MM) 2017.
 

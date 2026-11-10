@@ -25,11 +25,10 @@ The following domain adaptation loss functions are defined:
 - Correlation Loss on a batch.
 """
 from functools import partial
-import tensorflow as tf
+from tf_compat import tf, slim
 
 
 import utils
-slim = tf.contrib.slim
 
 
 ################################################################################

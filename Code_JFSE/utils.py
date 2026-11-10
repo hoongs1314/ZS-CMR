@@ -15,7 +15,7 @@
 """Auxiliary functions for domain adaptation related losses.
 """
 import math
-import tensorflow as tf
+from tf_compat import tf
 
 
 def create_summaries(end_points, prefix='', max_images=3, use_op_name=False):

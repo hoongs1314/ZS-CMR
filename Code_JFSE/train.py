@@ -1,7 +1,6 @@
-import tensorflow as tf
+from tf_compat import tf, slim
 import numpy as np
 import os, time, pickle
-import tensorflow.contrib.slim as slim
 from base_model import BaseModel, BaseModelParams, BaseDataIter
 import pdb
 import sklearn.preprocessing
@@ -91,7 +90,7 @@ class CrossModal(BaseModel):
         self.feats_train = tf.placeholder(tf.float32, [None, self.model_params.visual_feats_dim])
         self.vecs_train = tf.placeholder(tf.float32, [None, self.model_params.word_vecs_dim])
         self.y_single = tf.placeholder(tf.int32, [None])
-        self.y = tf.placeholder(tf.int32, [None, 200])
+        self.y = tf.placeholder(tf.int32, [None, getattr(self.model_params, "num_classes", 200)])
         self.attributes_train_unseen = tf.placeholder(tf.float32, [None, self.model_params.attributes_dim])
         self.attributes_train_seen = tf.placeholder(tf.float32, [None, self.model_params.attributes_dim])
         self.noise_img = tf.placeholder(tf.float32, shape=(None, self.model_params.noise_size))
@@ -213,6 +212,9 @@ class CrossModal(BaseModel):
         self.loss_domain = self.dann_loss + self.dann_a_loss
         self.loss_corr =  self.ori_corr_loss + self.corr_loss
         self.loss_cyc = self.loss_r_ori_img  + self.loss_r_ori_txt  + self.loss_cyc_img +  self.loss_cyc_txt
+        # 原 demo 保持原目标；固定三折入口显式启用论文第 3.4 节。
+        if getattr(self.model_params, 'enable_zero_shot', False):
+            self.build_zero_shot_losses()
         
         
         self.t_vars = tf.trainable_variables()
@@ -224,30 +226,79 @@ class CrossModal(BaseModel):
         self.re_txt_vars = [v for v in self.t_vars if 'rt_' in v.name]
         self.dc_vars = [v for v in self.t_vars if 'dc_' in v.name]
 
+    def build_zero_shot_losses(self):
+        """公式 (17)-(19)：共享网络，仅用未见类别语义合成特征。"""
+        self.y_unseen = tf.placeholder(
+            tf.int32, [None, self.model_params.num_classes], name='y_unseen')
+        self.gen_img_unseen = self.generator_img(tf.concat(
+            [self.attributes_train_unseen, self.noise_img_unseen], axis=1), reuse=True)
+        self.gen_txt_unseen = self.generator_txt(tf.concat(
+            [self.attributes_train_unseen, self.noise_txt_unseen], axis=1), reuse=True)
+        self.re_img_unseen = self.regressor_img(self.gen_img_unseen, reuse=True)
+        self.re_txt_unseen = self.regressor_txt(self.gen_txt_unseen, reuse=True)
+
+        # CMPM 使用未经加权的项，beta 在总目标中只乘一次。
+        self.loss_da_seen = self.cmpm_loss_compute(
+            self.re_ori_img, self.re_ori_txt, self.y) + self.cmpm_loss_compute(
+            self.re_img_a, self.re_txt_a, self.y)
+        self.loss_da_unseen = self.cmpm_loss_compute(
+            self.re_img_unseen, self.re_txt_unseen, self.y_unseen)
+        self.loss_da_zero = self.loss_da_seen + self.loss_da_unseen
+
+        # 沿用作者的模态标签方向及 GRL；未见批次可与已见批次大小不同。
+        unseen_count = tf.shape(self.attributes_train_unseen)[0]
+        image_labels = tf.one_hot(tf.ones([unseen_count], dtype=tf.int32), 2)
+        text_labels = tf.one_hot(tf.zeros([unseen_count], dtype=tf.int32), 2)
+        image_logits = self.domain_classifier(self.re_img_unseen, self.l, reuse=True)
+        text_logits = self.domain_classifier(self.re_txt_unseen, self.l, reuse=True)
+        self.loss_adv_seen = self.dann_a_loss + self.dann_loss
+        self.loss_adv_unseen = tf.reduce_mean(
+            tf.nn.softmax_cross_entropy_with_logits(logits=image_logits, labels=image_labels)
+            + tf.nn.softmax_cross_entropy_with_logits(logits=text_logits, labels=text_labels))
+        self.loss_adv_zero = self.loss_adv_seen + self.loss_adv_unseen
+
+        self.loss_cyc_seen = self.loss_cyc
+        self.loss_cyc_unseen = tf.reduce_mean(tf.squared_difference(
+            self.attributes_train_unseen, self.re_img_unseen)) + tf.reduce_mean(
+            tf.squared_difference(self.attributes_train_unseen, self.re_txt_unseen))
+        self.loss_cyc_zero = self.loss_cyc_seen + self.loss_cyc_unseen
+
+        # 公式 (16) 与 Algorithm 1：G/R 都接收 DA、ADV、CYC。
+        # GRL 只反转流向 G/R 的模态梯度，模态分类器最小化正交叉熵。
+        alignment = (self.model_params.beta_da * self.loss_da_zero
+                     + self.model_params.gamma_adv * self.loss_adv_zero
+                     + self.model_params.lambda_cyc * self.loss_cyc_zero)
+        self.loss_G = self.loss_G_img + self.loss_G_txt + alignment
+        self.loss_Re = alignment
+        self.loss_domain = self.model_params.gamma_adv * self.loss_adv_zero
+        self.loss_corr = self.loss_da_zero
+        self.loss_cyc = self.loss_cyc_zero
+        # loss_D 保持只依赖已见真实/合成样本；未见类没有真实 WGAN 目标。
+
     def generator_img(self, X, isTrainable=True, reuse=False):
         with slim.arg_scope([slim.fully_connected],activation_fn=None, reuse=reuse):
             net = tf.nn.relu(slim.fully_connected(X, 4096, scope='gi_fc_0'))
-            net = tf.nn.relu(slim.fully_connected(net, 4096, scope='gi_fc_1'))
+            net = tf.nn.relu(slim.fully_connected(net, self.model_params.visual_feats_dim, scope='gi_fc_1'))
         return net
 
     def generator_txt(self, L, isTrainable=True, reuse=False):
         with slim.arg_scope([slim.fully_connected],activation_fn=None, reuse=reuse):
             net = tf.nn.relu(slim.fully_connected(L, 4096, scope='gt_fc_0'))
-            net = tf.nn.relu(slim.fully_connected(net, 300, scope='gt_fc_1'))
+            net = tf.nn.relu(slim.fully_connected(net, self.model_params.word_vecs_dim, scope='gt_fc_1'))
         return net
 
     def regressor_img(self, X, isTrainable=True, reuse=False):
         with slim.arg_scope([slim.fully_connected],activation_fn=None, reuse=reuse):
             net = tf.nn.relu(slim.fully_connected(X, 4096, scope='ri_fc_0'))
             #net = tf.nn.relu(slim.fully_connected(net, 2048, scope='ri_fc_1'))
-            net = tf.nn.relu(slim.fully_connected(net, 300, scope='ri_fc_1'))
+            net = tf.nn.relu(slim.fully_connected(net, self.model_params.attributes_dim, scope='ri_fc_1'))
         return net
 
     def regressor_txt(self, L, isTrainable=True, reuse=False):
         with slim.arg_scope([slim.fully_connected], activation_fn=None, reuse=reuse):
             net = tf.nn.relu(slim.fully_connected(L, 4096, scope='rt_fc_0'))
             #net = tf.nn.relu(slim.fully_connected(net, 2048, scope='rt_fc_1'))
-            net = tf.nn.relu(slim.fully_connected(net, 300, scope='rt_fc_1'))
+            net = tf.nn.relu(slim.fully_connected(net, self.model_params.attributes_dim, scope='rt_fc_1'))
         return net
 
     def discriminator_img(self, X, isTrainable=True, reuse=False):
@@ -594,5 +645,3 @@ class CrossModal(BaseModel):
                 print(' ')
                 print('MAX2:')
                 print(mAXX2)
-
-       

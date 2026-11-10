@@ -1,6 +1,6 @@
 import os
 import json
-import tensorflow as tf
+from tf_compat import tf
 
 class BaseDataIter(object):
     def __init__(self, batch_size):

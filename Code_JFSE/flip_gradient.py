@@ -1,4 +1,4 @@
-import tensorflow as tf
+from tf_compat import tf
 from tensorflow.python.framework import ops
 
 

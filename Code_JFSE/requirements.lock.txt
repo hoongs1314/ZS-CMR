@@ -1,0 +1,27 @@
+absl-py==2.1.0
+astor==0.8.1
+gast==0.2.2
+google-pasta==0.2.0
+grpcio==1.62.3
+h5py==2.10.0
+importlib-metadata==6.7.0
+joblib @ file:///home/conda/feedstock_root/build_artifacts/joblib_1691577114857/work
+Keras-Applications==1.0.8
+Keras-Preprocessing==1.1.2
+Markdown==3.4.4
+MarkupSafe==2.1.5
+numpy @ file:///home/conda/feedstock_root/build_artifacts/numpy_1591485215893/work
+opt-einsum==3.3.0
+protobuf==3.20.3
+scikit-learn @ file:///home/conda/feedstock_root/build_artifacts/scikit-learn_1640464152916/work
+scipy @ file:///home/conda/feedstock_root/build_artifacts/scipy_1637806658031/work
+six==1.17.0
+tensorboard==1.15.0
+tensorflow==1.15.5
+tensorflow-estimator==1.15.1
+termcolor==2.3.0
+threadpoolctl @ file:///home/conda/feedstock_root/build_artifacts/threadpoolctl_1643647933166/work
+typing_extensions==4.7.1
+Werkzeug==2.2.3
+wrapt==1.16.0
+zipp==3.15.0

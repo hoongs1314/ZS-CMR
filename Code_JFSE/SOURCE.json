@@ -1,0 +1,6 @@
+{
+  "url": "https://github.com/CFM-MSG/Code_JFSE",
+  "commit": "3c9cac54bc5d9f184ffb64389883a7b9491aea05",
+  "local_upstream_history": "E:\\Master\\\u6587\u732e\u9605\u8bfb\\\u9605\u8bfb\u5de5\u4f5c\\\u4e34\u65f6\u5904\u7406\\ZS-CMR-\u914d\u7f6e-20261106",
+  "adaptation": "fixed GZSL indices; CLIP global features and class-name semantics; see README_GZSL.md"
+}
