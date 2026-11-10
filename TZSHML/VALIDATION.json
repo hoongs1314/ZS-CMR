@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-09",
+  "status": "local_checks_passed",
+  "command": "python -X utf8 -m unittest discover -s tests -v",
+  "working_directory": "E:\\Master\\ZS-CMR\\TZSHML",
+  "runtime": {
+    "python": "3.11.8",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "torch": "2.11.0+cpu"
+  },
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "OPENBLAS_NUM_THREADS": "2"
+  },
+  "passed": 13,
+  "failed": 0,
+  "duration_seconds": 3.043,
+  "tests": [
+    "binary_conversion_is_hamming_order",
+    "both_stages_save_load_and_single_modality",
+    "cluster_factorization_and_empty_clusters",
+    "invalid_sparse_dimension",
+    "kernel_fit_training_only",
+    "label_objective_against_independent_optimizer",
+    "missing_labels_counts_and_nested_samples",
+    "nine_fixed_splits",
+    "one_step_against_literal_dense_equations",
+    "shared_evaluator_scopes_and_gallery_permutation",
+    "sylvester_and_pseudoinverse",
+    "tie_aware_score_enumeration",
+    "top_r_and_ties"
+  ],
+  "scope": "Local numerical and interface checks, synthetic two-stage training, and read-only validation of the nine real fixed split files.",
+  "not_performed": [
+    "MATLAB/Octave numerical parity execution",
+    "real-feature full training",
+    "remote deployment",
+    "CUDA execution",
+    "formal experimental scores"
+  ],
+  "implementation_sha256": {
+    "build_attributes.py": "abb81f1ca02828af9ea8f459a1f0ef0fe80622f3bfd29ef77b9957ca46990101",
+    "evaluate_codes.py": "80733d5e533d86f65c863b8e68f8afc8f8fa429abf983bc8e564f8d21f61f815",
+    "gzsl_metrics.py": "d3035f134c0053623b5190d0065da8990a662cced5c221e4e71757adfd136ca5",
+    "pack_features.py": "6ebc932abb4150425cada24c69c12166bca9cd69919f3b25638693174ecf5e0b",
+    "preprocessing.py": "a10175529c5f8207422584514c9fcab3921f284787ec1998e61e156854c57a90",
+    "run_fixed_fold.py": "8a168cf156375373a9b3d0933e2629c15986aea3fa5e1d7ecdf9465fec46a4cf",
+    "tzshml.py": "92b951d6866a65dbfd291e6ae26ec60be74af383f62c733a771649c3257279d9"
+  },
+  "unit_tests_sha256": "065ce28caf268ef9bbe79314224c6903266399198de3067937a6246830b71b7e"
+}

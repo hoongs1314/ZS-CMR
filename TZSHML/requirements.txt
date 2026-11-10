@@ -1,0 +1,3 @@
+numpy>=1.24,<3
+scipy>=1.10,<2
+# 共同评价额外使用已有 PyTorch；核心训练不依赖 PyTorch。

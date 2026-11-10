@@ -1,0 +1,63 @@
+{
+  "retrieved_date": "2026-11-09",
+  "paper_doi": "10.1016/j.patcog.2024.110717",
+  "author_repository": "https://github.com/szq0816/TZSHML",
+  "author_commit": "701628f82e5cdda674c8d5337ef8dd3730be60f3",
+  "author_commit_date": "2024-06-29T08:10:11Z",
+  "copy_scope": "Selected author files retrieved as text; not a complete repository or a claim of byte-identical archive. Git blob IDs and local SHA-256 signatures are recorded separately.",
+  "files": [
+    {
+      "source_path": "utils/TZSHML.m",
+      "git_blob_sha": "2c7d9e8af26ba5f8ef72350f0a424849fd6c2639",
+      "local_path": "author_matlab/TZSHML.m",
+      "local_sha256": "9bc7fd42cf6b9b28327811dcc9c25b8124f0d1254194d7dd1642a65c2a0b89b8"
+    },
+    {
+      "source_path": "demo_mirflickr.m",
+      "git_blob_sha": "b87d638c16902f7d0a61295d2a83319c689f0c45",
+      "local_path": "author_matlab/demo_mirflickr.m",
+      "local_sha256": "9ecc28203720717ed4aa973aabd0d3be98cf17ab8f159c702db25f017623afe5"
+    },
+    {
+      "source_path": "utils/rsign.m",
+      "git_blob_sha": "14876893797a92349454fb3ad027feed602b1631",
+      "local_path": "author_matlab/rsign.m",
+      "local_sha256": "239c2f21bb4aa0c5af615d52653912f200ce30c67973fa838284e10c046d053b"
+    },
+    {
+      "source_path": "utils/Kernelize.m",
+      "git_blob_sha": "5fd72d871f93782fffdfc4c6b6ecfaa6f3145809",
+      "local_path": "author_matlab/Kernelize.m",
+      "local_sha256": "b176971bfce76fa34deffd9b2afad956f2751b22d141c95898fa14b8da658c7d"
+    },
+    {
+      "source_path": "utils/Missingsample_function.m",
+      "git_blob_sha": "21b4637e570aba2a9fcd994bdab50f68155bb764",
+      "local_path": "author_matlab/Missingsample_function.m",
+      "local_sha256": "a5ed692ebf61ab2a8a8600c81f4e501fabe017354bfd94a6ec03cfc2959cb4d7"
+    },
+    {
+      "source_path": "utils/NormalizeFea.m",
+      "git_blob_sha": "01152e62143759cd0f552c123211be60da06227e",
+      "local_path": "author_matlab/NormalizeFea.m",
+      "local_sha256": "4bff8e1d39b06b620ada47c3e277d0bcf92fcce7e14848ff1d6a87a39445f2b9"
+    },
+    {
+      "source_path": "README.md",
+      "git_blob_sha": "be0fa1a74c47f15cf5af9bcaa427dc563d905c05",
+      "local_path": "author_matlab/README.md",
+      "local_sha256": "ce295aab65e6c981667692716281af23833ff50ddb12bc03e4743ccfd42c6dc7"
+    }
+  ],
+  "guide": {
+    "version": "1.1.2",
+    "path": "E:\\Master\\ZS-CMR\\零样本跨模态检索固定实验指导方案.md",
+    "sha256": "fa3967e2bf0f2070c6def34614ae6d764911279f166586f94abaa71e78e392df"
+  },
+  "shared_evaluator": {
+    "source_path": "E:\\Master\\文献阅读\\阅读工作\\临时处理\\v11重评与合表_20261109\\MSIH\\gzsl_metrics.py",
+    "local_path": "gzsl_metrics.py",
+    "sha256": "d3035f134c0053623b5190d0065da8990a662cced5c221e4e71757adfd136ca5",
+    "unchanged_copy": true
+  }
+}
