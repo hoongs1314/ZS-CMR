@@ -1,0 +1,6 @@
+{
+  "url": "https://github.com/Kailingyong/ZSDH_ACC",
+  "commit": "13b6d6c6df562226f422f82226d3b620670aae8e",
+  "local_upstream_history": "E:\\Master\\\u6587\u732e\u9605\u8bfb\\\u9605\u8bfb\u5de5\u4f5c\\\u4e34\u65f6\u5904\u7406\\ZS-CMR-\u914d\u7f6e-20261106",
+  "adaptation": "fixed GZSL indices; CLIP global features and class-name semantics; see README_GZSL.md"
+}
