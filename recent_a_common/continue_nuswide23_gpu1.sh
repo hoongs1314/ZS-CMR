@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /home/gmn/codes/ZS-CMR
+export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 PYTHONFAULTHANDLER=1
+PY=/home/gmn/miniconda3/envs/torch221/bin/python
+batch=20261110_retry1
+for task in nuswide:2 nuswide:3; do
+ ds=${task%:*};fold=${task#*:}
+ "$PY" -c 'import shutil; free=shutil.disk_usage("/home/gmn/codes/ZS-CMR").free; print("FREE_BYTES",free,flush=True); assert free>5800000000,"Insufficient disk reserve for atomic recovery checkpoint; no training started"'
+ out="PuXIM/runs/$batch/${ds}_f${fold}_seed2024"
+ mkdir -p "PuXIM/logs/$batch"
+ "$PY" -u -m recent_a_common.run_retry --method PuXIM --dataset "$ds" --fold "$fold" --output "$out" 2>&1 | tee "PuXIM/logs/$batch/${ds}_f${fold}.log"
+done
+echo RETRY_ALL_COMPLETE
