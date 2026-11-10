@@ -1,4 +1,13 @@
 """复用哈希码，隔离 AP 分母差异并增加分域近似对照；不加载模型或训练。"""
+# v1.1 重评只调用本项目指标模块，跳过模型构建与训练；历史入口保持原样。
+import sys as _v11_sys
+if '--reevaluate-v11' in _v11_sys.argv:
+    from pathlib import Path as _v11_Path
+    import runpy as _v11_runpy
+    _v11_sys.argv.remove('--reevaluate-v11')
+    _v11_runpy.run_path(str(_v11_Path(__file__).with_name('reevaluate_v11.py')), run_name='__main__')
+    raise SystemExit(0)
+
 import argparse
 import csv
 import hashlib

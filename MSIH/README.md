@@ -1,5 +1,7 @@
 # MSIH
 
+[2026-11-06 对比准备：隔离环境、GPU 0 授权与实际验证](SETUP_COMPARISON_20261106.md)
+
 论文：[Meta-Semantic Induction for Generalized Cross-Modal Hashing](https://doi.org/10.1109/TMM.2026.3718259)，IEEE TMM，2026。
 作者代码：[WangBowen7/MSIH](https://github.com/WangBowen7/MSIH)。本目录在作者代码基础上保留了特征重建和自定义 GZSL 适配。
 
@@ -29,19 +31,15 @@ python -m pip check
 - `NUSWIDE/`：`Flickr/`、`Groundtruth/AllLabels/`、`ImageList/`、`NUS_WID_Tags/`、`Concepts81.txt`。
 - `coco2017/`：`train2017/`、`val2017/`，`annotations/` 下对应的 captions、instances 共四份 JSON。
 
-数据整理与划分依赖仓库外的 `../../dataset_extra/` 工具，需另行准备；详细文件名见其中的 `crossmodal_data_prep/README_zh.md`。已有完整基础数据及划分可跳过；重新处理使用空输出目录。
+数据整理工具已纳入仓库的 `data_access/legacy/crossmodal_data_prep/`，提取器继续使用 `MSIH/feature_prep/`。现有实验复用固定数据和三折，不重新生成划分。日常接入使用：
 
 ```bash
-cd /home/gmn/codes/dataset_extra/crossmodal_data_prep
-python prepare_datasets.py mirflickr --input /home/gmn/datasets/raw/flickr25k --output /home/gmn/datasets/processed/mirflickr_base_v1
-python prepare_datasets.py nuswide --input /home/gmn/datasets/raw/NUSWIDE --output /home/gmn/datasets/processed/nuswide_base_v1
-python prepare_datasets.py coco --input /home/gmn/datasets/raw/coco2017 --output /home/gmn/datasets/processed/coco2017_base_v1
-
-cd /home/gmn/codes/ZS-CMR/MSIH
-python ../../dataset_extra/gzsl_splits_v1.1/make_gzsl_splits.py --input /home/gmn/datasets/processed/mirflickr_base_v1 --output /home/gmn/datasets/processed/mirflickr_gzsl_v2
-python ../../dataset_extra/gzsl_splits_v1.1/make_gzsl_splits.py --input /home/gmn/datasets/processed/nuswide_base_v1 --output /home/gmn/datasets/processed/nuswide_gzsl_v2
-python ../../dataset_extra/gzsl_splits_v1.1/make_gzsl_splits.py --input /home/gmn/datasets/processed/coco2017_base_v1 --output /home/gmn/datasets/processed/coco2017_gzsl_v2
+cd /home/gmn/codes/ZS-CMR
+python -B -m data_access plan --models MSIH --datasets mirflickr nuswide coco2017
+python -B -m data_access prepare --models MSIH --datasets mirflickr nuswide coco2017 --report /home/gmn/datasets/access_reports/msih_new_check.json
 ```
+
+原始整理工具和划分生成器保留作来源与合成数据测试用途；新建其他数据版本时使用新输出目录，并单独确认协议。当前三折禁止重新抽样。完整说明见 [数据接入](../data_access/README.md)。
 
 三折轮换未见类：MIR 固定 8/8/8，NUS 字母序 7/7/7，COCO 字母序 27/27/26，类别见 `classes.json`。每折训练 5000 个纯已见样本，查询 2000 个纯已见＋2000 个含未见类样本；混合标签保留且不进训练。其余样本为统一检索库，包含训练样本。划分种子 2024/2025/2026。
 
