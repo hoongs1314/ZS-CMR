@@ -142,3 +142,17 @@ pretrained_models/
 # 论文全文在文献库维护，不作为运行依赖提交
 /normal-hashing/KDPH/*.pdf
 /MDVAE/paper.pdf
+
+# 重组后的项目本机配置与运行产物
+/archive/metric_comparison_20261108/results/
+/archive/metric_comparison_20261108/plan.json
+/tools/data_access/validation/
+/methods/papers/MDVAE/validation_launch.json
+/methods/papers/MDVAE/full_two_datasets_launch_*.json
+/methods/papers/MDVAE/preflight.json
+/methods/papers/MDVAE/environment_validation.json
+/archive/AG-MIH-reproduce/configs/paths.server.json
+/methods/papers/normal-hashing/validation/local_environment.json
+/methods/papers/normal-hashing/KDPH/*.pdf
+/methods/papers/MDVAE/paper.pdf
+/**/plan_v11.json
