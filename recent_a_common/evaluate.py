@@ -35,14 +35,19 @@ def continuous(q,g,ql,gl,seen,unseen,device):
   result['harmonic'][key]=None if a is None or b is None else 2*a*b/(a+b) if a+b else 0.
  return result,arrays
 
-def evaluate_all(out,corpus,device):
+def evaluate_all(out,corpus,device,kinds=None):
  out=Path(out);rows=np.load(out/'rows.npy');assert np.array_equal(rows,corpus.rows)
  images=np.load(out/'image.npy',mmap_mode='r');texts=np.load(out/'text.npy',mmap_mode='r')
  at={k:np.searchsorted(rows,getattr(corpus,k)) for k in ['train','query','gallery']}
  ql=corpus.labels[corpus.query];gl=corpus.labels[corpus.gallery]
- results={};all_arrays={}
+ # 指定 kinds 时仅补缺失评价，保留已完成码长，避免重训或重复量化。
+ results={}
+ if kinds is not None:
+  for path in out.glob("results_*.json"):
+   results[path.stem.removeprefix("results_")]=json.loads(path.read_text())
  for bits in [32,8,16,64,128,None]:
   kind='continuous' if bits is None else str(bits)+'bit';result={}
+  if kinds is not None and kind not in kinds:continue
   if bits is not None:
    quant=SharedITQ().fit(images[at['train']],texts[at['train']],bits)
    quant.save(out/('itq_'+kind+'.npz'))
