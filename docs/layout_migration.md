@@ -1,6 +1,8 @@
 # 目录迁移与服务器切换
 
-本次只在本地重组并推送，服务器保持现有路径，待全部实验结束后另行执行切换。
+本说明适用于从旧根目录布局切换到 `methods/`、`tools/`、`evaluation/` 等分层布局。表中的旧、新路径均相对仓库根目录。
+
+2026-11-12 的发布安排是：先在本地重组并推送，服务器切换单独执行。本文不记录服务器的实时进度；执行迁移前仍需核对进程、日志和 Git 状态。
 
 ## 路径对照
 
@@ -33,7 +35,7 @@
 
 本次不将历史结果或权重复制入 Git，也不自动重训。简单基线历史试运行的源码签名继续要求匹配；目录字符串变化造成签名改变时，不删除核验，应在明确复核后使用原快照或记录新的评价批次。
 
-## 本地验证
+## 切换后的验证
 
 ```bash
 python -B -m tools.data_access plan --models MDVAE TZSHML --datasets mirflickr
@@ -41,4 +43,4 @@ python -B -m unittest tools.data_access.test_core tools.data_access.test_migrati
 python -B -m unittest discover -s evaluation/tests -v
 ```
 
-各方法仍使用独立环境。合成数据检查验证路径与评分一致性，不替代 Linux/CUDA 训练验证。
+上述命令从仓库根目录执行，使用包含相应依赖的环境。数据计划只读；测试会创建并清理临时文件，不启动正式训练。各方法仍使用独立环境，Linux/CUDA 入口需在服务器切换后按实际环境核验。

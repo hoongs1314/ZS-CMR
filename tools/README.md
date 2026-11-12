@@ -1,29 +1,55 @@
 # 数据与实验工具
 
-本目录存放跨方法的数据准备、实验编排与维护说明，不放网络结构或原始数据。
+负责数据准备和实验流程组织。模型实现位于 [methods/](../methods/README.md)，公共评分位于 [evaluation/](../evaluation/README.md)。
 
-## 内容
+本文中的 `tools/...` 路径相对仓库根目录；命令均从仓库根目录执行，使用对应方法的 Python 环境。
 
-| 子目录 | 职责 |
-|---|---|
-| [data_access](data_access/README.md) | 按单个或多个方法生成准备计划，核验固定索引，复用或导出所需格式。 |
-| [experiments/depro_puxim](experiments/depro_puxim/README.md) | DePro/PuXIM 的共享数据读取、训练、编码、ITQ、评价编排与恢复。并非所有方法通用的训练框架。 |
-| [maintenance](maintenance/README.md) | 仓库布局核验及后续维护说明。 |
+## 按任务找入口
 
-## 常用入口
+| 要做什么 | 入口 | 执行影响 |
+|---|---|---|
+| 查看一个或多个模型需要的数据格式 | `python -m tools.data_access plan` | 列出任务与路径，不生成数据。 |
+| 准备模型需要的数据 | `python -m tools.data_access prepare` | 核验、复用或导出数据，并写入新报告。 |
+| 运行 DePro / PuXIM | `tools/experiments/depro_puxim/` | 包含训练、编码、评价和恢复入口；运行范围由参数决定。 |
+| 补齐已训练模型的缺失评价 | `python -m tools.experiments.depro_puxim.resume_evaluation` | 读取已有输出，备份相关逐查询文件并补评价，不重新训练。 |
+| 检查目录迁移与文件管理约定 | [maintenance/README.md](maintenance/README.md) | 当前为维护说明，没有自动搬迁脚本。 |
 
-以下命令在仓库根目录、对应项目环境中执行：
+## 数据准备示例
+
+先查看计划：
 
 ```bash
 python -m tools.data_access plan --models IDGH MDVAE TZSHML --datasets mirflickr nuswide
+```
+
+确认计划后再准备数据。以下报告路径是占位符，需替换成尚不存在的实际文件路径：
+
+```bash
 python -m tools.data_access prepare --models MDVAE --datasets mirflickr --report /path/to/new-report.json
+```
+
+数据准备保持现有类别和样本索引，不重新抽样，也不启动模型训练。模型支持范围、输入格式和依赖见 [data_access/README.md](data_access/README.md)。
+
+## 实验编排与恢复
+
+[DePro / PuXIM 共享工具](experiments/depro_puxim/README.md)只服务这两个方法。其他方法继续使用自己的训练入口和环境。
+
+恢复评价时，`--output` 必须指向已有运行目录。先核对输入签名、保存的模型输出和设备授权，再执行：
+
+```bash
 python -m tools.experiments.depro_puxim.resume_evaluation --output /path/to/existing-run --device cuda:1
 ```
 
-`plan` 只生成准备计划；`prepare` 按模型需求复用或处理数据，不训练、不重抽划分。评价恢复入口只补缺失评价，备份已有逐查询文件，不重新训练。运行前核对方法专用环境、输入签名和设备授权。
+批处理脚本可能包含固定批次名称或历史路径，不能仅凭脚本存在就直接启动。
 
-## 边界
+## 修改与验证
 
-原数据工具保留在 `data_access/legacy/`，其历史路径和协议不作为当前默认入口。方法专用的模型代码仍在 `methods/`。公共评价定义位于 `evaluation/`；本目录负责组织调用，不自行另定指标。
+- 新增模型的数据需求，优先修改 `data_access/catalog.py`，复用已有准备任务。
+- 方法专用的模型和损失放回 `methods/`；公共评分定义由 `evaluation/` 维护。
+- `data_access/legacy/` 保存旧工具与来源证据，历史路径和协议不作为新实验默认值。
 
-运行验证：`python -B -m unittest tools.data_access.test_core tools.data_access.test_migration tools.experiments.depro_puxim.test_core -v`。
+以下测试使用合成数据或临时源码快照，不启动正式训练；测试过程会创建并清理临时文件：
+
+```bash
+python -B -m unittest tools.data_access.test_core tools.data_access.test_migration tools.experiments.depro_puxim.test_core -v
+```
