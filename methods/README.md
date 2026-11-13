@@ -9,6 +9,7 @@
 | 目录 | 放什么 | 从哪里开始 |
 |---|---|---|
 | `papers/` | 文献源码及其本项目适配 | 在下表选择方法，阅读项目适配说明。 |
+| [hash/](hash/README.md) | IDGH、DPBE、DDSPH、KDPH 原始训练与迁移测试 | 阅读训练协议和当前准备状态。 |
 | [ours/](ours/README.md) | 本项目自研网络；当前尚无实现 | 新方法按名称建立子目录。 |
 | [baselines/](baselines/README.md) | 冻结 CLIP、随机投影和 PCA/ITQ 等简单比较方法 | 阅读具体基线说明，确认拟合与评价条件。 |
 
@@ -24,7 +25,7 @@
 | [DePro](papers/DePro/ADAPTATION.md) | 图文多标签适配，作者代码保留在 author | 公共编排见 tools |
 | [PuXIM](papers/PuXIM/ADAPTATION.md) | 图文多标签适配，作者代码保留在 author | 公共编排见 tools |
 | [CSD](papers/CSD/README.md) | 交叉借鉴，当前为 KIT-ML 检索代码 | `train.py`；尚未接入图文固定实验 |
-| [普通哈希](papers/normal-hashing/README.md) | IDGH、DPBE、DDSPH、KDPH 及统一接入 | `run.py` |
+| [普通哈希](hash/README.md) | 作者原始训练后在本项目三折迁移测试 | 作者入口待核验；迁移入口待接入 |
 
 ## 开始实验
 
@@ -37,7 +38,7 @@
 
 ## 新增方法
 
-文献方法放入 `papers/<简称>/`，自研方法放入 `ours/<方法名>/`。每个目录的说明至少包括：来源与许可证、环境、数据输入、训练及评价命令、输出位置、参数来源和适配差异。
+上述四种跨模态哈希文献及其统一接入放入 `hash/`，其他文献方法放入 `papers/<简称>/`，自研方法放入 `ours/<方法名>/`。每个目录的说明至少包括：来源与许可证、环境、数据输入、训练及评价命令、输出位置、参数来源和适配差异。
 
 保留作者代码、必要词表和码表，避免将嵌套 `.git` 提交成子模块。模型专用实现留在方法目录；确有多个方法共用的数据和流程放入 `tools/`，公共评分放入 `evaluation/`。
 

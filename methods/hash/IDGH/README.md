@@ -3,7 +3,7 @@
 作者仓库：https://github.com/QinLab-WFU/IDGH.git  
 固定提交：`8ff92caf65a0375bf37f74cb3f59340b5bbcc8c7`
 
-本目录作为主仓库普通源码目录。统一条件的 Linux 环境、数据契约、训练/评价命令、验证状态见 [上级 README](../README.md)，修改原因见 [REPAIRS](../REPAIRS.md)。默认不使用本目录原 main.py 进行统一零样本实验；请执行上级 `run.py` 或 `run_linux.sh`。作者预训练 CLIP ViT-B/32 保留并参与更新，训练只读固定纯已见5000样本，最终评价四口径。
+本目录遵循[上级 README](../README.md)的“原文献方法＋原始训练＋迁移测试检索”原则：训练使用作者原始划分与流程，训练后固定模型在本项目三折上测试。旧纯已见训练接入已移除；作者入口与独立迁移测试流程仍待核验。既有源码修复见 [REPAIRS](../REPAIRS.md)。
 
 以下保留作者原说明与论文链接。
 

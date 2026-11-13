@@ -1,36 +1,9 @@
-"""Fixed indices and analytical tie-aware metrics, protocol 1.1.1."""
-import hashlib
+"""对已有图文二值码进行四口径评分；不读取训练划分或执行训练。"""
 import json
 from pathlib import Path
 import numpy as np
 
 VERSION = 'normal-hashing-tie-aware-v1'
-
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b''):
-            h.update(chunk)
-    return h.hexdigest()
-
-def load_split(directory, fold):
-    directory = Path(directory)
-    labels = np.load(directory / 'labels_task.npy', mmap_mode='r')
-    with np.load(directory / f'fold_{fold}.npz') as data:
-        split = {k: data[k] for k in data.files}
-    tr, qu, ga = (split[k] for k in ('train', 'query', 'gallery'))
-    seen, unseen = split['seen_columns'], split['unseen_columns']
-    assert (len(tr), len(qu)) == (5000, 4000)
-    assert all(len(x) == len(np.unique(x)) for x in (tr, qu, ga))
-    assert not np.intersect1d(tr, qu).size and not np.intersect1d(qu, ga).size
-    assert np.isin(tr, ga).all()
-    assert np.array_equal(np.sort(np.r_[qu, ga]), np.sort(split['eligible']))
-    assert np.array_equal(np.sort(np.r_[seen, unseen]), np.arange(labels.shape[1]))
-    assert not labels[tr][:, unseen].any()
-    assert labels[tr][:, seen].any(axis=1).all()
-    assert labels[tr][:, seen].any(axis=0).all()
-    assert labels[qu][:, unseen].any(axis=1).sum() == 2000
-    return labels, split
 
 def tie_metrics(distance, relevant, topk=50):
     """Expected AP under uniform permutations within each exact distance tie."""

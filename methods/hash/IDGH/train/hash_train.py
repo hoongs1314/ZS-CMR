@@ -67,7 +67,7 @@ class Trainer(TrainBase):
             self.model.load_state_dict(torch.load(self.args.pretrained, map_location=f"cuda:{self.rank}"))
 
         self.optimizer = BertAdam(to_opt, lr=self.args.lr, warmup=self.args.warmup_proportion, schedule='warmup_cosine',
-                                  b1=0.9, b2=0.98, e=1e-6, t_total=len(self.train_loader) * self.args.epochs,
+                                  b1=0.9, b2=0.98, e=1e-6, t_total=5000 * self.args.epochs,
                                   weight_decay=1e-4, max_grad_norm=1.0)
 
         self.total_time = 0
