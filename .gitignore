@@ -152,7 +152,7 @@ pretrained_models/
 /methods/papers/MDVAE/preflight.json
 /methods/papers/MDVAE/environment_validation.json
 /archive/AG-MIH-reproduce/configs/paths.server.json
-/methods/papers/normal-hashing/validation/local_environment.json
-/methods/papers/normal-hashing/KDPH/*.pdf
+/methods/hash/validation/local_environment.json
+/methods/hash/KDPH/*.pdf
 /methods/papers/MDVAE/paper.pdf
 /**/plan_v11.json

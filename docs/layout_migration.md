@@ -16,7 +16,7 @@
 | `DePro/` | `methods/papers/DePro/` |
 | `PuXIM/` | `methods/papers/PuXIM/` |
 | `CSD/` | `methods/papers/CSD/` |
-| `normal-hashing/` | `methods/papers/normal-hashing/` |
+| `normal-hashing/`（中间位置 `methods/papers/normal-hashing/`） | `methods/hash/` |
 | `simple-baselines-v112/` | `methods/baselines/clip/` |
 | `recent_a_common/` | `tools/experiments/depro_puxim/` |
 | `data_access/` | `tools/data_access/` |
