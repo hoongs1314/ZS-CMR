@@ -2,25 +2,11 @@
 import argparse
 import datetime
 import json
-import hashlib
 import os
 from pathlib import Path
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[3]
-# 历史多码长工具仍导入这些无副作用的文件工具；当前主入口不会调用该工具。
-DATASETS={'nuswide':(190421,21),'coco2017':(122218,80),'mirflickr':(22483,24)}
-EVAL_PYTHON=Path('/home/gmn/miniconda3/envs/mdvae_torch221/bin/python')
-def read_json(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'))
-def write_json(path,value):
-    Path(path).write_text(json.dumps(value,ensure_ascii=False,indent=2),encoding='utf-8')
-def sha(path):
-    h=hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        for block in iter(lambda:stream.read(8*1024*1024),b''):h.update(block)
-    return h.hexdigest()
-
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--launch',action='store_true');p.add_argument('--plan',action='store_true')

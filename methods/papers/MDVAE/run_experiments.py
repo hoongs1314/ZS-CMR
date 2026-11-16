@@ -22,7 +22,7 @@ def main():
     epochs=args.epochs if args.epochs is not None else 1
     folds=args.folds if args.folds is not None else ([1] if args.mode=='verify' else [1,2,3])
     assert epochs>0 and len(set(folds))==len(folds) and len(set(args.datasets))==len(args.datasets)
-    plan=vars(args)|dict(epochs=epochs,folds=folds,jobs=len(folds)*len(args.datasets),retrain_per_hash_bit=False)
+    plan=vars(args)|dict(epochs=epochs,folds=folds,jobs=len(folds)*len(args.datasets),stage=1,representation='continuous')
     if args.plan:print(json.dumps(plan,indent=2));return
     root=Path(__file__).resolve().parent;os.chdir(root)
     stamp=datetime.datetime.now().strftime('%Y%m%dT%H%M%S_%f')

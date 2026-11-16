@@ -18,8 +18,8 @@
 | 方法 | 说明 | 主要入口 |
 |---|---|---|
 | [MSIH](papers/MSIH/README.md) | 广义跨模态哈希及固定三折适配 | `main_gzsl.py`、`run_experiments.py` |
-| [JFSE](papers/Code_JFSE/README_GZSL.md) | 合成表示、固定三折与多码长适配 | `run_gzsl.py`、`run_full_experiments.py` |
-| [MDVAE](papers/MDVAE/README_GZSL.md) | 第三方参考实现及共享随机投影适配 | `run_experiments.py`、`run_mirflickr_v112.py` |
+| [JFSE](papers/Code_JFSE/README_GZSL.md) | 合成表示、固定三折连续检索适配 | `run_gzsl.py`、`run_full_experiments.py` |
+| [MDVAE](papers/MDVAE/README_GZSL.md) | 第三方参考结构及连续检索适配 | `run_experiments.py`、`evaluate_gzsl.py` |
 | [TZSHML](papers/TZSHML/README.md) | 作者 MATLAB 实现的 Python 移植 | `run_fixed_fold.py` |
 | [ZSDH_ACC](papers/ZSDH_ACC/README_GZSL.md) | MATLAB/Octave 方法及固定数据接入 | `run_gzsl.m` |
 | [DePro](papers/DePro/ADAPTATION.md) | 图文多标签适配，作者代码保留在 author | 公共编排见 tools |

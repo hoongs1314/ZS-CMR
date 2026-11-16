@@ -1,5 +1,4 @@
 """迁移验证仅使用合成数据和临时源码快照，不训练或重抽正式划分。"""
-import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -59,21 +58,5 @@ class MigrationTests(unittest.TestCase):
             self.assertNotIn('--bits',jobs[0]['train'])
             self.assertIn('evaluation.evaluate_features',jobs[0]['evaluate'])
             self.assertIn(str(output/'mirflickr_fold1/embeddings.npz'),jobs[0]['evaluate'])
-
-    @unittest.skipUnless((ROOT/'methods/papers/Code_JFSE/run_multibit.py').exists(),'historical JFSE orchestration required')
-    def test_jfse_legacy_snapshot_resolves_evaluator(self):
-        sys.path.insert(0,str(ROOT/'methods/papers/Code_JFSE'))
-        try:
-            import run_multibit as multi
-            with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
-                out=Path(tmp)
-                multi.snapshot(out)
-                relative='ZS-CMR/evaluation/legacy/evaluate_codes_legacy.py'
-                self.assertTrue((out/'source'/relative).is_file())
-                hashes=json.loads((out/'source_sha256.json').read_text())
-                self.assertIn(relative,hashes)
-                self.assertFalse(any(k.startswith('dataset_extra/') for k in hashes))
-                subprocess.run([sys.executable,'-B',str(out/'source'/relative),'--help'],check=True,capture_output=True)
-        finally:sys.path.pop(0)
 
 if __name__=='__main__':unittest.main()

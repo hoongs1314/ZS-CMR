@@ -1,29 +1,13 @@
-> 当前入口更新（2026-11-16）：阶段1仅评价原始连续表示，GPU 使用物理编号1。完整清单、当前命令和输出规则见 [连续实验入口](../../../tools/experiments/continuous/README.md)。下文含历史环境与实验记录；旧RH、多码长和GPU0命令不用于本轮新实验。
+# MDVAE：连续检索阶段1
 
-# MDVAE：固定三数据集的适配复现
+论文：Jialin Tian等，Multimodal Disentanglement Variational AutoEncoders for Zero-Shot Cross-Modal Retrieval，SIGIR2022，DOI https://doi.org/10.1145/3477495.3532028 。
 
-论文：Jialin Tian 等，Multimodal Disentanglement Variational AutoEncoders for Zero-Shot Cross-Modal Retrieval，SIGIR 2022，960–969，DOI 10.1145/3477495.3532028。
+参考代码：https://github.com/m23csa004/Cross-Modal-Retrieval-using-MDVAE ，提交 305fb0b2c684d67ec6aac5c2b2192439fa404c8d。其作者官方身份未确认，且已有第三方修改。本项目保留原始 models.py/config.py/main_sketch.py/dataloader.py/utils.py/readme.md，按论文建立独立适配入口；具体差异见 [论文对应](PAPER_MAPPING.md)。
 
-参考代码：https://github.com/m23csa004/Cross-Modal-Retrieval-using-MDVAE ，固定提交 `305fb0b2c684d67ec6aac5c2b2192439fa404c8d`。仓库身份未确认为作者官方，内容已有第三方修改。原始 `models.py/config.py/main_sketch.py/dataloader.py/utils.py/readme.md` 原样保留，新增入口不调用其存在错误的训练路径。本交付是根据论文与参考结构建立的**适配复现**，不声称复现了原论文数值。
+## 环境
 
-## 所在目录与环境
-
-- 项目：`/home/gmn/codes/ZS-CMR/MDVAE`
-- 独立环境：`/home/gmn/miniconda3/envs/mdvae_torch221`
-- Python 3.10.22、PyTorch 2.2.1+cu118、NumPy 1.26.4、SciPy 1.12.0；从已兼容的 `zscmr_torch221` 克隆，不修改共享环境。无需 CUDA 编译扩展或系统 Toolkit。
-- 已执行 `pip check`、GPU 0 前后向和真实特征批次检查。版本清单见 `environment.explicit.txt` 与 `requirements.freeze.txt`。
-- 本次设备为物理 `cuda:0`，不使用设备重映射；所有任务串行，CPU 两线程、nice 19。验证启动器额外将进程固定在 CPU 30、31。
-
-环境重建（已有环境时不重复执行）：
-
-```bash
-/home/gmn/miniconda3/bin/conda create -n mdvae_torch221 --clone /home/gmn/miniconda3/envs/zscmr_torch221 --offline -y
-/home/gmn/miniconda3/envs/mdvae_torch221/bin/python -m pip check
-cd /home/gmn/codes/ZS-CMR/MDVAE
-/home/gmn/miniconda3/envs/mdvae_torch221/bin/python -B check_model.py
-```
-
-该命令克隆本机实际已验证的完整依赖；跨服务器安装应携带两份版本清单及所需渠道，而非只复制环境目录。
+服务器当前源码：/home/gmn/codes/ZS-CMR/methods/papers/MDVAE。
+使用现有 mdvae_torch221：Python3.10、PyTorch2.2.1+cu118、NumPy1.26.4、SciPy1.12.0；锁定清单为 environment.explicit.txt 与 requirements.freeze.txt。固定实验默认物理GPU1，CPU仅用于相应小规模检查。历史日期报告中的GPU0和旧路径只描述当时运行。
 
 ## 数据、权重及约定
 
@@ -45,45 +29,23 @@ cd /home/gmn/codes/ZS-CMR/MDVAE
 
 详见 `PAPER_MAPPING.md`。保留两个 DVAE、一个 FVAE、语义分布对齐与 CICR。分类仍使用交叉熵：以每个真实训练图像作锚点，从其正标签随机抽一个类，再从该训练类池随机取文本，监督类别为抽中的共享类；所有多标签仍完整保存供后续采样和评价，没有 `argmax` 永久单标签化。一次 epoch 恰好遍历5000个图像锚点，配对文本允许重复。这是由单标签同类配对向多标签的显式适配。
 
-主输出是64维**连续** invariant 均值，非64bit原生哈希，不拼接 specific 特征。可选 `--hash-bits` 在训练后做共享随机超平面投影，命名为 MDVAE-RH；投影不训练、各码长不重新训练网络，各宽度独立 `RandomState(2024)` 矩阵，不前缀截断。不将 MDVAE-RH 标称为作者提出的哈希方法。
+主输出为64维连续 invariant 均值，不拼接specific特征。旧 --hash-bits、RH生成、分域重评、多码长汇总及绑定旧RH输出的验收脚本已移除。
 
-## 一键运行
+## 当前命令
 
-默认安全入口只跑验证：三数据集各第1折、5000个训练锚点完整1轮、全部4000查询与完整检索库。记录连续表示，可选检查64bit接口：
+先预览一个数据集的一折，不训练：
 
-```bash
-cd /home/gmn/codes/ZS-CMR/MDVAE
-bash run_three_datasets.sh --mode verify --hash-bits 64
-```
+~~~bash
+cd /home/gmn/codes/ZS-CMR/methods/papers/MDVAE
+python -B run_experiments.py --mode full --epochs 50 --datasets mirflickr --folds 1 --device cuda:1 --plan
+~~~
 
-正式三数据集×三折需明确指定 `full` 和训练预算。以下仅为50轮的可执行示例，50轮不是已核实的原文图文训练预算，本次不运行：
+去掉 --plan 会真实训练并评价，只在对应范围已获授权时执行。50轮为现有适配预算，配置来源和原文差异按 PAPER_MAPPING.md 记录。--mode verify 默认各数据集第1折、完整5000训练样本1轮，也会更新网络参数。
 
-```bash
-bash run_three_datasets.sh --mode full --epochs 50 --device cuda:0 --hash-bits 8 16 32 64 128
-```
+已有连续特征直接用 evaluate_gzsl.py --run /path/to/run --device cuda:1 评价，输出新的 continuous_v113/；批量重评见 [连续实验入口](../../../tools/experiments/continuous/README.md)。
 
-只核对计划，不训练、不创建输出：
+## 产物与评价
 
-```bash
-bash run_three_datasets.sh --mode full --epochs 50 --hash-bits 8 16 32 64 128 --plan
-```
+新运行在本目录 outputs/ 下创建独立批次，日志保存在批次 logs/。每折保存 model.pt、embeddings.npz、训练报告和配置；共同评分器产生四口径 mAP@ALL、P@50、mAP@50与逐查询数组，按精确同分的排列期望处理并列。
 
-也可用 `--datasets nuswide --folds 2` 限定任务。程序默认串行，任一步骤失败即停止后续任务。输出目录包含微秒时间戳，不覆盖已有实验。
-
-需要脱离终端运行时：
-
-```bash
-cd /home/gmn/codes/ZS-CMR/MDVAE
-mkdir -p /home/gmn/logs/MDVAE
-mdvae_log=/home/gmn/logs/MDVAE/manual_$(date +%Y%m%dT%H%M%S_%N).log
-nohup bash run_three_datasets.sh --mode verify --hash-bits 64 > "$mdvae_log" 2>&1 < /dev/null &
-echo "PID=$! LOG=$mdvae_log"
-```
-
-## 评价与产物
-
-主口径为统一混合库 MAP@50：AP 分母 `min(图库全部相关样本数,50)`，零相关查询为0；并列按全局行号升序。`pure_seen/pure_unseen/mixed` 按任一完整任务标签重合判相关；另报 `seen_semantics/unseen_semantics`，分别限定相应标签相关。I2T/T2I分别输出。沿用冻结副本 `gzsl_metrics.py`，不修改其他方法的评价代码。
-
-`outputs/{mode}_{timestamp}/` 保存输入签名、运行计划、各数据集模型、全量嵌入、可选投影、训练损失、模块更新检查、评价指标、CSV汇总；`/home/gmn/logs/MDVAE/` 保存各阶段stdout/stderr与退出码。训练与CPU评价分进程执行，编码结束后释放训练进程GPU资源。
-
-验证结果只能证明流程运行情况，不能作为收敛后的论文对比指标；默认不写入文献实验工作簿。完整三折评价后才可比较正式结果，三折差异也不能当作固定划分的三随机种子差异。
+阶段1不区分bit数；阶段2复用相同模型及连续特征，见 [后置哈希接入方案](../../../docs/posthoc_hashing_proposal.md)。历史日志、模型、连续特征、RH结果及日期验证报告继续保留。

@@ -6,7 +6,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT))
 from tools.experiments.depro_puxim.supplement import supplementary,packed_search_benchmark
 from tools.experiments.depro_puxim.data import digest
-from tools.experiments.depro_puxim.evaluate import evaluate_direction_v11
+from evaluation.metrics.hashing import evaluate_direction_v11
 p=argparse.ArgumentParser();p.add_argument('--batch',type=Path,required=True);p.add_argument('--dataset');a=p.parse_args()
 for run in sorted(a.batch.glob('*_D32_seed2024')):
  cfg=json.loads((run/'run.json').read_text());ds=cfg['dataset'].replace('_gzsl_v2','')

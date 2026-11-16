@@ -12,6 +12,8 @@ python -m tools.experiments.depro_puxim.resume_evaluation   --output /path/to/tr
 
 该命令不训练、不修改旧运行目录。当前共同评价器为 evaluation/metrics/continuous.py，输出 mAP@ALL、P@50、mAP@50 及逐查询数组。
 
-quantize.py、supplement.py 和带历史日期的 shell 脚本保留供已存档实验追溯。evaluate.py 默认只算 continuous；旧码长仅可通过显式 kinds 参数调用。本轮新实验不要运行历史批次脚本。
+旧 ITQ 拟合器和混合连续／二值评价入口已移除。阶段1统一调用 evaluation.evaluate_features，结果写入新的 continuous_v113/ 目录。supplement.py 同时服务 TZSHML，保留其通用补充评价与二值检索计时功能。
+
+日期标记的执行报告和历史运行产物保留；阶段2候选见 [后置哈希接入方案](../../../docs/posthoc_hashing_proposal.md)。
 
 CPU 核心检查：`python -B -m unittest tools.experiments.depro_puxim.test_core -v`。
