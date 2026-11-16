@@ -156,3 +156,6 @@ pretrained_models/
 /methods/hash/KDPH/*.pdf
 /methods/papers/MDVAE/paper.pdf
 /**/plan_v11.json
+
+# 服务器旧根目录仅保留历史运行产物与独立 Git 记录；当前源码在 methods/papers/MDVAE/。
+/MDVAE/
