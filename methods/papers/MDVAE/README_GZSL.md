@@ -1,3 +1,5 @@
+> 当前入口更新（2026-11-16）：阶段1仅评价原始连续表示，GPU 使用物理编号1。完整清单、当前命令和输出规则见 [连续实验入口](../../../tools/experiments/continuous/README.md)。下文含历史环境与实验记录；旧RH、多码长和GPU0命令不用于本轮新实验。
+
 # MDVAE：固定三数据集的适配复现
 
 论文：Jialin Tian 等，Multimodal Disentanglement Variational AutoEncoders for Zero-Shot Cross-Modal Retrieval，SIGIR 2022，960–969，DOI 10.1145/3477495.3532028。

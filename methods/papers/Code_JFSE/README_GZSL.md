@@ -1,3 +1,5 @@
+> 当前入口更新（2026-11-16）：阶段1仅评价原始连续表示，GPU 使用物理编号1。完整清单、当前命令和输出规则见 [连续实验入口](../../../tools/experiments/continuous/README.md)。下文含历史环境与实验记录；旧RH、多码长和GPU0命令不用于本轮新实验。
+
 # JFSE：固定三折 COCO/NUS-WIDE/MIRFlickr 适配
 
 三数据集各三折的一键完整训练入口为 `train_three_datasets.sh`，详细参数、非训练预览和日志位置见 [FULL_TRAINING.md](FULL_TRAINING.md)。默认 9 组串行使用 GPU 0、每折 500 轮、64 位；本次仅生成并检查脚本，未启动训练。MIRFlickr 已补齐 22483 条全局特征与 24 类名称语义，复用原固定三折。

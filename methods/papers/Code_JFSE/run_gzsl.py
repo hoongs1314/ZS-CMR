@@ -1,4 +1,4 @@
-"""JFSE 固定三折入口；第 3.4 节未见类分支，默认物理 GPU 0。"""
+"""JFSE 固定三折入口；第 3.4 节未见类分支，默认物理 GPU 1。"""
 import argparse
 import json
 from pathlib import Path
@@ -60,7 +60,7 @@ def run(args):
     original_iter=author.DataIter
     author.DataIter=lambda batch_size:None
     try:
-        with tf.device('/GPU:0' if args.device=='gpu:0' else '/CPU:0'):
+        with tf.device('/GPU:1' if args.device=='gpu:1' else '/CPU:0'):
             model=author.CrossModal(params)
     finally:
         author.DataIter=original_iter
@@ -68,7 +68,7 @@ def run(args):
            ('generator',model.loss_G,model.gen_img_vars+model.gen_txt_vars,params.lr_g),
            ('regressor',model.loss_Re,model.re_img_vars+model.re_txt_vars,params.lr_r),
            ('domain',model.loss_domain,model.dc_vars,params.lr_r)]
-    with tf.device('/GPU:0' if args.device=='gpu:0' else '/CPU:0'):
+    with tf.device('/GPU:1' if args.device=='gpu:1' else '/CPU:0'):
         ops=[tf.train.AdamOptimizer(lr,beta1=0.5).minimize(loss,var_list=variables) for _,loss,variables,lr in specs]
     component_names=['da_seen','da_unseen','da_zero','adv_seen','adv_unseen','adv_zero',
                      'cyc_seen','cyc_unseen','cyc_zero']
@@ -126,19 +126,13 @@ def run(args):
                 array=np.concatenate(result)
                 assert array.shape==(len(chosen),512) and np.isfinite(array).all()
                 embeddings[subset+'_'+modality+'_embeddings']=array
-        # 公共后处理基线：同一投影同时用于图、文；不读取查询标签或拟合测试样本。
-        projection=np.random.RandomState(args.hash_seed).normal(size=(512,args.bits)).astype(np.float32)
-        for subset in ['query','gallery']:
-            for modality in ['image','text']:
-                key=subset+'_'+modality
-                embeddings[key+'_codes']=np.where(embeddings[key+'_embeddings'].dot(projection)>0,1,-1).astype(np.int8)
-        np.savez(args.output/'codes.npz',**embeddings)
-        np.save(args.output/'hash_projection.npy',projection)
+        # 阶段1仅保存原始连续表示；后置哈希在独立阶段实现。
+        np.savez(args.output/'embeddings.npz',**embeddings)
         np.savez(args.output/'scalers.npz',image_scale=sx.scale_,image_min=sx.min_,
                  text_scale=st.scale_,text_min=st.min_,semantic_scale=sa.scale_,semantic_min=sa.min_)
         saver.save(sess,str(args.output/'model'))
     (args.output/'run.json').write_text(json.dumps({'mode':args.mode,'dataset':report['dataset'],'fold':args.fold,
-        'seed':args.seed,'bits':args.bits,'hash_seed':args.hash_seed,'epochs':epochs,'steps':len(history),
+        'seed':args.seed,'epochs':epochs,'steps':len(history),
         'history':history,'device':args.device,'device_info':device_info,
         'tensorflow_version':tensorflow.__version__,'split_sha256':report['split_sha256'],
         'objective':'JFSE section 3.4 equations 17-19; CMPM; shared beta/gamma/lambda',
@@ -147,7 +141,7 @@ def run(args):
         'unseen_columns':unseen_columns.tolist(),'unseen_seed':args.seed+1,
         'unseen_batch_size':args.unseen_batch_size or 'match actual seen batch',
         'unseen_sampling':'uniform classes with replacement; independent image/text Gaussian noise',
-        'method':'JFSE + shared random-hyperplane hash',
+        'method':'JFSE continuous',
         'label_matching':'author exact-label-vector equality retained',
         'semantics':'mean of active CLIP class-name embeddings',
         'preprocessing':'MinMax fit on fixed 5000 training samples only',
@@ -159,7 +153,7 @@ if __name__=='__main__':
     p.add_argument('--data',type=Path,required=True)
     p.add_argument('--semantics',type=Path,required=True)
     p.add_argument('--fold',type=int,choices=[1,2,3],default=1)
-    p.add_argument('--device',choices=['gpu:0','cpu'],default='gpu:0')
+    p.add_argument('--device',choices=['gpu:1','cpu'],default='gpu:1')
     p.add_argument('--mode',choices=['check','smoke','train'],default='check')
     p.add_argument('--output',type=Path)
     p.add_argument('--epochs',type=int,default=500)
@@ -169,12 +163,10 @@ if __name__=='__main__':
     p.add_argument('--beta-da',type=float,default=0.0001)
     p.add_argument('--gamma-adv',type=float,default=0.01)
     p.add_argument('--lambda-cyc',type=float,default=0.1)
-    p.add_argument('--bits',type=int,default=64)
     p.add_argument('--seed',type=int,default=2024)
-    p.add_argument('--hash-seed',type=int,default=2024)
     a=p.parse_args()
-    if a.batch_size<=0 or a.epochs<=0 or a.bits<=0 or a.unseen_batch_size<0:
-        p.error('batch-size, epochs, bits must be positive; unseen-batch-size must be nonnegative')
+    if a.batch_size<=0 or a.epochs<=0 or a.unseen_batch_size<0:
+        p.error('batch-size, epochs must be positive; unseen-batch-size must be nonnegative')
     if not all(np.isfinite(v) and v>0 for v in [a.beta_da,a.gamma_adv,a.lambda_cyc]):
         p.error('beta-da, gamma-adv and lambda-cyc must be finite and positive')
     if a.mode!='check' and a.output is None:

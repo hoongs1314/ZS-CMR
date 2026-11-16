@@ -1,4 +1,4 @@
-"""已授权的 NUS-WIDE/COCO2017 正式批次；独立回执防止重复启动。"""
+"""NUS-WIDE/COCO2017 连续阶段1正式批次；独立回执防止重复启动。"""
 import datetime
 import json
 import os
@@ -6,13 +6,14 @@ from pathlib import Path
 import subprocess
 
 root=Path('/home/gmn/codes/ZS-CMR/methods/papers/MDVAE')
-receipt=root/'full_two_datasets_launch_20261107.json'
+receipt=root/'runs/continuous_two_datasets_launch.json'
+receipt.parent.mkdir(parents=True,exist_ok=True)
 assert not receipt.exists(),'该批次已启动，请先核对既有回执和日志'
 stamp=datetime.datetime.now().strftime('%Y%m%dT%H%M%S_%f')
-log=Path('/home/gmn/logs/MDVAE')/f'full_two_{stamp}.log'
+log=root/'logs'/f'continuous_two_{stamp}.log'
 log.parent.mkdir(parents=True,exist_ok=True)
 args=['--mode','full','--epochs','50','--datasets','nuswide','coco2017',
-      '--folds','1','2','3','--device','cuda:0','--hash-bits','8','16','32','64','128']
+      '--folds','1','2','3','--device','cuda:1']
 python='/home/gmn/miniconda3/envs/mdvae_torch221/bin/python'
 subprocess.run([python,'-B','run_experiments.py',*args,'--plan'],cwd=root,check=True)
 env=os.environ.copy();env.update(OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2',MKL_NUM_THREADS='2',PYTHONUNBUFFERED='1')

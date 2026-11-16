@@ -11,7 +11,7 @@ import train as author
 
 
 def check_graph(num_classes):
-    with tf.Graph().as_default(), tf.device('/GPU:0'):
+    with tf.Graph().as_default(), tf.device('/GPU:1'):
         params = author.ModelParams()
         params.visual_feats_dim = params.word_vecs_dim = params.attributes_dim = 512
         params.num_classes = num_classes
@@ -42,20 +42,20 @@ def check_graph(num_classes):
 
 
 def run():
-    config = session_config('gpu:0')
+    config = session_config('gpu:1')
     config.allow_soft_placement = False
     config.log_device_placement = True
     with tf.Graph().as_default():
-        with tf.device('/GPU:0'):
+        with tf.device('/GPU:1'):
             x = tf.placeholder(tf.float32, [2, 2])
             product = tf.matmul(x, x, name='gpu_probe_matmul')
         with tf.Session(config=config) as sess:
-            device = verify_session_device(sess, 'gpu:0')
+            device = verify_session_device(sess, 'gpu:1')
             value = sess.run(product, {x: [[1, 2], [3, 4]]})
             np.testing.assert_array_equal(value, [[7, 10], [15, 22]])
             # 显式 GPU 放置且禁止 soft placement；成功执行即无法回退 CPU。
             placements = [product.device]
-            assert placements[0].lower().endswith('gpu:0'), placements
+            assert placements[0].lower().endswith('gpu:1'), placements
             processes = subprocess.check_output([
                 'nvidia-smi', '--query-compute-apps=pid,gpu_uuid,used_gpu_memory',
                 '--format=csv,noheader'], text=True).splitlines()

@@ -1,4 +1,4 @@
-"""固定三折训练→全量编码→五种ITQ和连续检索；每次单折，失败保留现场。"""
+"""固定三折训练→全量连续编码→连续检索；每次单折，失败保留现场。"""
 import argparse,json,math,sys,time,random,os,faulthandler
 faulthandler.enable(all_threads=True)
 from pathlib import Path
@@ -7,7 +7,6 @@ import torch
 ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'methods/papers'))
 from tools.experiments.depro_puxim.recovery import save_recovery,restore_recovery
 from tools.experiments.depro_puxim.data import Corpus,digest
-from tools.experiments.depro_puxim.evaluate import evaluate_all
 
 def seed_all(seed):
  random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);torch.cuda.manual_seed_all(seed)
@@ -55,7 +54,7 @@ def main():
  if os.environ.get('CUDA_VISIBLE_DEVICES'):raise ValueError('Physical device remapping is prohibited')
  if a.output.exists() and not a.resume:raise FileExistsError(a.output)
  if a.resume:assert (a.output/'recovery.pt').is_file() and not (a.output/'results.json').exists()
- guide=ROOT/'零样本跨模态检索固定实验指导方案.md';assert digest(guide)=='fa3967e2bf0f2070c6def34614ae6d764911279f166586f94abaa71e78e392df'
+ guide=ROOT/'零样本跨模态检索固定实验指导方案.md';assert '版本：1.1.3' in guide.read_text(encoding='utf-8')
  assert digest(a.weights)=='5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f'
  seed_all(2024);rng=np.random.default_rng(2024);corpus=Corpus(a.dataset,a.fold)
  if a.method=='DePro':
@@ -65,7 +64,8 @@ def main():
   from PuXIM.model_ml import PuXIMML,clip
   model=PuXIMML(a.weights,[corpus.classes[c] for c in corpus.seen],a.device).to(a.device);epochs=40;lr=1e-5;decay=1e-3;batch=64;accum=1
  a.output.mkdir(parents=True,exist_ok=a.resume)
- cfg={'method':a.method+'-ML+ITQ','dataset':a.dataset,'fold':a.fold,'seed':2024,'epochs':epochs,'lr':lr,'weight_decay':decay,'train_pairs':5000,'batch_pairs':batch,'gradient_accumulation':accum,'effective_batch_pairs':batch*accum,'device':a.device,'smoke':a.smoke,'precision':'bf16 autocast; float32 master parameters','selection':'fixed paper configuration; no final-query early stopping','guide_sha256':digest(guide),'base_weights':str(a.weights),'base_sha256':digest(a.weights),'provenance':corpus.provenance(),'status':'running'}
+ cfg={'method':a.method+'-ML','dataset':a.dataset,'fold':a.fold,'seed':2024,'epochs':epochs,'lr':lr,'weight_decay':decay,'train_pairs':5000,'batch_pairs':batch,'gradient_accumulation':accum,'effective_batch_pairs':batch*accum,'device':a.device,'smoke':a.smoke,'precision':'bf16 autocast; float32 master parameters','selection':'fixed paper configuration; no final-query early stopping','guide_sha256':digest(guide),'base_weights':str(a.weights),'base_sha256':digest(a.weights),'provenance':corpus.provenance(),'status':'running'}
+ cfg['stage']=1;cfg['representation']='continuous_cosine'
  cfg['code_sha256']={str(f.relative_to(ROOT)):digest(f) for folder in [ROOT/'methods/papers'/a.method,ROOT/'tools/experiments/depro_puxim',ROOT/'evaluation/metrics'] for f in folder.rglob('*.py') if '__pycache__' not in f.parts}
  if a.resume:
   previous=json.loads((a.output/'run.json').read_text())
@@ -136,8 +136,11 @@ def main():
  # 最终模型已保存后，优化器恢复文件不再需要；只清理本入口生成的临时恢复状态。
  if (a.output/'recovery.pt').exists():(a.output/'recovery.pt').unlink()
  encode_all(model,corpus,clip.tokenize,a.output,a.device)
+ cfg.update(status='encoded',checkpoint_sha256=digest(a.output/'model_delta.pt'))
+ (a.output/'run.json').write_text(json.dumps(cfg,indent=2))
  del optimizer,model;torch.cuda.empty_cache()
- evaluate_all(a.output,corpus,a.device)
+ from evaluation.evaluate_features import evaluate_run
+ evaluate_run(a.output,corpus.splits,a.dataset,a.fold,a.method+'-ML',a.output/'continuous_v113',a.device)
  cfg.update(status='complete',elapsed_seconds=time.time()-started,checkpoint_sha256=digest(a.output/'model_delta.pt'),peak_cuda_bytes=torch.cuda.max_memory_allocated(a.device))
  (a.output/'run.json').write_text(json.dumps(cfg,indent=2));print('COMPLETE',a.output,flush=True)
 if __name__=='__main__':main()

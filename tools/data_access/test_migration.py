@@ -45,22 +45,35 @@ class MigrationTests(unittest.TestCase):
                 self.assertEqual(outputs[0],outputs[1])
 
     @unittest.skipUnless((ROOT/'methods/papers/Code_JFSE/run_full_experiments.py').exists(),'server-side JFSE orchestration required')
-    def test_jfse_snapshots_resolve_evaluator(self):
+    def test_jfse_continuous_plan_is_read_only(self):
+        # 当前完整训练入口已改为连续阶段，计划模式应只生成命令而不创建运行目录。
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+            output=Path(tmp)/'new_run'
+            result=subprocess.run(
+                [sys.executable,'-B',str(ROOT/'methods/papers/Code_JFSE/run_full_experiments.py'),
+                 '--plan','--datasets','mirflickr','--folds','1','--output',str(output)],
+                check=True,capture_output=True,text=True)
+            jobs=json.loads(result.stdout)
+            self.assertEqual(len(jobs),1)
+            self.assertFalse(output.exists())
+            self.assertNotIn('--bits',jobs[0]['train'])
+            self.assertIn('evaluation.evaluate_features',jobs[0]['evaluate'])
+            self.assertIn(str(output/'mirflickr_fold1/embeddings.npz'),jobs[0]['evaluate'])
+
+    @unittest.skipUnless((ROOT/'methods/papers/Code_JFSE/run_multibit.py').exists(),'historical JFSE orchestration required')
+    def test_jfse_legacy_snapshot_resolves_evaluator(self):
         sys.path.insert(0,str(ROOT/'methods/papers/Code_JFSE'))
         try:
-            import run_full_experiments as full
             import run_multibit as multi
-            for kind in ('full','multi'):
-                with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
-                    out=Path(tmp)
-                    if kind=='full':full.snapshot({'project':str(ROOT/'methods/papers/Code_JFSE')},out)
-                    else:multi.snapshot(out)
-                    relative='ZS-CMR/evaluation/legacy/evaluate_codes_legacy.py'
-                    self.assertTrue((out/'source'/relative).is_file())
-                    hashes=json.loads((out/'source_sha256.json').read_text())
-                    self.assertIn(relative,hashes)
-                    self.assertFalse(any(k.startswith('dataset_extra/') for k in hashes))
-                    subprocess.run([sys.executable,'-B',str(out/'source'/relative),'--help'],check=True,capture_output=True)
+            with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+                out=Path(tmp)
+                multi.snapshot(out)
+                relative='ZS-CMR/evaluation/legacy/evaluate_codes_legacy.py'
+                self.assertTrue((out/'source'/relative).is_file())
+                hashes=json.loads((out/'source_sha256.json').read_text())
+                self.assertIn(relative,hashes)
+                self.assertFalse(any(k.startswith('dataset_extra/') for k in hashes))
+                subprocess.run([sys.executable,'-B',str(out/'source'/relative),'--help'],check=True,capture_output=True)
         finally:sys.path.pop(0)
 
 if __name__=='__main__':unittest.main()

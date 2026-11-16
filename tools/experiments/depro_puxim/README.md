@@ -1,7 +1,17 @@
 # DePro / PuXIM 共享接口
 
-共用图文读取、固定三折、训练编排、编码、共享 ITQ 和评价。具体适配见各方法目录的 ADAPTATION.md。入口为 run.py；supplement.py 进行补充评价，run_retry.py 和 recovery.py 保存既有恢复逻辑。批处理脚本包含历史批次路径，使用前核对，不自动启动。
+共用固定索引图文读取、训练、连续编码与评价。当前阶段1主入口 run.py 和 run_retry.py 只输出连续检索结果，不自动调用 RH 或 ITQ。方法清单、批量重评及四口径说明见 [连续实验入口](../continuous/README.md)；网络适配见各方法目录 ADAPTATION.md。
 
-CPU 核心测试：`python -B -m unittest discover -s tools/experiments/depro_puxim -p test_core.py -v`。
+`run.py` 用于单折训练及评价，`run_retry.py` 增加训练状态保存和恢复；训练完成、连续编码完成后即记录检查点签名，评价失败可直接重评特征。历史训练恢复文件绑定原代码签名，不能将旧哈希批次的恢复状态直接加载到已更新的训练入口。
 
-评价中断后，可从仓库根目录运行 `python -m tools.experiments.depro_puxim.resume_evaluation --output <原运行目录> --device cuda:1`。入口保留已有码长结果，仅补缺失评价，先备份已有逐查询文件，不重新训练。
+已存在连续特征时，从仓库根目录运行：
+
+```bash
+python -m tools.experiments.depro_puxim.resume_evaluation   --output /path/to/training_run   --evaluation-output /path/to/new_continuous_evaluation --device cuda:1
+```
+
+该命令不训练、不修改旧运行目录。当前共同评价器为 evaluation/metrics/continuous.py，输出 mAP@ALL、P@50、mAP@50 及逐查询数组。
+
+quantize.py、supplement.py 和带历史日期的 shell 脚本保留供已存档实验追溯。evaluate.py 默认只算 continuous；旧码长仅可通过显式 kinds 参数调用。本轮新实验不要运行历史批次脚本。
+
+CPU 核心检查：`python -B -m unittest tools.experiments.depro_puxim.test_core -v`。
