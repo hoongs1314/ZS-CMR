@@ -1,0 +1,34 @@
+{
+  "checked_date": "2026-11-16",
+  "bihalf": {
+    "repository": "https://github.com/liyunqianggyn/Deep-Unsupervised-Image-Hashing",
+    "commit": "1cd671a33fa010e24fdb36b625837dea9858301f",
+    "files": {
+      "ImageHashing/Flickr25k.py": {
+        "url": "https://raw.githubusercontent.com/liyunqianggyn/Deep-Unsupervised-Image-Hashing/1cd671a33fa010e24fdb36b625837dea9858301f/ImageHashing/Flickr25k.py",
+        "sha256": "4894d67d39f5769e498b5b9935fa662c428191bd898ec690cfa1acec326daedd"
+      },
+      "ImageHashing/cal_map_mult.py": {
+        "url": "https://raw.githubusercontent.com/liyunqianggyn/Deep-Unsupervised-Image-Hashing/1cd671a33fa010e24fdb36b625837dea9858301f/ImageHashing/cal_map_mult.py",
+        "sha256": "47b12fd1927515f89c48309aba4b7cecdc9008a185b6a1cbaa97f9af1585001a"
+      }
+    }
+  },
+  "sh": {
+    "official": "https://www.cs.huji.ac.il/w~yweiss/SpectralHashing/",
+    "official_download_status": "TLS chain failed locally; server HTTPS returned HTML access block, not ZIP",
+    "mirror": "https://github.com/superhans/SpectralHashing",
+    "commit": "c6f62f3855a493b5bcb1cc8bb0c25f01f4284f80",
+    "files": {
+      "trainSH.m": {
+        "url": "https://raw.githubusercontent.com/superhans/SpectralHashing/c6f62f3855a493b5bcb1cc8bb0c25f01f4284f80/trainSH.m",
+        "sha256": "b2c1556d982b205d6cf94244568b3c7c0d7b98b1e826a2411e5e0a6ba54296cb"
+      },
+      "compressSH.m": {
+        "url": "https://raw.githubusercontent.com/superhans/SpectralHashing/c6f62f3855a493b5bcb1cc8bb0c25f01f4284f80/compressSH.m",
+        "sha256": "e882aa38b097d97ef20c466641aa9917f08fe4fe46b5d685035d94a0a998902c"
+      }
+    },
+    "validation": "Equations checked against pinned MATLAB mirror. No MATLAB/Octave execution."
+  }
+}
