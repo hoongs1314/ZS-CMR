@@ -36,7 +36,7 @@ from evaluation.metrics.continuous import evaluate_cosine
 
 ## 与方法内评价代码的关系
 
-DePro / PuXIM 共享编排已使用本目录的哈希评分。其他方法仍保留自己的评分文件，以支持原生调用和历史源码快照；JFSE 也有专用实现。不能假定所有方法都已经调用同一个公共模块。
+JFSE、MDVAE、DePro / PuXIM 的当前阶段1入口调用本目录的连续评分。原生哈希方法及历史重评脚本保留各自的评分接口和源码快照，用于对应方法或历史结果追溯。
 
 新增自研方法优先接入这里的公共接口。替换已有方法的评分实现前，需要用相同输出验证数值一致性，并记录评分版本；目录移动本身不改变实验口径。
 
@@ -55,3 +55,7 @@ python -B -m unittest tools.data_access.test_migration -v
 ```
 
 这些检查不启动正式训练。指标公式或分组规则变化时，还需按实验指南完成对应的评分检查。
+
+## 连续文献阶段1
+
+`evaluate_features.py` 负责读取原始浮点特征、核对固定样本编号、逐向量L2归一化并调用连续评分；不运行投影或量化。批量核验与重评入口见 [连续实验说明](../tools/experiments/continuous/README.md)。每次评价使用新目录，记录指南和评分程序签名；旧结果不覆盖。
