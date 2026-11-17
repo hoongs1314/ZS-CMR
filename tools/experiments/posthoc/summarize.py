@@ -15,13 +15,13 @@ CORE=['seen_semantics','unseen_semantics','pure_unseen','mixed_unseen_semantics'
 FIELDS=['map_all','p50','map50']
 
 
-def aggregate(records, allow_partial=False):
-    expected=set(itertools.product(METHODS,DATASETS,[1,2,3],['bihalf','sh'],BITS))
+def aggregate(records, allow_partial=False, methods=METHODS, datasets=DATASETS, encoders=('bihalf','sh'), bits=BITS):
+    expected=set(itertools.product(methods,datasets,[1,2,3],encoders,bits))
     keys=[(r['method'],r['dataset'],r['fold'],r['encoder'],r['bits']) for r in records]
     if len(set(keys))!=len(keys) or not set(keys)<=expected or (not allow_partial and set(keys)!=expected):
-        raise ValueError('必须完整覆盖360组，且无重复结果')
+        raise ValueError(f'必须覆盖指定的{len(expected)}组，且无重复或范围外结果')
     means=[]
-    for method,dataset,encoder,bits in itertools.product(METHODS,DATASETS,['bihalf','sh'],BITS):
+    for method,dataset,encoder,bits in itertools.product(methods,datasets,encoders,bits):
         selected=sorted([r for r in records if (r['method'],r['dataset'],r['encoder'],r['bits'])==(method,dataset,encoder,bits)],key=lambda r:r['fold'])
         # 暂停快照仅汇总齐全的三折；一折或两折结果仍保留在逐折记录中。
         if allow_partial and [r['fold'] for r in selected]!=[1,2,3]:continue
@@ -95,13 +95,19 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--batch',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--allow-partial',action='store_true',help='核验已完成记录，仅对齐全三折生成均值')
+    p.add_argument('--methods',nargs='+',default=METHODS)
+    p.add_argument('--datasets',nargs='+',default=DATASETS)
+    p.add_argument('--encoders',nargs='+',choices=['bihalf','sh','itq','agh'],default=['bihalf','sh'])
+    p.add_argument('--bits',nargs='+',type=int,choices=BITS,default=BITS)
     args=p.parse_args()
     if args.output.exists():raise FileExistsError(args.output)
     records=[];signatures={};split_cache={};paths=[]
-    for method in METHODS:
+    per_method=len(args.datasets)*3*len(args.encoders)*len(args.bits)
+    expected=len(args.methods)*per_method
+    for method in args.methods:
         result=json.loads((args.batch/method/'results.json').read_text())
-        assert result['completed']==len(result['runs']) and result['expected']==90
-        if not args.allow_partial:assert result['complete'] and result['completed']==90
+        assert result['completed']==len(result['runs']) and result['expected']==per_method
+        if not args.allow_partial:assert result['complete'] and result['completed']==per_method
         for r in result['runs']:
             folder=args.batch/method/f"{method}_{r['dataset']}_fold{r['fold']}_{r['encoder']}_{r['bits']}bit"
             check_run(r,folder,split_cache)
@@ -110,7 +116,7 @@ def main():
                 signatures[file]=digest
             records.append(r);paths.append(str(folder))
         print('VERIFIED',method,len(result['runs']),flush=True)
-    means=aggregate(records,args.allow_partial)
+    means=aggregate(records,args.allow_partial,args.methods,args.datasets,args.encoders,args.bits)
     for file,digest in signatures.items():assert sha(file)==digest,file
     args.output.mkdir(parents=True)
     # 由项目程序生成完整三折均值；表格只做映射与百分数显示，不重新定义评分。
@@ -118,7 +124,7 @@ def main():
     execution_policy=json.loads(policy.read_text()) if policy.exists() else {}
     timing_note=('本批次先并行启动后串行执行；初始作业计时受并发和调度暂停影响。保留原始墙钟耗时，不用于候选速度排名。'
                  if 'paused workers' in execution_policy.get('policy','') else '保留原始墙钟耗时；比较效率时须核对设备、并发负载与评价计时范围。')
-    write_json(args.output/'results.json',dict(complete=len(records)==360,verified=True,runs=records,means=means,protocol='1.1.3',candidate_status='comparison only; final encoder not selected',timing_note=timing_note))
+    write_json(args.output/'results.json',dict(complete=len(records)==expected,expected=expected,verified=True,runs=records,means=means,protocol='1.1.3',candidate_status='comparison only; final encoder not selected',timing_note=timing_note))
     headers=['method','dataset','fold','encoder','bits','direction','scope','map_all','p50','map50']
     with (args.output/'metrics.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f);w.writerow(headers)
@@ -131,7 +137,7 @@ def main():
         diagnostics.append(dict(method=r['method'],dataset=r['dataset'],fold=r['fold'],encoder=r['encoder'],bits=r['bits'],
                                 diagnostics=r['diagnostics'],fit_seconds=r['fit_seconds'],result_directory=folder))
     write_json(args.output/'diagnostics.json',diagnostics)
-    write_json(args.output/'validation.json',dict(complete=True,runs=len(records),three_fold_means=len(means),full_matrix_complete=len(records)==360,per_query_and_harmonic_verified=True,
+    write_json(args.output/'validation.json',dict(complete=True,runs=len(records),three_fold_means=len(means),full_matrix_complete=len(records)==expected,per_query_and_harmonic_verified=True,
                                                 fit_rows_exact=True,source_files_verified=len(signatures),input_sha256=signatures,
                                                 summarizer_sha256=sha(__file__)))
     print('VERIFIED SNAPSHOT',len(records),len(means),args.output,flush=True)

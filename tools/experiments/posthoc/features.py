@@ -1,9 +1,9 @@
 """复用阶段1的样本对齐和归一化，只从固定train名单提取拟合输入。"""
 import numpy as np
-from evaluation.evaluate_features import load_features, positions
 
 
 def training_pairs(features, split, limit=None, seed=2024):
+    from evaluation.evaluate_features import positions
     rows = np.asarray(split['train'])
     if limit is not None:
         if not 2 <= limit <= len(rows):

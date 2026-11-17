@@ -12,9 +12,27 @@ from evaluation.metrics.hashing import evaluate_direction_v11
 from .features import training_pairs, pack, diagnostics
 from .spectral import SpectralHash
 from .bihalf import BiHalfHash
+from .itq import ITQHash
+from .agh import AnchorGraphHash
 
 GROUPS = ['seen_semantics', 'unseen_semantics', 'pure_unseen', 'mixed_unseen_semantics']
-ENCODERS = {'bihalf': BiHalfHash, 'sh': SpectralHash}
+ENCODERS = {'bihalf': BiHalfHash, 'sh': SpectralHash, 'itq': ITQHash, 'agh': AnchorGraphHash}
+
+
+def encoder_config(encoder, args):
+    if encoder == 'bihalf':
+        return dict(epochs=args.epochs,batch_size=args.batch_size,lr=args.lr,gamma=args.gamma,seed=args.seed)
+    if encoder == 'itq':
+        return dict(iterations=args.itq_iterations,seed=args.seed)
+    if encoder == 'agh':
+        return dict(anchors=args.agh_anchors,neighbors=args.agh_neighbors,iterations=args.agh_iterations,seed=args.seed)
+    return {}
+
+
+def unsupported_jobs(jobs, encoders, bits):
+    return [dict(method=j['method'],dataset=j['dataset'],fold=j['fold'],encoder='itq',bits=b,
+                 reason=f"PCA-ITQ码长超过特征维度{j['feature_dimension']}")
+            for j in jobs for b in bits if 'itq' in encoders and b > j['feature_dimension']]
 
 
 def verify(signatures):
@@ -73,7 +91,7 @@ def run_one(job, labels, split, features, fit, encoder, bits, args, signatures):
     out.mkdir(exist_ok=False)
     image, text, rows = fit
     cls = ENCODERS[encoder]
-    kwargs = dict(epochs=args.epochs,batch_size=args.batch_size,lr=args.lr,gamma=args.gamma,seed=args.seed) if encoder=='bihalf' else {}
+    kwargs = encoder_config(encoder, args)
     model = cls(bits, **kwargs)
     result = dict(method=job['method'],dataset=job['dataset'],fold=job['fold'],encoder=encoder,bits=bits,
                   seed=args.seed,stage=2,pilot=args.pilot,protocol='1.1.3',complete=False,
@@ -146,6 +164,10 @@ def main():
     p.add_argument('--seed',type=int,default=2024)
     p.add_argument('--epochs',type=int,default=100);p.add_argument('--batch-size',type=int,default=32)
     p.add_argument('--lr',type=float,default=1e-4);p.add_argument('--gamma',type=float,default=6.)
+    p.add_argument('--itq-iterations',type=int,default=50)
+    p.add_argument('--agh-anchors',type=int,default=300)
+    p.add_argument('--agh-neighbors',type=int,default=2)
+    p.add_argument('--agh-iterations',type=int,default=20)
     p.add_argument('--pilot',action='store_true');p.add_argument('--fit-limit',type=int)
     p.add_argument('--execute',action='store_true')
     args=p.parse_args()
@@ -163,11 +185,18 @@ def main():
     manifest=json.loads(args.manifest.read_text(encoding='utf-8'))
     jobs=select_jobs(manifest,args.methods,args.datasets,args.folds)
     expected=len(jobs)*len(args.encoders)*len(args.bits)
+    unsupported=unsupported_jobs(jobs,args.encoders,args.bits)
+    # 先验证构造参数，避免正式拟合一部分后才发现参数无效。
+    for encoder in args.encoders:
+        for bits in args.bits:
+            ENCODERS[encoder](bits, **encoder_config(encoder,args))
     args.output.mkdir(parents=True,exist_ok=False)
     write_json(args.output/'plan.json',dict(config={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},
-                                          jobs=jobs,expected=expected,stage=2,pilot=args.pilot))
+                                          jobs=jobs,expected=expected,stage=2,pilot=args.pilot,unsupported=unsupported))
     if not args.execute:
         print('PLAN ONLY',expected,args.output);return
+    if unsupported:
+        raise ValueError('请求含ITQ不支持的码长，详见plan.json的unsupported；请拆分码长后运行')
     torch.set_num_threads(2)
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     if args.device.startswith('cuda'):
