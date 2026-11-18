@@ -74,7 +74,7 @@ def tie_aware_from_counts(counts, positives, topk=50):
 
 
 def evaluate_direction_v11(query_codes, gallery_codes, query_labels, gallery_labels,
-                           seen_columns, unseen_columns, device='cuda:1', batch_size=32):
+                           seen_columns, unseen_columns, device='cuda:0', batch_size=32):
     """项目正式重评接口：完整库、语义标签、精确整数分数并列期望。"""
     import numpy as np
     import torch

@@ -8,7 +8,7 @@ assert len(records)==45,f'Expected 45, got {len(records)}'
 rows=[]
 for ds in ['mirflickr','coco2017','nuswide']:
  for bits in [8,16,32,64,128]:
-  group=[r for r in records if r['dataset']==ds+'_gzsl_v2' and r['actual_bits']==bits]
+  group=[r for r in records if r['dataset']==ds+'_splits' and r['actual_bits']==bits]
   assert sorted(r['fold'] for r in group)==[1,2,3]
   for direction in ['I2T','T2I']:
    result={'dataset':ds,'bits':bits,'direction':direction,'folds':3,'seed':2024}

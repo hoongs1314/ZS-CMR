@@ -1,15 +1,17 @@
 # ZS-CMR：零样本跨模态检索
 
-集中管理文献复现、自研方法、实验工具和评价代码。
+项目提供公共数据准备、固定三折、资源配置、方法对接与评价代码。文献环境和改造由使用者负责。
 
-## 目录导航
+从[公共初始化](docs/runtime_setup.md)开始，按[数据说明](docs/datasets.md)取得原始数据并运行处理代码，再按[方法对接](docs/method_integration.md)连接目标文献。
 
-| 一级目录 | 用途 |
+| 目录 | 内容 |
 |---|---|
-| [methods/](methods/README.md) | 实现和运行文献方法、自研网络及简单基线。 |
-| [tools/](tools/README.md) | 准备数据、编排实验、恢复任务和维护仓库。 |
-| [evaluation/](evaluation/README.md) | 提供公共评分接口、协议说明和指标测试。 |
-| [docs/](docs/README.md) | 查阅仓库使用约定、文档索引和迁移步骤。 |
-| [archive/](archive/README.md) | 保存已退出对比的方法及历史工具。 |
+| config/ | 配置示例与固定数据内容签名 |
+| methods/ | 文献、自研方法和独立入口 |
+| tools/ | 公共数据和实验工具 |
+| evaluation/ | 公共评价接口 |
+| docs/ | 使用文档 |
+| runs/ | 本机实验产物，不随 Git 提供 |
+| archive/ | 归档源码和实验资产 |
 
-各目录的内容和使用方式见对应 README。实验共同规则以根目录的[固定实验指导方案](零样本跨模态检索固定实验指导方案.md)为准。
+科学协议以[固定实验指导方案](零样本跨模态检索固定实验指导方案.md)为准，文档职责见[文档索引](docs/README.md)。服务器归档资源见[资产说明](docs/server_layout.md)。原始数据、权重和实验产物不随 Git 下载。

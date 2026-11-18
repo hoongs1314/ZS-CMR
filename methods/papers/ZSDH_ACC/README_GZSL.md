@@ -16,7 +16,7 @@ octave-cli --quiet --eval "disp(version)"
 
 ## 数据与适配
 
-输入是 `processed/{dataset}_zscmr_clip_global_v1/dataset.mat` 和 `processed/{dataset}_zscmr_class_semantics_v1/class_semantics.mat`，其中 dataset 为 `coco2017` 或 `nuswide`。
+输入是 `processed/{dataset}_clip_global/dataset.mat` 和 `processed/{dataset}_class_semantics/class_semantics.mat`，其中 dataset 为 `coco2017` 或 `nuswide`。
 
 数据使用冻结 CLIP ViT-B/16 全局 512 维图文特征；类别属性是同一模型的类别名称文本向量，区别于作者原始属性。核心求解器原生通过平均正标签类别向量形成样本属性，保留这项多标签机制。
 
@@ -28,11 +28,11 @@ octave-cli --quiet --eval "disp(version)"
 
 ```bash
 conda activate zsdh_octave
-cd /home/gmn/codes/ZS-CMR/ZSDH_ACC
-octave-cli --quiet --eval "run_gzsl('/home/gmn/datasets/processed/coco2017_zscmr_clip_global_v1/dataset.mat','/home/gmn/datasets/processed/coco2017_zscmr_class_semantics_v1/class_semantics.mat',1,16,'check','');"
+cd ~/codes/ZS-CMR/ZSDH_ACC
+octave-cli --quiet --eval "run_gzsl('~/datasets/processed/coco2017_clip_global/dataset.mat','~/datasets/processed/coco2017_class_semantics/class_semantics.mat',1,16,'check','');"
 
 mkdir -p outputs
-OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 octave-cli --quiet --eval "run_gzsl('/home/gmn/datasets/processed/coco2017_zscmr_clip_global_v1/dataset.mat','/home/gmn/datasets/processed/coco2017_zscmr_class_semantics_v1/class_semantics.mat',1,16,'smoke','outputs/my_smoke.mat');"
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 octave-cli --quiet --eval "run_gzsl('~/datasets/processed/coco2017_clip_global/dataset.mat','~/datasets/processed/coco2017_class_semantics/class_semantics.mat',1,16,'smoke','outputs/my_smoke.mat');"
 ```
 
 参数顺序为数据、类别语义、fold、bits、mode、输出路径、可选迭代数。`smoke` 只用固定训练索引的前 320 条、一次求解迭代、8 个查询和 64 个图库样本。`train` 使用完整本折数据，默认十次迭代；本次没有启动该完整运行。输出文件不能预先存在。
@@ -41,10 +41,10 @@ NUS-WIDE 把路径中的 `coco2017` 换成 `nuswide`。三折分别传 1、2、3
 
 ```bash
 conda activate zscmr_torch221
-python -B /home/gmn/codes/ZS-CMR/evaluation/legacy/evaluate_codes_legacy.py \
-  --codes /home/gmn/codes/ZS-CMR/methods/papers/ZSDH_ACC/outputs/my_smoke.mat \
-  --splits /home/gmn/datasets/processed/coco2017_gzsl_v2 --fold 1 --smoke \
-  --output /home/gmn/codes/ZS-CMR/methods/papers/ZSDH_ACC/outputs/my_smoke_metrics.json
+python -B ~/codes/ZS-CMR/evaluation/legacy/evaluate_codes_legacy.py \
+  --codes ~/codes/ZS-CMR/methods/papers/ZSDH_ACC/outputs/my_smoke.mat \
+  --splits ~/datasets/processed/coco2017_splits --fold 1 --smoke \
+  --output ~/codes/ZS-CMR/methods/papers/ZSDH_ACC/outputs/my_smoke_metrics.json
 ```
 
 完整数据评价去掉 `--smoke`。统一库 MAP@50 的分母与语义分组见 `data_access/legacy/README.md`（历史口径；当前正式评价以统一指南为准）；作者 `map_rank1.m` 保留供原协议对照，不将两者数值混填。

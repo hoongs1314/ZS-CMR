@@ -13,11 +13,11 @@ conda activate cmr_torch221
 
 python prepare_datasets.py coco \
   --input /home/zjl/MYHDD2/public_datasets/coco/coco2017 \
-  --output /home/gmn/datasets/processed/coco2017_base_v1
+  --output ~/datasets/processed/coco2017_base
 
 python prepare_datasets.py nuswide \
   --input /home/zjl/MYHDD2/public_datasets/NUSWIDE \
-  --output /home/gmn/datasets/processed/nuswide_base_v1
+  --output ~/datasets/processed/nuswide_base
 ```
 
 接口仅保留 dataset、--input、--output，图片和标注统一放在输入目录内：
@@ -118,7 +118,7 @@ import json
 from pathlib import Path
 import numpy as np
 
-base = Path("/home/gmn/datasets/processed/nuswide_base_v1")
+base = Path("~/datasets/processed/nuswide_base")
 image_root = Path("/home/zjl/MYHDD2/public_datasets/NUSWIDE/Flickr")
 labels = np.load(base / "labels.npy", mmap_mode="r")
 categories = json.loads((base / "categories.json").read_text(encoding="utf-8"))
@@ -158,7 +158,7 @@ python -B test_prepare_datasets.py
 ```bash
 python prepare_datasets.py mirflickr \
   --input /home/zjl/MYHDD2/public_datasets/flickr25k \
-  --output /home/gmn/datasets/processed/mirflickr_base_v1
+  --output ~/datasets/processed/mirflickr_base
 ```
 
 读取的原始文件结构：

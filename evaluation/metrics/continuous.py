@@ -37,7 +37,7 @@ def score_batch_torch(scores, relations):
             contribution[:,:limit].sum(1)/total.clamp(min=1,max=50),total],dim=1).cpu().numpy()
     return result
 
-def evaluate_cosine(q,g,query_labels,gallery_labels,seen_columns,unseen_columns,device='cuda:1',batch_size=16):
+def evaluate_cosine(q,g,query_labels,gallery_labels,seen_columns,unseen_columns,device='cuda:0',batch_size=16):
     import torch
     assert len(g)>0 and np.isfinite(q).all() and np.isfinite(g).all()
     ql=np.asarray(query_labels,dtype=np.float32);gl=np.asarray(gallery_labels,dtype=np.float32)

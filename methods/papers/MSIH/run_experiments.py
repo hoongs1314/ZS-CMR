@@ -1,4 +1,8 @@
 """顺序运行 MSIH 的 3 数据集 × 3 折 × 5 位数实验。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse
 import csv
 import fcntl
@@ -51,8 +55,8 @@ def sha(path):
 
 def fingerprint(args, job):
     dataset, fold, _ = job
-    split = args.splits_root / f"{dataset}_gzsl_v2"
-    return {"metadata": sha(args.features_root / f"{dataset}_msih_v1" / "metadata.json"),
+    split = args.splits_root / f"{dataset}_splits"
+    return {"metadata": sha(args.features_root / f"{dataset}_clip_heads" / "metadata.json"),
             "fold": sha(split / f"fold_{fold}.npz"), "labels": sha(split / "labels_task.npy")}
 
 
@@ -60,11 +64,11 @@ def command(args, job, mode="train", resume=False):
     dataset, fold, bits = job
     cmd = [sys.executable, "-B", "-u", str(PROJECT / "main_gzsl.py"),
            "--mode", mode,
-           "--features", str(args.features_root / f"{dataset}_msih_v1"),
-           "--splits", str(args.splits_root / f"{dataset}_gzsl_v2"),
+           "--features", str(args.features_root / f"{dataset}_clip_heads"),
+           "--splits", str(args.splits_root / f"{dataset}_splits"),
            "--output", str(args.output / job_name(job)),
            "--fold", str(fold), "--bits", str(bits),
-           "--device", "cuda:1", "--epochs", str(epochs(job)),
+           "--device", settings()["device"], "--epochs", str(epochs(job)),
            "--seed", "2024", "--batch-size", "128", "--eval-batch-size", "256", "--workers", "0"]
     return cmd + (["--resume"] if resume else [])
 
@@ -204,7 +208,7 @@ def manifest(args, expected):
                     "trainer/trainer_g_folder.py", "trainer/base_trainer_generalization_folder.py",
                     "dataset/dataset.py", "dataset/load_data.py", "mtils/utils.py"]
     return {"version": 1, "features_root": str(args.features_root), "splits_root": str(args.splits_root),
-            "device": "cuda:1", "seed": 2024, "batch_size": 128,
+            "device": settings()["device"], "seed": 2024, "batch_size": 128,
             "epochs": {"mirflickr": 10, "nuswide": 10, "coco2017": 100},
             "source_sha256": {name: sha(PROJECT / name) for name in source_names},
             "inputs": expected, "python": platform.python_version(),
@@ -214,8 +218,8 @@ def manifest(args, expected):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--features-root", type=Path, default=Path("/home/gmn/datasets/features"))
-    parser.add_argument("--splits-root", type=Path, default=Path("/home/gmn/datasets/processed"))
+    parser.add_argument("--features-root", type=Path, default=(settings()['features']))
+    parser.add_argument("--splits-root", type=Path, default=(settings()['processed']))
     parser.add_argument("--output", type=Path, default=PROJECT / "runs/full_experiment")
     parser.add_argument("--dry-run", action="store_true", help="Only print the 45 commands; write nothing")
     args = parser.parse_args()
@@ -232,8 +236,6 @@ def main():
         for job in selected:
             print(shlex.join(command(args, job)))
         return 0
-    if os.environ.get("CUDA_VISIBLE_DEVICES"):
-        raise ValueError("Unset CUDA_VISIBLE_DEVICES; all jobs use physical cuda:1")
     args.output.mkdir(parents=True, exist_ok=True)
     # 防止重复启动同一套实验；锁随进程结束自动释放。
     with (args.output / ".lock").open("a") as lock:

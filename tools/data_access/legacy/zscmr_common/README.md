@@ -19,13 +19,13 @@
 conda activate zscmr_torch221
 cd /home/gmn/codes/dataset_extra/zscmr_common
 python -B extract_class_semantics.py \
-  --splits /home/gmn/datasets/processed/coco2017_gzsl_v2 \
-  --checkpoint /home/gmn/codes/ZS-CMR/MSIH/feature_prep/weights/ViT-B-16.pt \
-  --output /home/gmn/datasets/processed/coco2017_zscmr_class_semantics_NEW \
+  --splits ~/datasets/processed/coco2017_splits \
+  --checkpoint ~/codes/ZS-CMR/MSIH/feature_prep/weights/ViT-B-16.pt \
+  --output ~/datasets/processed/coco2017_zscmr_class_semantics_NEW \
   --device cuda:0
 ```
 
-当前已有 `*_zscmr_class_semantics_v1`，正常使用不必重新提取。所用权重、模板、类别顺序与归一化状态见输出 `metadata.json`。
+当前已有 `*_class_semantics`，正常使用不必重新提取。所用权重、模板、类别顺序与归一化状态见输出 `metadata.json`。
 
 评价器默认要求完整查询与图库；只有显式 `--smoke` 才允许其子集。烟雾指标保存在独立日志目录，不混入正式结果。共同协议的 AP 分母、混合查询归属和并列排序详见上级 README。
 

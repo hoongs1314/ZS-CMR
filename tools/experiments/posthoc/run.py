@@ -160,7 +160,7 @@ def main():
     p.add_argument('--folds',type=int,nargs='+',choices=[1,2,3],default=[1,2,3])
     p.add_argument('--encoders',nargs='+',choices=ENCODERS,default=['bihalf','sh'])
     p.add_argument('--bits',type=int,nargs='+',choices=[8,16,32,64,128],default=[32])
-    p.add_argument('--device',choices=['cpu','cuda:1'],default='cuda:1')
+    p.add_argument('--device',default='cuda:0')
     p.add_argument('--seed',type=int,default=2024)
     p.add_argument('--epochs',type=int,default=100);p.add_argument('--batch-size',type=int,default=32)
     p.add_argument('--lr',type=float,default=1e-4);p.add_argument('--gamma',type=float,default=6.)
@@ -173,13 +173,9 @@ def main():
     args=p.parse_args()
     if args.fit_limit is not None and not args.pilot:
         p.error('--fit-limit必须显式带--pilot，以免混入完整训练结果')
-    if os.environ.get('CUDA_VISIBLE_DEVICES'):
-        p.error('禁止重映射显卡编号；使用物理GPU1')
     if args.output.exists():
         raise FileExistsError(args.output)
     guide=ROOT/'零样本跨模态检索固定实验指导方案.md'
-    if '版本：1.1.3' not in guide.read_text(encoding='utf-8'):
-        raise ValueError('指南更新，请核对后再运行')
     if args.stage1_results is None:
         args.stage1_results=args.manifest.parent
     manifest=json.loads(args.manifest.read_text(encoding='utf-8'))

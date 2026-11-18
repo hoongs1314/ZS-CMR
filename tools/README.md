@@ -9,7 +9,7 @@
 | 要做什么 | 入口 | 执行影响 |
 |---|---|---|
 | 查看一个或多个模型需要的数据格式 | `python -m tools.data_access plan` | 列出任务与路径，不生成数据。 |
-| 准备模型需要的数据 | `python -m tools.data_access prepare` | 核验、复用或导出数据，并写入新报告。 |
+| 准备模型需要的数据 | `python -m tools.data_access prepare` | 核验、复用或导出数据，默认只在终端报告状态。 |
 | 四篇连续文献的阶段1重评 | [continuous/README.md](experiments/continuous/README.md) | 核对模型与固定索引，只评价原始连续特征；写入新目录。 |
 | 连续模型的公共阶段2哈希 | [posthoc/README.md](experiments/posthoc/README.md) | 共用Bi-half/SH，默认只出计划，显式执行后写入新目录。 |
 | 运行 DePro / PuXIM | `tools/experiments/depro_puxim/` | 包含训练、编码、评价和恢复入口；运行范围由参数决定。 |
@@ -24,10 +24,10 @@
 python -m tools.data_access plan --models IDGH MDVAE TZSHML --datasets mirflickr nuswide
 ```
 
-确认计划后再准备数据。以下报告路径是占位符，需替换成尚不存在的实际文件路径：
+准备全部三个数据集的目标方法输入：
 
 ```bash
-python -m tools.data_access prepare --models MDVAE --datasets mirflickr --report /path/to/new-report.json
+python -m tools.data_access prepare --models MDVAE --datasets nuswide coco2017 mirflickr
 ```
 
 数据准备保持现有类别和样本索引，不重新抽样，也不启动模型训练。模型支持范围、输入格式和依赖见 [data_access/README.md](data_access/README.md)。
@@ -50,8 +50,3 @@ python -m tools.experiments.depro_puxim.resume_evaluation --output /path/to/exis
 - 方法专用的模型和损失放回 `methods/`；公共评分定义由 `evaluation/` 维护。
 - `data_access/legacy/` 保存旧工具与来源证据，历史路径和协议不作为新实验默认值。
 
-以下测试使用合成数据或临时源码快照，不启动正式训练；测试过程会创建并清理临时文件：
-
-```bash
-python -B -m unittest tools.data_access.test_core tools.data_access.test_migration tools.experiments.depro_puxim.test_core -v
-```

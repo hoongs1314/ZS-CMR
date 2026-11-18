@@ -22,17 +22,17 @@ def run(name,command,cwd):
         print((logs/(name+'.log')).read_text()[-2500:],flush=True)
     return result.returncode
 
-data=home/'datasets/processed/nuswide_zscmr_clip_global_v1'
-semantic=home/'datasets/processed/nuswide_zscmr_class_semantics_v1'
+data=home/'datasets/processed/nuswide_clip_global'
+semantic=home/'datasets/processed/nuswide_class_semantics'
 run('jfse_nuswide',[jpy,'-B','run_gzsl.py','--data',str(data),'--semantics',str(semantic),
     '--mode','smoke','--batch-size','4','--bits','16','--output','outputs/setup_20261106_nuswide'],root/'Code_JFSE')
 expr="run_gzsl('%s','%s',1,16,'smoke','outputs/setup_20261106_nuswide.mat');"%(data/'dataset.mat',semantic/'class_semantics.mat')
 run('zsdh_nuswide',[conda,'run','--no-capture-output','-n','zsdh_octave','octave-cli','--quiet','--eval',expr],root/'ZSDH_ACC')
 
 for dataset in ['coco2017','nuswide']:
-    data=home/'datasets/processed'/(dataset+'_zscmr_clip_global_v1')
-    semantics=home/'datasets/processed'/(dataset+'_zscmr_class_semantics_v1')
-    splits=home/'datasets/processed'/(dataset+'_gzsl_v2')
+    data=home/'datasets/processed'/(dataset+'_clip_global')
+    semantics=home/'datasets/processed'/(dataset+'_class_semantics')
+    splits=home/'datasets/processed'/(dataset+'_splits')
     for fold in range(1,4):
         run('jfse_%s_fold%d_check'%(dataset,fold),[jpy,'-B','run_gzsl.py','--data',str(data),
             '--semantics',str(semantics),'--fold',str(fold)],root/'Code_JFSE')
@@ -40,7 +40,7 @@ for dataset in ['coco2017','nuswide']:
         run('zsdh_%s_fold%d_check'%(dataset,fold),[conda,'run','--no-capture-output','-n','zsdh_octave',
             'octave-cli','--quiet','--eval',expr],root/'ZSDH_ACC')
         run('msih_%s_fold%d_check'%(dataset,fold),[py,'-B','main_gzsl.py','--mode','check',
-            '--features',str(home/'datasets/features'/(dataset+'_msih_v1')),
+            '--features',str(home/'datasets/features'/(dataset+'_clip_heads')),
             '--splits',str(splits),'--fold',str(fold)],root/'MSIH')
     label='coco' if dataset=='coco2017' else dataset
     for method,code in [('jfse',root/'Code_JFSE/outputs'/('setup_20261106_'+label)/'codes.npz'),

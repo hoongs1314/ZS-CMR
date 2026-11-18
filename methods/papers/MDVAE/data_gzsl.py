@@ -1,11 +1,15 @@
 """只读取固定数据与三折；不生成划分，不用未见真实样本拟合。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import hashlib
 import json
 from pathlib import Path
 import numpy as np
 
 DATASETS = {'nuswide': (190421, 21), 'coco2017': (122218, 80), 'mirflickr': (22483, 24)}
-ROOT = Path('/home/gmn/datasets/processed')
+ROOT = (settings()['processed'])
 
 
 def sha(path):
@@ -23,8 +27,8 @@ def array_sha(a):
 class Dataset:
     def __init__(self, name, fold):
         self.name, self.fold = name, fold
-        self.features = ROOT / (name + '_zscmr_clip_global_v1')
-        self.splits = ROOT / (name + '_gzsl_v2')
+        self.features = ROOT / (name + '_clip_global')
+        self.splits = ROOT / (name + '_splits')
         self.rows = np.load(self.features/'row_indices.npy')
         self.labels_all = np.load(self.splits/'labels_task.npy')
         self.labels = np.load(self.features/'labels.npy')
@@ -75,7 +79,7 @@ def preflight(output, datasets=None):
         assert array_sha(d.labels_all)==expected[name]['labels']
         classes=json.loads((d.splits/'classes.json').read_text())
         assert classes==expected[name]['classes']
-        samples={x['row_index']:x['sample_id'] for x in map(json.loads,(ROOT/(name+'_base_v1')/'samples.jsonl').open())}
+        samples={x['row_index']:x['sample_id'] for x in map(json.loads,(ROOT/(name+'_base')/'samples.jsonl').open())}
         compact=[json.loads(line) for line in (d.features/'samples.jsonl').open()]
         assert len(compact)==len(d.rows)
         assert all(x['offset']==i and x['row_index']==int(d.rows[i]) and x['sample_id']==samples[int(d.rows[i])] for i,x in enumerate(compact))

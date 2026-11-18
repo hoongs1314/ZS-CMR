@@ -432,7 +432,7 @@ def main():
     parser.add_argument("--image-root", type=Path, help="图片根目录；默认读取基础数据 metadata.json")
     parser.add_argument("--checkpoint", type=Path, default=Path("weights/ViT-B-16.pt"),
                         help="官方 ViT-B/16 权重；默认 weights/ViT-B-16.pt，缺失时自动下载")
-    parser.add_argument("--device", default="cuda:1", help="默认物理 cuda:1；测试可用 cpu")
+    parser.add_argument("--device", default="cuda:0", help="当前进程可见设备，例如 cuda:0 或 cpu")
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--limit", type=int, default=0, help="仅测试前 N 个样本；0 为全部")
     run(parser.parse_args())

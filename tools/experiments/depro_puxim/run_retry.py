@@ -1,4 +1,8 @@
 """固定三折训练→全量连续编码→连续检索；每次单折，失败保留现场。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse,json,math,sys,time,random,os,faulthandler
 faulthandler.enable(all_threads=True)
 from pathlib import Path
@@ -50,13 +54,13 @@ def encode_all(model,corpus,tokenize,out,device,batch=16):
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--method',choices=['DePro','PuXIM'],required=True);p.add_argument('--dataset',choices=['mirflickr','coco2017','nuswide'],required=True);p.add_argument('--fold',type=int,choices=[1,2,3],required=True)
- p.add_argument('--weights',type=Path,default=Path('/home/gmn/codes/ZS-CMR/methods/papers/MSIH/feature_prep/weights/ViT-B-16.pt'));p.add_argument('--device',choices=['cuda:1'],default='cuda:1');p.add_argument('--output',type=Path,required=True);p.add_argument('--smoke',action='store_true');p.add_argument('--resume',action='store_true');a=p.parse_args()
- if os.environ.get('CUDA_VISIBLE_DEVICES'):raise ValueError('Physical device remapping is prohibited')
+ p.add_argument('--weights',type=Path,default=(settings()['clip']));p.add_argument('--device',default='cuda:0');p.add_argument('--output',type=Path,required=True);p.add_argument('--smoke',action='store_true');p.add_argument('--resume',action='store_true');p.add_argument('--seed',type=int,default=settings()['seed']);a=p.parse_args()
+
  if a.output.exists() and not a.resume:raise FileExistsError(a.output)
  if a.resume:assert (a.output/'recovery.pt').is_file() and not (a.output/'results.json').exists()
- guide=ROOT/'零样本跨模态检索固定实验指导方案.md';assert '版本：1.1.3' in guide.read_text(encoding='utf-8')
+ guide=ROOT/'零样本跨模态检索固定实验指导方案.md'
  assert digest(a.weights)=='5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f'
- seed_all(2024);rng=np.random.default_rng(2024);corpus=Corpus(a.dataset,a.fold)
+ seed_all(a.seed);rng=np.random.default_rng(a.seed);corpus=Corpus(a.dataset,a.fold)
  if a.method=='DePro':
   from DePro.model_ml import DeProML,clip
   model=DeProML(a.weights,[corpus.classes[c] for c in corpus.seen],a.device).to(a.device);epochs=10;lr=1e-3;decay=0.;batch=24;accum=1
@@ -64,7 +68,7 @@ def main():
   from PuXIM.model_ml import PuXIMML,clip
   model=PuXIMML(a.weights,[corpus.classes[c] for c in corpus.seen],a.device).to(a.device);epochs=40;lr=1e-5;decay=1e-3;batch=64;accum=1
  a.output.mkdir(parents=True,exist_ok=a.resume)
- cfg={'method':a.method+'-ML','dataset':a.dataset,'fold':a.fold,'seed':2024,'epochs':epochs,'lr':lr,'weight_decay':decay,'train_pairs':5000,'batch_pairs':batch,'gradient_accumulation':accum,'effective_batch_pairs':batch*accum,'device':a.device,'smoke':a.smoke,'precision':'bf16 autocast; float32 master parameters','selection':'fixed paper configuration; no final-query early stopping','guide_sha256':digest(guide),'base_weights':str(a.weights),'base_sha256':digest(a.weights),'provenance':corpus.provenance(),'status':'running'}
+ cfg={'method':a.method+'-ML','dataset':a.dataset,'fold':a.fold,'seed':a.seed,'epochs':epochs,'lr':lr,'weight_decay':decay,'train_pairs':5000,'batch_pairs':batch,'gradient_accumulation':accum,'effective_batch_pairs':batch*accum,'device':a.device,'smoke':a.smoke,'precision':'bf16 autocast; float32 master parameters','selection':'fixed paper configuration; no final-query early stopping','guide_sha256':digest(guide),'base_weights':str(a.weights),'base_sha256':digest(a.weights),'provenance':corpus.provenance(),'status':'running'}
  cfg['stage']=1;cfg['representation']='continuous_cosine'
  cfg['code_sha256']={str(f.relative_to(ROOT)):digest(f) for folder in [ROOT/'methods/papers'/a.method,ROOT/'tools/experiments/depro_puxim',ROOT/'evaluation/metrics'] for f in folder.rglob('*.py') if '__pycache__' not in f.parts}
  if a.resume:
@@ -140,7 +144,7 @@ def main():
  (a.output/'run.json').write_text(json.dumps(cfg,indent=2))
  del optimizer,model;torch.cuda.empty_cache()
  from evaluation.evaluate_features import evaluate_run
- evaluate_run(a.output,corpus.splits,a.dataset,a.fold,a.method+'-ML',a.output/'continuous_v113',a.device)
+ evaluate_run(a.output,corpus.splits,a.dataset,a.fold,a.method+'-ML',a.output/'continuous',a.device,a.seed)
  cfg.update(status='complete',elapsed_seconds=time.time()-started,checkpoint_sha256=digest(a.output/'model_delta.pt'),peak_cuda_bytes=torch.cuda.max_memory_allocated(a.device))
  (a.output/'run.json').write_text(json.dumps(cfg,indent=2));print('COMPLETE',a.output,flush=True)
 if __name__=='__main__':main()

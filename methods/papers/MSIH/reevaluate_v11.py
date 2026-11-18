@@ -1,4 +1,8 @@
 """各项目的 v1.1 重评入口：调用本项目指标模块，仅读取旧输出，不训练。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse,hashlib,json,time
 from pathlib import Path
 import numpy as np
@@ -12,7 +16,7 @@ def sha(path):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plan',required=True);p.add_argument('--output',required=True)
-    p.add_argument('--device',default='cuda:1');a=p.parse_args()
+    p.add_argument('--device',default='cuda:0');a=p.parse_args()
     project=Path(__file__).resolve().parent
     if project.name=='AG-MIH-reproduce':
         from agmih.gzsl_metrics import evaluate_direction_v11
@@ -41,7 +45,7 @@ def main():
         else:
             f=folder/'codes_and_ranks.npz';z=dict(np.load(f));files=[f]
             arrays={k:z[k+('_code_sums' if k.endswith('image') else '_codes')] for k in ['query_image','query_text','gallery_image','gallery_text']}
-        sd=Path('/home/gmn/datasets/processed')/(job['dataset']+'_gzsl_v2')
+        sd=(settings()['processed'])/(job['dataset']+'_splits')
         labels=np.load(sd/'labels_task.npy');split=dict(np.load(sd/f"fold_{job['fold']}.npz"))
         for subset in ['query','gallery']:
             assert np.array_equal(np.sort(z[subset+'_rows']),np.sort(split[subset]))

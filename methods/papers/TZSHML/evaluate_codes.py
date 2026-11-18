@@ -8,7 +8,7 @@ from gzsl_metrics import evaluate_direction_v11
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--run",type=Path,required=True)
-    p.add_argument("--device",choices=["cpu","cuda:1"],default="cuda:1")
+    p.add_argument("--device",default="cuda:0")
     a=p.parse_args()
     out=a.run/"evaluation_v112"
     if out.exists():raise FileExistsError("评价输出已存在")

@@ -1,11 +1,15 @@
 """指南4.2补充：固定32bit或连续表示；仅改变计分场景，不重新训练/编码。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import json,time
 from pathlib import Path
 import numpy as np
 from .data import digest
 
 def supplementary(qi,qt,gi,gt,corpus,scorer,device):
- check_path=Path('/home/gmn/datasets/processed/gzsl_checks_v1.1.2')/corpus.dataset/f'fold_{corpus.fold}.npz'
+ check_path=(settings()['checks'])/corpus.dataset/f'fold_{corpus.fold}.npz'
  checks=np.load(check_path)['check'];assert len(checks)==1000
  assert np.isin(checks,corpus.gallery).all() and not np.isin(checks,corpus.train).any()
  ql=corpus.labels[corpus.query];gl=corpus.labels[corpus.gallery];s,u=corpus.seen,corpus.unseen

@@ -23,7 +23,7 @@ assert sha256(checkpoint) == WEIGHT_SHA
 encoder = load_encoder(checkpoint, device)
 tokenizer = SimpleTokenizer()
 for dataset in ['nuswide', 'coco2017']:
-    splits = Path('/home/gmn/datasets/processed') / (dataset + '_gzsl_v2')
+    splits = Path('/home/gmn/datasets/processed') / (dataset + '_splits')
     classes = json.loads((splits / 'classes.json').read_text())
     prompts = ['a photo of a ' + c['name'] + '.' for c in classes['columns']]
     tokens, truncated = tokenize(prompts, tokenizer)
@@ -31,7 +31,7 @@ for dataset in ['nuswide', 'coco2017']:
     with torch.no_grad():
         values = encoder.encode_text(tokens.to(device)).float().cpu().numpy()
     assert values.shape == (len(prompts),512) and np.isfinite(values).all()
-    out = Path('/home/gmn/datasets/processed') / (dataset + '_zscmr_class_semantics_v1')
+    out = Path('/home/gmn/datasets/processed') / (dataset + '_class_semantics')
     out.mkdir(exist_ok=False)
     np.save(out/'class_semantics.npy', values)
     savemat(out/'class_semantics.mat', {'class_semantics':values})
@@ -50,10 +50,10 @@ from main_gzsl import model_config, make_models
 from gzsl_data import FeatureDataset
 reports=[]
 for dataset, source_name in [('nuswide','nuswide'), ('coco2017','coco')]:
-    splits=Path('/home/gmn/datasets/processed')/(dataset+'_gzsl_v2')
+    splits=Path('/home/gmn/datasets/processed')/(dataset+'_splits')
     labels=np.load(splits/'labels_task.npy')
     rows=np.load(splits/'fold_1.npz')['train'][:2]
-    data=FeatureDataset(Path('/home/gmn/datasets/features')/(dataset+'_msih_v1'),rows,labels)
+    data=FeatureDataset(Path('/home/gmn/datasets/features')/(dataset+'_clip_heads'),rows,labels)
     batch=[torch.stack([data[i][k] for i in range(2)]).to(device) for k in range(4)]
     config=model_config(source_name,SimpleNamespace(bits=16,epochs=1,device=device))
     models=make_models(config)

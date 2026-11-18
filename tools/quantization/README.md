@@ -15,4 +15,3 @@ ADC使用未量化查询与量化后的候选之间的平方欧氏距离，float
 
 模块不负责划分数据；调用者只能传入协议允许的训练特征拟合码本。模型参数保存拒绝覆盖已有文件。
 
-验证：`python -B -m unittest tools.quantization.test_pq -v`。

@@ -1,9 +1,13 @@
 """固定已训练哈希码；R1/R2/R3 分域对照与统一库三场景评价。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import csv,json,time,hashlib
 from pathlib import Path
 import numpy as np
 import torch
-ROOT=Path('/home/gmn/codes/ZS-CMR/methods/papers/MSIH')
+ROOT=(settings()['root']/'methods/papers/MSIH')
 OUT=ROOT/'runs/protocol_comparison_20261106'
 OLD=ROOT/'runs/full_retrieval_20261106'
 DS=('nuswide','coco2017','mirflickr');BITS=(8,16,32,64,128)
@@ -82,7 +86,7 @@ def main():
  device='cuda:0';torch.cuda.set_per_process_memory_fraction(0.20,0);assert torch.cuda.device_count()==2 and all('4090'in torch.cuda.get_device_name(i)for i in [0,1])
  OUT.mkdir(exist_ok=True);source=sha(__file__);rr=[];ee=[];allhash={};cpu_checks=0;regression=0;jobs=0
  for ds in DS:
-  sd=Path('/home/gmn/datasets/processed')/(ds+'_gzsl_v2');labels=np.load(sd/'labels_task.npy')>0
+  sd=(settings()['processed'])/(ds+'_splits');labels=np.load(sd/'labels_task.npy')>0
   for fold in [1,2,3]:
    sp=dict(np.load(sd/f'fold_{fold}.npz'));s=sp['seen_columns'];u=sp['unseen_columns'];qr=np.sort(sp['query']);gr=np.sort(sp['gallery']);ql=labels[qr];gl=labels[gr]
    assert not labels[sp['train']][:,u].any();assert not np.intersect1d(qr,gr).size

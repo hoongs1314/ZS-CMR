@@ -129,7 +129,7 @@ def main():
         metrics = json.loads((job / "metrics.json").read_text())
         ds, fold_s, bit_s = name.rsplit("_", 2)
         fold, bits = int(fold_s[4:]), int(bit_s[:-3])
-        split_dir = Path(plan["splits_root"]) / (ds + "_gzsl_v2")
+        split_dir = Path(plan["splits_root"]) / (ds + "_splits")
         assert digest(split_dir / "labels_task.npy") == metrics["fingerprint"]["labels"]
         assert digest(split_dir / f"fold_{fold}.npz") == metrics["fingerprint"]["fold"]
         fingerprint = {f: digest(job / f) for f in ["hash_codes.npz", "metrics.json", "run.json"]}

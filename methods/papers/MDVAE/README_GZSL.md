@@ -6,8 +6,8 @@
 
 ## 环境
 
-服务器当前源码：/home/gmn/codes/ZS-CMR/methods/papers/MDVAE。
-使用现有 mdvae_torch221：Python3.10、PyTorch2.2.1+cu118、NumPy1.26.4、SciPy1.12.0；锁定清单为 environment.explicit.txt 与 requirements.freeze.txt。固定实验默认物理GPU1，CPU仅用于相应小规模检查。历史日期报告中的GPU0和旧路径只描述当时运行。
+服务器当前源码：~/codes/ZS-CMR/methods/papers/MDVAE。
+使用现有 mdvae_torch221：Python3.10、PyTorch2.2.1+cu118、NumPy1.26.4、SciPy1.12.0；锁定清单为 environment.explicit.txt 与 requirements.freeze.txt。固定实验设备由配置选择，CPU仅用于相应小规模检查。历史日期报告中的GPU0和旧路径只描述当时运行。
 
 ## 数据、权重及约定
 
@@ -17,11 +17,11 @@
 | COCO2017 | 122218 | 80 | 5000 | 4000 | 118218 |
 | MIRFlickr | 22483 | 24 | 5000 | 4000 | 18483 |
 
-固定索引：`/home/gmn/datasets/processed/{dataset}_gzsl_v2/`。图文全局特征：`/home/gmn/datasets/processed/{dataset}_zscmr_clip_global_v1/` 中的 `image.npy`、`text.npy`、`row_indices.npy`、`labels.npy`、`samples.jsonl`。标识为 `nuswide/coco2017/mirflickr`。
+固定索引：`~/datasets/processed/{dataset}_splits/`。图文全局特征：`~/datasets/processed/{dataset}_clip_global/` 中的 `image.npy`、`text.npy`、`row_indices.npy`、`labels.npy`、`samples.jsonl`。标识为 `nuswide/coco2017/mirflickr`。
 
 复用冻结 OpenAI CLIP ViT-B/16 原始 512 维输出，COCO 全部 caption 已分别编码取均值；训练前不额外归一化、不用查询/图库拟合变换。检索时只将模型输出做 L2 归一化以计算余弦相似度。
 
-骨干权重已经存在：`/home/gmn/codes/ZS-CMR/methods/papers/MSIH/feature_prep/weights/ViT-B-16.pt`，SHA-256 `5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f`。本次核对实文件哈希，不重复下载或提取。MDVAE 不依赖类别词向量、伪图、扩散模型或额外任务预训练权重；MDVAE 网络从头训练，每次保存 `model.pt`。
+骨干权重已经存在：`~/codes/ZS-CMR/methods/papers/MSIH/feature_prep/weights/ViT-B-16.pt`，SHA-256 `5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f`。本次核对实文件哈希，不重复下载或提取。MDVAE 不依赖类别词向量、伪图、扩散模型或额外任务预训练权重；MDVAE 网络从头训练，每次保存 `model.pt`。
 
 `expected_splits.json` 来自本地冻结基准，按数组内容核验服务器全部九折，并核验类别映射、完整标签、样本ID与行号对应、原特征签名、有限值、训练/查询隔离。三折不继承模型；训练只能访问5000个纯已见样本，查询和含未见样本不参与拟合或选模型。图库包含训练样本，排除所有查询。
 
@@ -36,7 +36,7 @@
 先预览一个数据集的一折，不训练：
 
 ~~~bash
-cd /home/gmn/codes/ZS-CMR/methods/papers/MDVAE
+cd ~/codes/ZS-CMR/methods/papers/MDVAE
 python -B run_experiments.py --mode full --epochs 50 --datasets mirflickr --folds 1 --device cuda:1 --plan
 ~~~
 

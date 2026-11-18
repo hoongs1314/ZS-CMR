@@ -94,9 +94,9 @@ def main():
     p.add_argument('--method',default='PuXIM-ML');p.add_argument('--datasets',nargs='+',default=['mirflickr','coco2017','nuswide'])
     p.add_argument('--folds',nargs='+',type=int,default=[1,2,3]);p.add_argument('--itq-dimension',type=int,default=32)
     p.add_argument('--subspaces',type=int,default=4);p.add_argument('--iterations',type=int,default=50)
-    p.add_argument('--seed',type=int,default=2024);p.add_argument('--device',choices=['cuda:1','cpu'],default='cuda:1')
+    p.add_argument('--seed',type=int,default=2024);p.add_argument('--device',default='cuda:0')
     args=p.parse_args()
-    if os.environ.get('CUDA_VISIBLE_DEVICES'):raise ValueError('禁止GPU编号重映射')
+
     torch.set_num_threads(2);torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     if args.device.startswith('cuda'):torch.cuda.set_device(args.device)
     args.output.mkdir(parents=True,exist_ok=False)

@@ -16,10 +16,10 @@ torch.set_num_threads(2)
 torch.cuda.set_device(0)
 reports=[]
 for dataset,source_name in [('nuswide','nuswide'),('coco2017','coco')]:
-    split_dir=Path('/home/gmn/datasets/processed')/(dataset+'_gzsl_v2')
+    split_dir=Path('/home/gmn/datasets/processed')/(dataset+'_splits')
     labels=np.load(split_dir/'labels_task.npy')
     rows=np.load(split_dir/'fold_1.npz')['train'][:2]
-    data=FeatureDataset(Path('/home/gmn/datasets/features')/(dataset+'_msih_v1'),rows,labels)
+    data=FeatureDataset(Path('/home/gmn/datasets/features')/(dataset+'_clip_heads'),rows,labels)
     config=model_config(source_name,SimpleNamespace(bits=16,epochs=1,device='cuda:0'))
     checkpoint=Path('/home/gmn/codes/ZS-CMR/MSIH/runs/full_experiment')/(dataset+'_fold1_16bit')/'last.pt'
     state=torch.load(checkpoint,map_location='cpu')

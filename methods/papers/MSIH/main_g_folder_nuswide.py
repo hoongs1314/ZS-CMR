@@ -8,7 +8,7 @@ import torch
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--device", default="cuda:1", help="物理 CUDA 设备，例如 cuda:1")
+    parser.add_argument("--device", default="cuda:0", help="当前进程可见 CUDA 设备，例如 cuda:0")
     parser.add_argument("--cfg", default="configs", type=str)
     parser.add_argument("--SEED", default=2024, type=int)
     parser.add_argument("--ROOT", default='', type=str)

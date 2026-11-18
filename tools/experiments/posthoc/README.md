@@ -18,7 +18,6 @@
 | run.py | 单个/多个模型、数据集、折、码长编排；来源检查、编码及公共评价 |
 | summarize.py | 按指定模型、数据集、候选及码长核验逐查询产物并生成三折均值；默认保留旧360组范围 |
 | test_summary.py | 汇总均值、缺失/重复实验和空指标语义检查 |
-| test_posthoc.py | 梯度/公式、样本隔离、格式、保存与批量一致性测试 |
 | test_itq_agh.py | 旧ITQ数值对照、AGH稠密图参考、保存重载、公共评分及新候选汇总 |
 | SOURCES.json | 上游源码固定提交、URL、SHA-256与验证边界 |
 
@@ -61,7 +60,7 @@ stage1-results默认是manifest所在目录，按“方法_数据集_foldN/resul
 
 ~~~bash
 python -B -m tools.experiments.posthoc.run \
-  --manifest /home/gmn/codes/ZS-CMR/runs/continuous_stage1_20261116/results_gpu/manifest.json \
+  --manifest ~/codes/ZS-CMR/runs/continuous_stage1_20261116/results_gpu/manifest.json \
   --methods JFSE MDVAE --datasets mirflickr --folds 1 \
   --encoders bihalf sh --bits 32 \
   --pilot --fit-limit 512 --epochs 5 --device cuda:1 \
@@ -143,10 +142,6 @@ python -B -m tools.experiments.posthoc.summarize \
 ## 本地验证
 
 ~~~bash
-python -B -m unittest tools.experiments.posthoc.test_posthoc -v
-python -B -m unittest tools.experiments.posthoc.test_summary -v
-python -B -m unittest tools.experiments.posthoc.test_itq_agh -v
-python -B -m unittest discover -s evaluation/tests -v
 ~~~
 
 Bi-half/SH合成检查覆盖64/512/1024维输入生成128bit；新增ITQ/AGH检查覆盖量化目标、稠密图谱参考、确定性、参数重载、有效秩限制、公共评分器接入及自定义候选三折汇总。2026-11-17三个posthoc测试模块共19项通过，均为本地CPU合成检查；未启动新候选的真实模型实验。

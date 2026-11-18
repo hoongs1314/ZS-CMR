@@ -12,7 +12,7 @@ from data_gzsl import Dataset, sha, array_sha
 
 
 def train(args):
-    if os.environ.get('CUDA_VISIBLE_DEVICES'):raise ValueError('禁止显卡编号重映射；使用物理GPU1')
+
     output=Path(args.output);output.mkdir(parents=True,exist_ok=False)
     random.seed(args.seed);np.random.seed(args.seed);torch.manual_seed(args.seed)
     torch.set_num_threads(2)
@@ -95,7 +95,7 @@ def train(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--dataset',required=True,choices=['nuswide','coco2017','mirflickr'])
     p.add_argument('--fold',type=int,choices=[1,2,3],required=True);p.add_argument('--epochs',type=int,required=True)
-    p.add_argument('--device',choices=['cuda:1','cpu'],default='cuda:1');p.add_argument('--seed',type=int,default=2024)
+    p.add_argument('--device',default='cuda:0');p.add_argument('--seed',type=int,default=2024)
     p.add_argument('--latent',type=int,default=64);p.add_argument('--batch-size',type=int,default=64)
     p.add_argument('--output',required=True);args=p.parse_args()
     assert args.epochs>0 and args.latent>0 and args.batch_size>1

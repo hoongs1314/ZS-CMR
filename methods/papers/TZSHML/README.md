@@ -60,7 +60,6 @@ D=8/16/32/64/128，r=1/1/2/3/6，sf=r/D。
 本地已验证：
 
 ```powershell
-& 'C:\Users\27796\.pyenv\pyenv-win\versions\3.11.8\python.exe' -B -X utf8 -m unittest discover -s tests -v
 ```
 
 ## Python API
@@ -93,16 +92,16 @@ pack_features.py 保留并排序真实 row_index，run_fixed_fold.py 使用映�
 下列为部署后命令示例，新的 global512 与 attributes 路径需先由工具生成；本轮未在服务器运行：
 
 ```bash
-cd /home/gmn/codes/ZS-CMR/TZSHML
-python pack_features.py --source /home/gmn/datasets/features/nuswide_msih_v1 --splits /home/gmn/datasets/processed/nuswide_gzsl_v2 --output /home/gmn/datasets/features/nuswide_global512_tzshml_v1
-python build_attributes.py --classes /home/gmn/datasets/processed/nuswide_gzsl_v2/classes.json --vectors /home/gmn/datasets/semantic/glove.6B.300d.txt --output /home/gmn/datasets/semantic/nuswide_glove300.npz
-python run_fixed_fold.py --splits /home/gmn/datasets/processed/nuswide_gzsl_v2 --features /home/gmn/datasets/features/nuswide_global512_tzshml_v1 --attributes /home/gmn/datasets/semantic/nuswide_glove300.npz --fold 1 --active-bits 2 --sparsity 0.0625 --missing-rate 0 --seed 2024 --output /home/gmn/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide_f1_D32_r2_seed2024
-python evaluate_codes.py --run /home/gmn/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide_f1_D32_r2_seed2024 --device cuda:1
+cd ~/codes/ZS-CMR/TZSHML
+python pack_features.py --source ~/datasets/features/nuswide_clip_heads --splits ~/datasets/processed/nuswide_splits --output ~/datasets/features/nuswide_tzshml
+python build_attributes.py --classes ~/datasets/processed/nuswide_splits/classes.json --vectors ~/datasets/semantic/glove.6B.300d.txt --output ~/datasets/semantic/nuswide_glove300.npz
+python run_fixed_fold.py --splits ~/datasets/processed/nuswide_splits --features ~/datasets/features/nuswide_tzshml --attributes ~/datasets/semantic/nuswide_glove300.npz --fold 1 --active-bits 2 --sparsity 0.0625 --missing-rate 0 --seed 2024 --output ~/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide_f1_D32_r2_seed2024
+python evaluate_codes.py --run ~/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide_f1_D32_r2_seed2024 --device cuda:1
 ```
 
 类别词向量位置是规划路径，尚未核实资源存在；缺词用 --aliases 显式给出经核对的类别到词列表映射。
 指南默认位于上级仓库，入口只接受 1.1.2；指南更新后先核对规则，再更新入口版本。
-代码、输入准备、日志、输出全部保持在已授权的 /home/gmn/codes 与 /home/gmn/datasets 范围内。
+代码、输入准备、日志、输出全部保持在已授权的 /home/gmn/codes 与 ~/datasets 范围内。
 
 ## 结果
 

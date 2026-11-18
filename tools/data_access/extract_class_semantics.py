@@ -13,7 +13,7 @@ p=argparse.ArgumentParser()
 p.add_argument('--splits',type=Path,required=True)
 p.add_argument('--checkpoint',type=Path,required=True)
 p.add_argument('--output',type=Path,required=True)
-p.add_argument('--device',default='cuda:1')
+p.add_argument('--device',default='cuda:0')
 a=p.parse_args()
 # 仅在实际提取时加载CLIP依赖，帮助信息不要求安装全部模型环境。
 from extract_msih_features import load_encoder, tokenize, sha256, WEIGHT_SHA

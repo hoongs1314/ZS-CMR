@@ -25,7 +25,7 @@ python -m pip check
 
 ## 2. 数据与划分
 
-原始数据放在 `/home/gmn/datasets/raw/`：
+原始数据放在 `~/datasets/raw/`：
 
 - `flickr25k/`：`mirflickr/` 图片及 `meta/tags/`，`mirflickr25k_annotations_v080/` 的 24 类标注。
 - `NUSWIDE/`：`Flickr/`、`Groundtruth/AllLabels/`、`ImageList/`、`NUS_WID_Tags/`、`Concepts81.txt`。
@@ -34,9 +34,9 @@ python -m pip check
 数据整理工具已纳入仓库的 `tools/data_access/legacy/crossmodal_data_prep/`，提取器继续使用 `MSIH/feature_prep/`。现有实验复用固定数据和三折，不重新生成划分。日常接入使用：
 
 ```bash
-cd /home/gmn/codes/ZS-CMR
+cd ~/codes/ZS-CMR
 python -B -m tools.data_access plan --models MSIH --datasets mirflickr nuswide coco2017
-python -B -m tools.data_access prepare --models MSIH --datasets mirflickr nuswide coco2017 --report /home/gmn/datasets/access_reports/msih_new_check.json
+python -B -m tools.data_access prepare --models MSIH --datasets mirflickr nuswide coco2017 --report ~/datasets/access_reports/msih_new_check.json
 ```
 
 原始整理工具和划分生成器保留作来源与合成数据测试用途；新建其他数据版本时使用新输出目录，并单独确认协议。当前三折禁止重新抽样。完整说明见 [数据接入](../../../tools/data_access/README.md)。
@@ -48,7 +48,7 @@ python -B -m tools.data_access prepare --models MSIH --datasets mirflickr nuswid
 使用项目内 `feature_prep/`，三套特征预留 180 GB；已有完整特征直接复用。
 
 ```bash
-cd /home/gmn/codes/ZS-CMR/methods/papers/MSIH/feature_prep
+cd ~/codes/ZS-CMR/methods/papers/MSIH/feature_prep
 mkdir -p weights
 curl --fail --location --continue-at - --retry 20 --retry-delay 5 \
   --connect-timeout 30 --speed-limit 1024 --speed-time 60 \
@@ -61,21 +61,21 @@ echo "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f  weights/
 
 ```bash
 python -B -u extract_msih_features.py \
-  --input /home/gmn/datasets/processed/mirflickr_base_v1 \
-  --splits /home/gmn/datasets/processed/mirflickr_gzsl_v2 \
-  --output /home/gmn/datasets/features/mirflickr_msih_v1 \
+  --input ~/datasets/processed/mirflickr_base \
+  --splits ~/datasets/processed/mirflickr_splits \
+  --output ~/datasets/features/mirflickr_clip_heads \
   --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
 
 python -B -u extract_msih_features.py \
-  --input /home/gmn/datasets/processed/nuswide_base_v1 \
-  --splits /home/gmn/datasets/processed/nuswide_gzsl_v2 \
-  --output /home/gmn/datasets/features/nuswide_msih_v1 \
+  --input ~/datasets/processed/nuswide_base \
+  --splits ~/datasets/processed/nuswide_splits \
+  --output ~/datasets/features/nuswide_clip_heads \
   --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
 
 python -B -u extract_msih_features.py \
-  --input /home/gmn/datasets/processed/coco2017_base_v1 \
-  --splits /home/gmn/datasets/processed/coco2017_gzsl_v2 \
-  --output /home/gmn/datasets/features/coco2017_msih_v1 \
+  --input ~/datasets/processed/coco2017_base \
+  --splits ~/datasets/processed/coco2017_splits \
+  --output ~/datasets/features/coco2017_clip_heads \
   --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
 ```
 
@@ -89,7 +89,7 @@ ViT-B/16 权重下载支持续传与 SHA256 校验。输出每图一个 NPY（�
 
 ```bash
 conda activate torch221
-cd /home/gmn/codes/ZS-CMR/MSIH
+cd ~/codes/ZS-CMR/MSIH
 mkdir -p runs/full_experiment
 nohup python -B -u run_experiments.py >> runs/full_experiment/launcher.log 2>&1 &
 ```
@@ -97,8 +97,8 @@ nohup python -B -u run_experiments.py >> runs/full_experiment/launcher.log 2>&1 
 查看进度：
 
 ```bash
-tail -f /home/gmn/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/launcher.log
-cat /home/gmn/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/progress.json
+tail -f ~/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/launcher.log
+cat ~/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/progress.json
 ```
 
 中断或失败后重跑同一启动命令：已完成组跳过，未完成组恢复；单组失败继续其余组。同一输出目录禁止重复启动。数据或训练代码改变时使用新的 `--output`。

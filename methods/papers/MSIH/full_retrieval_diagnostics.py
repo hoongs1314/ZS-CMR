@@ -1,13 +1,17 @@
 """固定现有模型和划分的完整检索诊断；仅写新评价目录。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse, csv, hashlib, json, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import torch
 
-ROOT = Path("/home/gmn/codes/ZS-CMR/methods/papers/MSIH")
-SPLITS = Path("/home/gmn/datasets/processed")
-FEATURES = Path("/home/gmn/datasets/features")
+ROOT = (settings()['root']/'methods/papers/MSIH')
+SPLITS = (settings()['processed'])
+FEATURES = (settings()['features'])
 DATASETS = ("mirflickr", "nuswide", "coco2017")
 BITS = (8,16,32,64,128)
 
@@ -124,8 +128,8 @@ def regression(result,reference):
             assert abs(x["map"]-reference["directions"][direction]["author_domain_approx"][name]["map"])<1e-10
 
 def global_cache(ds,labels,eligible,out):
-    root=FEATURES/(ds+"_msih_v1");path=out/(ds+"_clip_globals.npz")
-    fingerprint=dict(metadata=sha(root/"metadata.json"),labels=sha(SPLITS/(ds+"_gzsl_v2")/"labels_task.npy"),
+    root=FEATURES/(ds+"_clip_heads");path=out/(ds+"_clip_globals.npz")
+    fingerprint=dict(metadata=sha(root/"metadata.json"),labels=sha(SPLITS/(ds+"_splits")/"labels_task.npy"),
                      eligible=hashlib.sha256(eligible.tobytes()).hexdigest())
     if path.exists():
         assert json.loads(path.with_suffix(".json").read_text())["fingerprint"]==fingerprint
@@ -169,7 +173,7 @@ def self_test(device):
     print("SELF_TEST PASS",flush=True)
 
 def main():
-    pa=argparse.ArgumentParser();pa.add_argument("--device",default="cuda:1")
+    pa=argparse.ArgumentParser();pa.add_argument("--device",default="cuda:0")
     pa.add_argument("--output",type=Path,default=ROOT/"runs/full_retrieval_20261106")
     pa.add_argument("--self-test",action="store_true");args=pa.parse_args()
     torch.set_num_threads(4);torch.backends.cuda.matmul.allow_tf32=False
@@ -181,7 +185,7 @@ def main():
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     source_hash=sha(__file__);jobs=[]
     for ds in DATASETS:
-        sd=SPLITS/(ds+"_gzsl_v2");labels=np.load(sd/"labels_task.npy")
+        sd=SPLITS/(ds+"_splits");labels=np.load(sd/"labels_task.npy")
         names=[c["name"] for c in json.loads((sd/"classes.json").read_text())["columns"]]
         folds={f:dict(np.load(sd/f"fold_{f}.npz")) for f in (1,2,3)}
         eligible=np.sort(folds[1]["eligible"]);ci,ct=global_cache(ds,labels,eligible,out)
@@ -191,7 +195,7 @@ def main():
             assert not labels[sp["train"]][:,unseen].any()
             assert np.array_equal(eligible,np.sort(sp["eligible"]))
             fingerprint=dict(labels=sha(sd/"labels_task.npy"),fold=sha(sd/f"fold_{fold}.npz"),
-                feature_metadata=sha(FEATURES/(ds+"_msih_v1")/"metadata.json"))
+                feature_metadata=sha(FEATURES/(ds+"_clip_heads")/"metadata.json"))
             for bits in (*BITS,0):
                 model="CLIP" if bits==0 else "MSIH";name=f"{ds}_fold{fold}_{model}_{bits}"
                 target=out/(name+".json")

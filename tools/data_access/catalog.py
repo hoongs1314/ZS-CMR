@@ -7,6 +7,5 @@ MODELS = {
     'MDVAE': ['global'], 'JFSE': ['global', 'mat', 'semantics'],
     'ZSDH_ACC': ['global', 'mat', 'semantics'],
     'TZSHML': ['global', 'tzshml'],
-    'CLIP-cosine': ['global'], 'CLIP-RH': ['global'], 'CLIP-PCA-ITQ': ['global'],
 }
 ORDER = ['raw', 'heads', 'global', 'mat', 'semantics', 'tzshml']

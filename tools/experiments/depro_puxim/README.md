@@ -16,4 +16,3 @@ python -m tools.experiments.depro_puxim.resume_evaluation   --output /path/to/tr
 
 日期标记的执行报告和历史运行产物保留；阶段2候选见 [后置哈希接入方案](../../../docs/posthoc_hashing_proposal.md)。
 
-CPU 核心检查：`python -B -m unittest tools.experiments.depro_puxim.test_core -v`。

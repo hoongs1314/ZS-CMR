@@ -18,14 +18,15 @@ def sha(path):
 
 
 def prepare(dataset, expected, destination, data_root, include_mat=False):
-    base = Path(data_root) / 'processed' / (dataset + '_base_v1')
-    splits = base.parent / (dataset + '_gzsl_v2')
-    features = Path(data_root) / 'features' / (dataset + '_msih_v1')
+    base = Path(data_root) / 'processed' / (dataset + '_base')
+    splits = base.parent / (dataset + '_splits')
+    features = Path(data_root) / 'features' / (dataset + '_clip_heads')
     meta = json.loads((features / 'metadata.json').read_text())
     report = json.loads((features / 'report.json').read_text())
     assert report['status'] == 'complete'
     hashes = {name: sha(splits / name) for name in expected[dataset]}
-    assert hashes == expected[dataset], 'Local/server split mismatch'
+    from tools.data_access.fixed_splits import validate_directory
+    validate_directory(dataset, splits)
     for name, digest in meta['split_sha256'].items():
         assert sha(splits / name) == digest, name
     for name, digest in meta['base_sha256'].items():

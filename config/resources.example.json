@@ -1,0 +1,14 @@
+{
+  "description": "复制为 resources.local.json，填入已核实的来源及 SHA-256。原始数据按合法来源获取并按准备文档解压；不自动下载或解压未知包。已有资源可直接配置路径复用。",
+  "files": [],
+  "entry_example": {
+    "target": "weights/ViT-B-16.pt",
+    "source": "~/existing-models/ViT-B-16.pt",
+    "sha256": "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f"
+  },
+  "url_entry_example": {
+    "target": "downloads/dataset.zip",
+    "url": "https://REPLACE-WITH-VERIFIED-SOURCE",
+    "sha256": "REPLACE-WITH-VERIFIED-SHA256"
+  }
+}

@@ -1,6 +1,7 @@
-function run_gzsl(data_path, semantics_path, fold, bits, mode, output_path, numiter)
+function run_gzsl(data_path, semantics_path, fold, bits, mode, output_path, numiter, seed)
 % 固定三折入口；作者 ZSDH_ACC 求解器保持原样。
 if nargin < 7, numiter = 10; end
+if nargin < 8, seed = 2024; end
 addpath(fullfile(fileparts(mfilename('fullpath')), 'utils'));
 d = load(data_path); s = load(semantics_path);
 tr = double(d.(sprintf('fold%d_train',fold))(:));
@@ -16,7 +17,7 @@ fprintf('fold=%d train=%d query=%d gallery=%d\n',fold,length(tr),length(qu),leng
 if strcmp(mode,'check'), return; end
 assert(strcmp(mode,'smoke') || strcmp(mode,'train'));
 assert(~exist(output_path,'file'));
-rng(2024,'twister');
+rng(seed,'twister');
 if strcmp(mode,'smoke')
     tr=tr(1:320); qu=qu(1:8); ga=ga(1:64); numiter=1;
 end
@@ -39,7 +40,7 @@ train_rows = d.row_indices(tr);
 assert(all(isfinite(obj)) && all(isfinite(W1(:))) && all(isfinite(W2(:))));
 assert(all(ismember(query_image_codes(:),[-1,1])) && size(query_image_codes,2)==bits);
 save(output_path,'query_image_codes','query_text_codes','gallery_image_codes','gallery_text_codes',...
-    'query_rows','gallery_rows','train_rows','W1','W2','P','t1','t2','B','Z','obj','ip','tp','fold','bits','mode','-v7');
+    'query_rows','gallery_rows','train_rows','W1','W2','P','t1','t2','B','Z','obj','ip','tp','fold','bits','mode','seed','-v7');
 fprintf('validated %s: query=%d gallery=%d bits=%d\n',mode,length(qu),length(ga),bits);
 end
 

@@ -60,7 +60,7 @@ def run(args):
     original_iter=author.DataIter
     author.DataIter=lambda batch_size:None
     try:
-        with tf.device('/GPU:1' if args.device=='gpu:1' else '/CPU:0'):
+        with tf.device('/GPU:'+args.device.split(':')[1] if args.device.startswith('gpu:') else '/CPU:0'):
             model=author.CrossModal(params)
     finally:
         author.DataIter=original_iter
@@ -68,7 +68,7 @@ def run(args):
            ('generator',model.loss_G,model.gen_img_vars+model.gen_txt_vars,params.lr_g),
            ('regressor',model.loss_Re,model.re_img_vars+model.re_txt_vars,params.lr_r),
            ('domain',model.loss_domain,model.dc_vars,params.lr_r)]
-    with tf.device('/GPU:1' if args.device=='gpu:1' else '/CPU:0'):
+    with tf.device('/GPU:'+args.device.split(':')[1] if args.device.startswith('gpu:') else '/CPU:0'):
         ops=[tf.train.AdamOptimizer(lr,beta1=0.5).minimize(loss,var_list=variables) for _,loss,variables,lr in specs]
     component_names=['da_seen','da_unseen','da_zero','adv_seen','adv_unseen','adv_zero',
                      'cyc_seen','cyc_unseen','cyc_zero']
@@ -153,7 +153,7 @@ if __name__=='__main__':
     p.add_argument('--data',type=Path,required=True)
     p.add_argument('--semantics',type=Path,required=True)
     p.add_argument('--fold',type=int,choices=[1,2,3],default=1)
-    p.add_argument('--device',choices=['gpu:1','cpu'],default='gpu:1')
+    p.add_argument('--device',default='gpu:0')
     p.add_argument('--mode',choices=['check','smoke','train'],default='check')
     p.add_argument('--output',type=Path)
     p.add_argument('--epochs',type=int,default=500)

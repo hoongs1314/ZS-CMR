@@ -1,4 +1,8 @@
 """核验已训练模型后串行重评连续特征；从不读取历史指标作为新结果。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse
 import csv
 import json
@@ -29,7 +33,7 @@ def locate(root,method,dataset,fold):
     raise FileNotFoundError(f'{method} {dataset} fold {fold}: no completed source')
 
 def audit(root,data_root,method,dataset,fold):
-    folder,cfg=locate(root,method,dataset,fold);splits=data_root/(dataset+'_gzsl_v2')
+    folder,cfg=locate(root,method,dataset,fold);splits=data_root/(dataset+'_splits')
     labels,split=fixed_split(splits,dataset,fold)
     assert cfg['dataset']==dataset and cfg['fold']==fold and cfg['seed']==2024
     files=[folder/('config.json' if method=='MDVAE' else 'run.json')]
@@ -49,7 +53,7 @@ def audit(root,data_root,method,dataset,fold):
         inputs=json.loads((folder.parent/'inputs.json').read_text())['datasets'][dataset]['input_sha256']
         for file,expected in inputs.items():
             # 本轮核对划分、标签、类别；大输入特征保留原训练签名并避免重复加载。
-            if Path(file).parent.name==dataset+'_gzsl_v2':assert sha(file)==expected,file
+            if Path(file).parent.name==dataset+'_splits':assert sha(file)==expected,file
         files += [folder/'model.pt',folder/'training_report.json',folder.parent/'inputs.json']
         source=folder/'embeddings.npz'
     else:
@@ -95,7 +99,7 @@ def summarize(output,results,expected):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--source-root',type=Path,default=ROOT);p.add_argument('--data-root',type=Path,default=Path('/home/gmn/datasets/processed'))
+    p.add_argument('--source-root',type=Path,default=ROOT);p.add_argument('--data-root',type=Path,default=(settings()['processed']))
     p.add_argument('--output',type=Path,required=True);p.add_argument('--audit-only',action='store_true')
     p.add_argument('--methods',choices=METHODS,nargs='+',default=METHODS)
     p.add_argument('--datasets',choices=DATASETS,nargs='+',default=list(DATASETS));p.add_argument('--folds',choices=[1,2,3],type=int,nargs='+',default=[1,2,3])

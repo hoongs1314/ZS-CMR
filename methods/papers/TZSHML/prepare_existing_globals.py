@@ -1,15 +1,19 @@
 """复用已审计全局矩阵，只建立链接和本项目清单，不复制大数组。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse,json,os
 from pathlib import Path
 import numpy as np
 from run_fixed_fold import sha,validate_split
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--data-root',type=Path,default=Path('/home/gmn/datasets'));a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--data-root',type=Path,default=(settings()['data']));a=p.parse_args()
  for ds in ['mirflickr','coco2017','nuswide']:
-  src=a.data_root/'processed'/(ds+'_zscmr_clip_global_v1')
-  splits=a.data_root/'processed'/(ds+'_gzsl_v2')
-  out=a.data_root/'features'/(ds+'_global512_tzshml_v1')
+  src=a.data_root/'processed'/(ds+'_clip_global')
+  splits=a.data_root/'processed'/(ds+'_splits')
+  out=a.data_root/'features'/(ds+'_tzshml')
   rows=np.load(src/'row_indices.npy');y=np.load(splits/'labels_task.npy')
   for fold in [1,2,3]:
    with np.load(splits/f'fold_{fold}.npz') as z:sp=dict(z)

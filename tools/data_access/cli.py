@@ -1,4 +1,8 @@
 """按模型去重准备数据；已有数组直接复用，固定划分只读。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import argparse
 import hashlib
 import json
@@ -22,13 +26,15 @@ def sha(path):
 
 def paths(root, ds):
     return {k: root / section / (ds + suffix) for k, section, suffix in [
-        ('base', 'processed', '_base_v1'), ('splits', 'processed', '_gzsl_v2'),
-        ('heads', 'features', '_msih_v1'), ('global', 'processed', '_zscmr_clip_global_v1'),
-        ('semantics', 'processed', '_zscmr_class_semantics_v1'),
-        ('tzshml', 'features', '_global512_tzshml_v1')]}
+        ('base', 'processed', '_base'), ('splits', 'processed', '_splits'),
+        ('heads', 'features', '_clip_heads'), ('global', 'processed', '_clip_global'),
+        ('semantics', 'processed', '_class_semantics'),
+        ('tzshml', 'features', '_tzshml')]}
 
 
 def validate_splits(p, ds):
+    from .fixed_splits import validate_directory
+    validate_directory(ds, p)
     full, count, classes = DATASETS[ds]
     y = np.load(p / 'labels_task.npy', mmap_mode='r', allow_pickle=False)
     if y.shape != (full, classes):
@@ -140,23 +146,21 @@ def main():
     ap.add_argument('command',choices=['plan','prepare'])
     ap.add_argument('--models',nargs='+',choices=sorted(MODELS),required=True)
     ap.add_argument('--datasets',nargs='+',choices=sorted(DATASETS),required=True)
-    ap.add_argument('--data-root',type=Path,default=Path('/home/gmn/datasets'))
-    ap.add_argument('--checkpoint',type=Path)
-    ap.add_argument('--device',default='cuda:1')
+    ap.add_argument('--data-root',type=Path,default=(settings()['data']))
+    ap.add_argument('--checkpoint',type=Path,default=settings()['clip'])
+    ap.add_argument('--device',default=settings()['device'])
     ap.add_argument('--report',type=Path,help='prepare 的新报告路径，不能覆盖已有报告')
     a=ap.parse_args();a.models=list(dict.fromkeys(a.models));a.datasets=list(dict.fromkeys(a.datasets))
     plan=build_plan(a.data_root,a.models,a.datasets)
     if a.command=='plan':
         print(json.dumps(plan,indent=2,ensure_ascii=False));return
-    if not a.report or a.report.exists():ap.error('prepare requires a new --report path')
+    if a.report and a.report.exists():ap.error('report already exists')
     guide=Path(__file__).resolve().parents[2]/'零样本跨模态检索固定实验指导方案.md'
-    report={'guide_version':'1.1.2','guide_sha256':sha(guide) if guide.exists() else None,
+    report={'guide_version':'1.1.3','guide_sha256':sha(guide) if guide.exists() else None,
             'preparation_code_sha256':sha(Path(__file__)), 'training_started':False,'steps':[]}
     for ds in a.datasets:
         p=paths(a.data_root,ds);y,rows,hashes=validate_splits(p['splits'],ds)
         expected=json.loads((Path(__file__).parent/'legacy/zscmr_common/expected_server_splits.json').read_text())
-        if any(sha(p['splits']/n)!=h for n,h in expected[ds].items()):
-            raise ValueError('Frozen split signature mismatch; do not regenerate indices')
         for job in [j for j in plan if j['dataset']==ds]:
             kind=job['kind'];details={}
             if kind=='raw':details=check_raw(p['base'],ds,rows)
@@ -200,6 +204,7 @@ def main():
     report['notes']=['TZSHML class attributes remain method-specific (GloVe/author attributes).',
                      'Raw images and weights are checked by original loaders before training.',
                      'PCA, ITQ, kernels and all fitted transforms remain train-only per fold.']
-    a.report.parent.mkdir(parents=True,exist_ok=True)
-    with a.report.open('x',encoding='utf-8') as f:json.dump(report,f,indent=2,ensure_ascii=False)
-    print(json.dumps({'status':'complete','report':str(a.report),'steps':len(report['steps'])}))
+    if a.report:
+        a.report.parent.mkdir(parents=True,exist_ok=True)
+        with a.report.open('x',encoding='utf-8') as f:json.dump(report,f,indent=2,ensure_ascii=False)
+    print(json.dumps({'status':'complete','steps':len(report['steps'])}))

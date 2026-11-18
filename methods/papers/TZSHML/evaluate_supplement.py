@@ -9,7 +9,7 @@ from tools.experiments.depro_puxim.data import digest
 from evaluation.metrics.hashing import evaluate_direction_v11
 p=argparse.ArgumentParser();p.add_argument('--batch',type=Path,required=True);p.add_argument('--dataset');a=p.parse_args()
 for run in sorted(a.batch.glob('*_D32_seed2024')):
- cfg=json.loads((run/'run.json').read_text());ds=cfg['dataset'].replace('_gzsl_v2','')
+ cfg=json.loads((run/'run.json').read_text());ds=cfg['dataset'].replace('_splits','')
  if a.dataset and ds!=a.dataset:continue
  out=run/'evaluation_v112'/'supplement32.json';signature={'codes':digest(run/'codes.npz'),'scorer':digest(ROOT/'tools/experiments/depro_puxim/supplement.py')}
  if out.exists():

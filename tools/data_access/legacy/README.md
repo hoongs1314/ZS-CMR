@@ -1,17 +1,17 @@
 # dataset_extra：公共数据整理、固定划分与项目特征适配
 
-本目录服务 `/home/gmn/codes/ZS-CMR` 下的图文检索实验。原始图片、标签、缓存与训练结果保存在 `/home/gmn/datasets` 或项目自己的输出目录；这里保存处理代码与协议说明。
+本目录服务 `~/codes/ZS-CMR` 下的图文检索实验。原始图片、标签、缓存与训练结果保存在 `~/datasets` 或项目自己的输出目录；这里保存处理代码与协议说明。
 
 ## 目录与对应项目
 
 | 目录 | 作用与主要入口 | 对应项目 | 输入 → 输出 |
 |---|---|---|---|
-| `crossmodal_data_prep/` | `prepare_datasets.py` 整理原始图片路径、文本、完整标签和样本 ID | 公共基础层，MSIH、JFSE、ZSDH-ACC 均复用；其他方法可按数据契约接入 | 原始 COCO/NUS-WIDE/MIRFlickr → `processed/*_base_v1` |
-| `gzsl_splits_v1.1/` | `make_gzsl_splits.py` 定义类别级三折与训练/查询/图库 | 公共实验协议；本次只读取已经生成的索引 | `*_base_v1` → `processed/*_gzsl_v2` |
-| `msih_feature_prep/` | 指向 `../ZS-CMR/MSIH/feature_prep` 的符号链接；`extract_msih_features.py` 提取冻结 CLIP 全局及逐头特征 | MSIH 原始用途；其中全局特征也用于本次 JFSE、ZSDH-ACC 统一特征适配 | 基础数据＋固定三折＋CLIP 权重 → `features/*_msih_v1` |
-| `zscmr_common/` | `prepare_common.py` 核验并导出已有全局特征；`extract_class_semantics.py` 提取类别名称语义；`evaluate_codes.py` 统一评价 | JFSE、ZSDH-ACC；评价沿用 MSIH 已有 GZSL 指标实现 | 既有 MSIH 缓存 → `processed/*_zscmr_clip_global_v1`；类别名称 → `*_zscmr_class_semantics_v1` |
+| `crossmodal_data_prep/` | `prepare_datasets.py` 整理原始图片路径、文本、完整标签和样本 ID | 公共基础层，MSIH、JFSE、ZSDH-ACC 均复用；其他方法可按数据契约接入 | 原始 COCO/NUS-WIDE/MIRFlickr → `processed/*_base` |
+| `gzsl_splits_v1.1/` | `make_gzsl_splits.py` 定义类别级三折与训练/查询/图库 | 公共实验协议；本次只读取已经生成的索引 | `*_base` → `processed/*_splits` |
+| `msih_feature_prep/` | 指向 `../ZS-CMR/MSIH/feature_prep` 的符号链接；`extract_msih_features.py` 提取冻结 CLIP 全局及逐头特征 | MSIH 原始用途；其中全局特征也用于本次 JFSE、ZSDH-ACC 统一特征适配 | 基础数据＋固定三折＋CLIP 权重 → `features/*_clip_heads` |
+| `zscmr_common/` | `prepare_common.py` 核验并导出已有全局特征；`extract_class_semantics.py` 提取类别名称语义；`evaluate_codes.py` 统一评价 | JFSE、ZSDH-ACC；评价沿用 MSIH 已有 GZSL 指标实现 | 既有 MSIH 缓存 → `processed/*_clip_global`；类别名称 → `*_class_semantics` |
 
-`crossmodal_data_prep/` 内也保留过往划分脚本。当前后续实验以 `gzsl_splits_v1.1/` 的协议和服务器 `*_gzsl_v2` 的**现有文件**为准，不通过重新执行脚本替代原索引。
+`crossmodal_data_prep/` 内也保留过往划分脚本。当前后续实验以 `gzsl_splits_v1.1/` 的协议和服务器 `*_splits` 的**现有文件**为准，不通过重新执行脚本替代原索引。
 
 ## 已有数据与固定三折
 
@@ -23,7 +23,7 @@
 
 类别分组和列映射来自 `classes.json`，三折依次以 A/B/C 为未见组。训练只取纯已见样本；查询含 2000 个纯已见及 2000 个含未见样本。多标签混合样本保留全部标签，进入含未见池。图库是全部候选减查询，包含训练样本。没有单独验证集，不使用查询标签选模型。
 
-原始全局 `row_index` 对应 `*_base_v1/samples.jsonl`。本次导出的紧凑全局特征按 `row_indices.npy` 映射回原行号；不能把紧凑数组位置直接当原行号。NPZ 保留零基原行号，MAT 文件中的 `foldN_train/query/gallery` 是供 MATLAB 使用的一基紧凑下标；MAT 的 `row_indices` 仍为零基原行号。
+原始全局 `row_index` 对应 `*_base/samples.jsonl`。本次导出的紧凑全局特征按 `row_indices.npy` 映射回原行号；不能把紧凑数组位置直接当原行号。NPZ 保留零基原行号，MAT 文件中的 `foldN_train/query/gallery` 是供 MATLAB 使用的一基紧凑下标；MAT 的 `row_indices` 仍为零基原行号。
 
 ## 使用现有材料
 
@@ -31,17 +31,17 @@
 
 ```bash
 conda activate zscmr_torch221
-cd /home/gmn/codes/ZS-CMR/MSIH
+cd ~/codes/ZS-CMR/MSIH
 python -B main_gzsl.py --mode check --fold 1 \
-  --features /home/gmn/datasets/features/coco2017_msih_v1 \
-  --splits /home/gmn/datasets/processed/coco2017_gzsl_v2
+  --features ~/datasets/features/coco2017_clip_heads \
+  --splits ~/datasets/processed/coco2017_splits
 ```
 
 JFSE 的接入入口为 `../ZS-CMR/Code_JFSE/run_gzsl.py`，使用 `jfse_tf215_gpu`，默认物理 GPU 0；原 CPU 环境 `jfse_tf115` 保留。ZSDH-ACC 的入口为 `../ZS-CMR/ZSDH_ACC/run_gzsl.m`，使用 `zsdh_octave`。详细命令和适配差异见各项目 `README_GZSL.md`。
 
 JFSE 所需真实全局特征和类别名称语义均已备好。新增零样本分支在后续训练批次中使用本折未见类别语义与噪声在线生成特征，不需要在本目录预生成伪图或伪特征。2026-11-06 先完成该分支静态核验，随后按用户要求适配 GPU；设备运算及模型构图检查见项目 `GPU_SETUP.md`。本次未执行 JFSE 前向或训练，此前烟雾记录对应旧的已见类路径。
 
-后续已补齐 MIRFlickr 的 `mirflickr_zscmr_clip_global_v1`（22483 条既有特征导出）和 `mirflickr_zscmr_class_semantics_v1`（24 个类别名称向量）。类别映射、完整标签及三折数组与本地冻结基准逐项一致；没有重抽样。导出入口 `zscmr_common/prepare_common.py` 已支持 `--dataset mirflickr`。JFSE 三数据集的一键训练与日志说明见 `../ZS-CMR/Code_JFSE/FULL_TRAINING.md`，脚本已生成但未启动。
+后续已补齐 MIRFlickr 的 `mirflickr_clip_global`（22483 条既有特征导出）和 `mirflickr_class_semantics`（24 个类别名称向量）。类别映射、完整标签及三折数组与本地冻结基准逐项一致；没有重抽样。导出入口 `zscmr_common/prepare_common.py` 已支持 `--dataset mirflickr`。JFSE 三数据集的一键训练与日志说明见 `../ZS-CMR/Code_JFSE/FULL_TRAINING.md`，脚本已生成但未启动。
 
 `torch221` 在本次检查时存在 NumPy 2.2.6 与 SciPy 1.12.0 依赖冲突，因此复制为 `zscmr_torch221` 并在隔离环境中使用 NumPy 1.26.4；共享环境未改动。2026-11-06 本任务已获准使用物理 GPU 0，当前小规模 GPU 验证显式使用 `cuda:0`，不设置 `CUDA_VISIBLE_DEVICES` 重映射。
 
@@ -56,7 +56,7 @@ conda activate zscmr_torch221
 cd /home/gmn/codes/dataset_extra/zscmr_common
 python -B prepare_common.py --dataset coco2017 \
   --expected expected_server_splits.json \
-  --output /home/gmn/datasets/processed/coco2017_zscmr_clip_global_NEW
+  --output ~/datasets/processed/coco2017_zscmr_clip_global_NEW
 ```
 
 此操作读取已有缓存，不运行图像编码器。CLIP 类别语义仅使用 `classes.json` 的类别名，模板为 `a photo of a {class}.`，输出 512 维原始向量；它是本项目统一语义输入，不标称论文原始人工属性或词向量。完整 token/patch 输入或其他骨干仍需另行提取，继续复用同一三折。

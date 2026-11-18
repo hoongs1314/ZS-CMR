@@ -121,9 +121,8 @@ def run(cli):
     if cli.mode == "check":
         return
     require(cli.output is not None, "--output is required for training/evaluation")
-    require(not os.environ.get("CUDA_VISIBLE_DEVICES"), "Unset CUDA_VISIBLE_DEVICES so --device uses physical GPU numbering")
     device = torch.device(cli.device)
-    require(device.type == "cuda" and device.index is not None, "Use an explicit CUDA device, e.g. cuda:1")
+    require(device.type == "cuda" and device.index is not None, "Use an explicit CUDA device, e.g. cuda:0")
     require(torch.cuda.is_available() and device.index < torch.cuda.device_count(), "Requested GPU is unavailable")
     torch.cuda.set_device(device)
     print(f"Device: {device} {torch.cuda.get_device_name(device)}", flush=True)
@@ -250,7 +249,7 @@ def parse_args():
     parser.add_argument("--mode", choices=("check", "train", "eval"), default="check")
     parser.add_argument("--fold", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--bits", type=int, choices=(8, 16, 32, 64, 128), default=32)
-    parser.add_argument("--device", default="cuda:1")
+    parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--seed", type=int, default=2024)
     parser.add_argument("--batch-size", type=int, default=128)

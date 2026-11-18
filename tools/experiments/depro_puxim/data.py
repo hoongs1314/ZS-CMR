@@ -1,4 +1,8 @@
 """固定索引图文原始数据；NUS 使用既定 1k 标签文本，COCO 保留全部 captions。"""
+import os, sys
+from pathlib import Path as _RuntimePath
+sys.path.insert(0, str(next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())))
+from tools.runtime.config import settings, dataset_paths
 import json,hashlib
 from pathlib import Path
 import numpy as np
@@ -6,7 +10,6 @@ import torch
 from PIL import Image
 from torchvision import transforms as T
 from torchvision.transforms import InterpolationMode
-ROOTS={'mirflickr':'/home/zjl/MYHDD2/public_datasets/flickr25k/mirflickr','coco2017':'/home/zjl/MYHDD2/public_datasets/coco/coco2017','nuswide':'/home/zjl/MYHDD2/public_datasets/NUSWIDE/Flickr'}
 MEAN=(.48145466,.4578275,.40821073);STD=(.26862954,.26130258,.27577711)
 def digest(p):
  h=hashlib.sha256()
@@ -17,8 +20,8 @@ def image_transform(train):
  spatial=[T.RandomResizedCrop(224,scale=(.8,1.),interpolation=InterpolationMode.BICUBIC),T.RandomHorizontalFlip()] if train else [T.Resize(224,interpolation=InterpolationMode.BICUBIC),T.CenterCrop(224)]
  return T.Compose(spatial+[T.ToTensor(),T.Normalize(MEAN,STD)])
 class Corpus:
- def __init__(self,dataset,fold,data_root='/home/gmn/datasets'):
-  self.dataset=dataset;self.fold=fold;root=Path(data_root)/'processed';self.base=root/(dataset+'_base_v1');self.splits=root/(dataset+'_gzsl_v2')
+ def __init__(self,dataset,fold,data_root=None):
+  self.dataset=dataset;self.fold=fold;root=Path(data_root).expanduser()/'processed' if data_root is not None else settings()['processed'];self.base=root/(dataset+'_base');self.splits=root/(dataset+'_splits')
   self.labels=np.load(self.splits/'labels_task.npy');self.split=dict(np.load(self.splits/f'fold_{fold}.npz'))
   import sys
   sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'methods/papers/TZSHML'))
@@ -28,7 +31,7 @@ class Corpus:
   self.rows=np.sort(self.split['eligible']);needed=set(self.rows.tolist())
   self.samples={s['row_index']:s for s in map(json.loads,(self.base/'samples.jsonl').open()) if s['row_index'] in needed}
   assert set(self.samples)==needed
-  self.image_root=Path(ROOTS[dataset]);self.texts={}
+  self.image_root=dataset_paths(dataset)['images'];self.texts={}
   if dataset=='nuswide':
    tags=np.load(self.base/'tags_1k.npy',mmap_mode='r');vocab=json.loads((self.base/'tag_vocabulary.json').read_text())
    assert len(vocab)==1000
@@ -43,7 +46,7 @@ class Corpus:
   self.transforms={True:image_transform(True),False:image_transform(False)}
  def image(self,row,train=False):
   target=(self.image_root/self.samples[int(row)]['image_path']).resolve()
-  # 用户本次明确允许这三个原图目录只读，不跟随到其他位置。
+  # 图片路径必须位于该数据集显式配置的根目录内。
   if not target.is_relative_to(self.image_root):raise ValueError('Image escapes approved root: '+str(target))
   with Image.open(target) as im:return self.transforms[train](im.convert('RGB'))
  def batch(self,rows,tokenize,device,train=False,rng=None):

@@ -14,7 +14,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--mode',choices=['verify','full'],default='verify')
     p.add_argument('--epochs',type=int)
-    p.add_argument('--device',choices=['cuda:1','cpu'],default='cuda:1')
+    p.add_argument('--device',default='cuda:0')
     p.add_argument('--datasets',nargs='+',choices=['nuswide','coco2017','mirflickr'],default=['mirflickr','nuswide','coco2017'])
     p.add_argument('--folds',type=int,nargs='+',choices=[1,2,3]);p.add_argument('--plan',action='store_true')
     args=p.parse_args()

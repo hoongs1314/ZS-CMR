@@ -11,12 +11,11 @@
 从仓库根目录运行：
 
 ```bash
-OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 /home/gmn/miniconda3/envs/mdvae_torch221/bin/python -B -u -m tools.experiments.pq.run --itq-root /home/gmn/codes/ZS-CMR/runs/posthoc_itq_agh_full_20261117/PuXIM-ML --output /home/gmn/codes/ZS-CMR/runs/puxim_itq_pq_20261117/results --datasets mirflickr coco2017 nuswide --folds 1 2 3 --itq-dimension 32 --subspaces 4 --iterations 50 --seed 2024 --device cuda:1
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 /home/gmn/miniconda3/envs/mdvae_torch221/bin/python -B -u -m tools.experiments.pq.run --itq-root ~/codes/ZS-CMR/runs/posthoc_itq_agh_full_20261117/PuXIM-ML --output ~/codes/ZS-CMR/runs/puxim_itq_pq_20261117/results --datasets mirflickr coco2017 nuswide --folds 1 2 3 --itq-dimension 32 --subspaces 4 --iterations 50 --seed 2024 --device cuda:1
 ```
 
 参数、码本、候选编码、查询投影、逐查询指标、来源签名及三种方案的指标保存在新输出目录。结果中的`bits`为PQ存储位数，`itq_dimension`为旋转后的连续维度，两者分别记录。本次是固定配置效果测试，不根据最终查询成绩调参。原连续及ITQ对照读取同折既有已完成结果，不修改历史文件。
 
-测试：`python -B -m unittest tools.quantization.test_pq tools.experiments.pq.test_evaluate -v`。包括ADC与显式重构等价、文件重载、ITQ连续投影一致、精确并列与候选顺序不变性。
 
 ## 完整码长评价
 

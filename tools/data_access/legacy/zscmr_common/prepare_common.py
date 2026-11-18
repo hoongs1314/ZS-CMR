@@ -18,9 +18,9 @@ def sha(path):
 
 
 def prepare(dataset, expected, destination):
-    base = Path('/home/gmn/datasets/processed') / (dataset + '_base_v1')
-    splits = base.parent / (dataset + '_gzsl_v2')
-    features = Path('/home/gmn/datasets/features') / (dataset + '_msih_v1')
+    base = Path('/home/gmn/datasets/processed') / (dataset + '_base')
+    splits = base.parent / (dataset + '_splits')
+    features = Path('/home/gmn/datasets/features') / (dataset + '_clip_heads')
     meta = json.loads((features / 'metadata.json').read_text())
     report = json.loads((features / 'report.json').read_text())
     assert report['status'] == 'complete'
