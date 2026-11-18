@@ -164,7 +164,7 @@ def main():
     features, positions, _ = load_text_features(entry['text_features'], bundle, samples)
     train, seen = bundle['split']['train'], bundle['split']['seen_columns']
     cfg = dict(prefix['config'])
-    cfg.setdefault('atanh_mode', 'legacy_minus_one')  # 只重放历史实验。
+    cfg.setdefault('atanh_mode', 'legacy_minus_one')  # 使用检查点对应的激活模式。
     attrs, metadata = fit_attributes(texts, train, cfg['max_attributes'], cfg['attribute_min_df'], cfg['attribute_max_df_ratio'])
     train_features = np.asarray(features[positions[train]])
     prototypes, category_text = class_prototypes(attrs, train_features, bundle['labels'][train][:, seen])

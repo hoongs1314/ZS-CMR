@@ -55,7 +55,7 @@ def main():
         fingerprints={str(f):sha(f) for f in files}
         name=f"{job['method']}_{job['dataset']}_fold{job['fold']}_{bits}bit"
         result={k:job[k] for k in ['method','dataset','fold','bits']}
-        result.update(protocol='v1.1 tie-aware',training_status='旧训练配置重评',training=False,input_sha256=fingerprints,directions={})
+        result.update(protocol='tie-aware',training_status='已有模型输出重评',training=False,input_sha256=fingerprints,directions={})
         saved={'query_rows':z['query_rows'],'gallery_rows':z['gallery_rows']}
         for direction,qm,gm in [('I2T','image','text'),('T2I','text','image')]:
             metrics,values=evaluate_direction_v11(arrays['query_'+qm],arrays['gallery_'+gm],labels[z['query_rows']],labels[z['gallery_rows']],split['seen_columns'],split['unseen_columns'],a.device)

@@ -5,7 +5,7 @@
 - 来源：academic-research-suite 的 experiment-agent 规划流程与 paper-close-reading-reproduction 的代码核对要求。
 - 日期：2026-11-09。
 - 版本：comparison_plan_v1。
-- 统一协议：零样本跨模态检索固定实验指导方案 1.1.2。
+- 统一协议：零样本跨模态检索固定实验指导方案。
 - 指南 SHA-256：fa3967e2bf0f2070c6def34614ae6d764911279f166586f94abaa71e78e392df。
 - 验证状态：文献与作者代码已核对，TZSHML Python 的局部数值与接口测试已通过；本方案的真实数据训练、草图方法迁移效果和服务器环境尚未验证。
 - 本次范围：完成 TZSHML 本地 Python 移植；确定草图来源候选与完整实验安排。草图方法的代码改造、远程部署及正式训练属于后续执行阶段。

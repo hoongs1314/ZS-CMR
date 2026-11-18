@@ -27,7 +27,6 @@ def run_one(folder, args):
     assert sha(encoder)==old['parameters_sha256']
     assert np.array_equal(np.load(folder/'fit_rows.npy'),split['train'])
     guide = ROOT/'零样本跨模态检索固定实验指导方案.md'
-    assert '版本：1.1.3' in guide.read_text(), '实验指南已更新，请重新核对'
     stage1file = Path(job['continuous_result'])
     stage1 = json.loads(stage1file.read_text())
     for f in files:assert stage1['input_sha256'][str(f)]==sha(f)

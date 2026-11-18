@@ -67,7 +67,7 @@ def coco_year(root):
 
 
 def nus_images(root):
-    # 服务器使用 Flickr，保留旧版 images 目录兼容。
+    # 图片根目录支持 Flickr 和 images 两种名称。
     for name in ("Flickr", "images"):
         if (root / name).is_dir():
             return root / name

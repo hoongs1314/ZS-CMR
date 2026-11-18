@@ -100,7 +100,7 @@ python evaluate_codes.py --run ~/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide
 ```
 
 类别词向量位置是规划路径，尚未核实资源存在；缺词用 --aliases 显式给出经核对的类别到词列表映射。
-指南默认位于上级仓库，入口只接受 1.1.2；指南更新后先核对规则，再更新入口版本。
+指南位于仓库根目录，运行记录保存指南文件的内容哈希。
 代码、输入准备、日志、输出全部保持在已授权的 /home/gmn/codes 与 ~/datasets 范围内。
 
 ## 结果

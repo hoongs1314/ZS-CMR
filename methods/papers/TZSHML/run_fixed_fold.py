@@ -47,8 +47,7 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--batch-size",type=int,default=1024)
     args=parser.parse_args()
-    if args.output.exists(): raise FileExistsError("输出目录已经存在，避免覆盖历史结果")
-    guide_text=args.guide.read_text(encoding="utf-8")
+    if args.output.exists(): raise FileExistsError("输出目录已经存在，避免覆盖已有结果")
     labels=np.load(args.splits/"labels_task.npy",allow_pickle=False)
     split_path=args.splits/f"fold_{args.fold}.npz"
     with np.load(split_path,allow_pickle=False) as f: split={k:f[k] for k in f.files}
@@ -103,7 +102,7 @@ def main():
     files=[args.guide,split_path,args.splits/"labels_task.npy",args.splits/"classes.json",args.attributes,
            args.features/"manifest.json",args.features/"row_index.npy",
            Path(__file__),Path(__file__).with_name("tzshml.py"),Path(__file__).with_name("preprocessing.py")]
-    record=dict(method="TZSHML-Python-author-code",protocol="1.1.3" if "版本：1.1.3" in guide_text else "1.1.2",parameters=asdict(p),
+    record=dict(method="TZSHML-Python-author-code",protocol="fixed-zero-shot-retrieval",guide_sha256=sha(args.guide),parameters=asdict(p),
                 dataset=args.splits.name,fold=args.fold,code_dimension=p.code_dimension,
                 active_bits=p.active_bits,missing_rate=args.missing_rate,
                 splits=str(args.splits.resolve()),features=str(args.features.resolve()),

@@ -156,7 +156,7 @@ def main():
         print(json.dumps(plan,indent=2,ensure_ascii=False));return
     if a.report and a.report.exists():ap.error('report already exists')
     guide=Path(__file__).resolve().parents[2]/'零样本跨模态检索固定实验指导方案.md'
-    report={'guide_version':'1.1.3','guide_sha256':sha(guide) if guide.exists() else None,
+    report={'guide':guide.name,'guide_sha256':sha(guide) if guide.exists() else None,
             'preparation_code_sha256':sha(Path(__file__)), 'training_started':False,'steps':[]}
     for ds in a.datasets:
         p=paths(a.data_root,ds);y,rows,hashes=validate_splits(p['splits'],ds)

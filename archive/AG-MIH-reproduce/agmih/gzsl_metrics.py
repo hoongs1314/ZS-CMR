@@ -66,7 +66,7 @@ def evaluate_direction(query_codes, gallery_codes, query_labels, gallery_labels,
     return result, np.asarray(top_ranks)
 
 
-# 固定实验方案 v1.1：以下接口保留旧评分接口，新增显式版本，避免改写历史结果。
+# 并列候选按排列期望计分，计算完整检索库的 mAP 和截断指标。
 def tie_aware_from_counts(counts, positives, topk=50):
     """按分数从高到低的并列组解析求期望，不依赖候选文件顺序。"""
     import numpy as np

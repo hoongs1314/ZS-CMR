@@ -1,5 +1,5 @@
 """复用哈希码，隔离 AP 分母差异并增加分域近似对照；不加载模型或训练。"""
-# v1.1 重评只调用本项目指标模块，跳过模型构建与训练；历史入口保持原样。
+# 重评直接读取已有表示并调用指标模块，不构建或训练模型。
 import sys as _v11_sys
 if '--reevaluate-v11' in _v11_sys.argv:
     from pathlib import Path as _v11_Path
