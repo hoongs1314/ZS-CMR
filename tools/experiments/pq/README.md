@@ -17,3 +17,7 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 /home/gmn/miniconda3/envs/mdvae_torch22
 参数、码本、候选编码、查询投影、逐查询指标、来源签名及三种方案的指标保存在新输出目录。结果中的`bits`为PQ存储位数，`itq_dimension`为旋转后的连续维度，两者分别记录。本次是固定配置效果测试，不根据最终查询成绩调参。原连续及ITQ对照读取同折既有已完成结果，不修改历史文件。
 
 测试：`python -B -m unittest tools.quantization.test_pq tools.experiments.pq.test_evaluate -v`。包括ADC与显式重构等价、文件重载、ITQ连续投影一致、精确并列与候选顺序不变性。
+
+## 完整码长评价
+
+`python -B -m tools.experiments.pq.full_eval --itq-root <旧ITQ结果目录> --reuse32 <已完成32bit结果目录> --output <新目录>` 验证并复用32bit的9组结果，追加8/16/64/128bit各9组，共45组。各配置保持ITQ投影维度等于PQ编码位数、每子码本256个码字、子空间数等于位数除以8；其余拟合与评价条件不变。不同位数表示相同存储预算下的完整处理流程比较，投影维度也随位数改变。复用前核对输入文件签名、逐查询结果与参数文件；输出保存Git提交和每组来源目录。汇总中的comparison_bits用于区分各码长下的连续参照，不能把重复的连续参照再次平均成更多重复实验。
