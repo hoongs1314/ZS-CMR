@@ -48,4 +48,4 @@ python -B run_experiments.py --mode full --epochs 50 --datasets mirflickr --fold
 
 新运行在本目录 outputs/ 下创建独立批次，日志保存在批次 logs/。每折保存 model.pt、embeddings.npz、训练报告和配置；共同评分器产生四口径 mAP@ALL、P@50、mAP@50与逐查询数组，按精确同分的排列期望处理并列。
 
-阶段1不区分bit数；阶段2复用相同模型及连续特征，见 [后置哈希接入方案](../../../docs/posthoc_hashing_proposal.md)。历史日志、模型、连续特征、RH结果及日期验证报告继续保留。
+阶段1不区分bit数；阶段2复用相同模型及连续特征，见 [后置哈希接入方案](../../../docs/records/posthoc_hashing_proposal.md)。历史日志、模型、连续特征、RH结果及日期验证报告继续保留。

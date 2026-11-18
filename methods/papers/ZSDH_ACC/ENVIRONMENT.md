@@ -18,7 +18,7 @@ conda install -n zscmr-zsdh-acc -c conda-forge octave
 
 ZS_CMR_OCTAVE 默认为 octave，也可设为可执行文件路径。输入由公共 formats 阶段生成，运行指定 --device cpu。
 
-准备共享数据见 [公共初始化](../../../docs/runtime_setup.md)。
+准备共享数据见 [公共初始化](../../../docs/configuration/runtime_setup.md)。
 
 ```bash
 source config/env.sh

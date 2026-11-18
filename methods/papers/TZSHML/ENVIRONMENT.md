@@ -19,7 +19,7 @@ python -m tools.runtime.prepare attributes --datasets nuswide coco2017 mirflickr
 
 属性输出为 attributes/{dataset}.npz。求解时指定 --device cpu。
 
-准备共享数据见 [公共初始化](../../../docs/runtime_setup.md)。
+准备共享数据见 [公共初始化](../../../docs/configuration/runtime_setup.md)。
 
 ```bash
 source config/env.sh

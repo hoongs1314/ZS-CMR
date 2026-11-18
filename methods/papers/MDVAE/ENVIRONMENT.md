@@ -10,7 +10,7 @@ python -m pip install torch==2.2.1 torchvision==0.17.1 --index-url https://downl
 python -m pip install transformers==4.40.2 torch-kmeans==0.2.0 Pillow==11.3.0 ftfy==6.3.1 regex==2026.8.31 --index-url https://pypi.org/simple
 ```
 
-准备共享数据见 [公共初始化](../../../docs/runtime_setup.md)。
+准备共享数据见 [公共初始化](../../../docs/configuration/runtime_setup.md)。
 
 ```bash
 source config/env.sh

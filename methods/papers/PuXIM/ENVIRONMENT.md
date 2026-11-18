@@ -12,7 +12,7 @@ python -m pip install transformers==4.40.2 torch-kmeans==0.2.0 Pillow==11.3.0 ft
 
 当前训练实现需要 CUDA；设备使用 --device cuda:N 或 ZS_CMR_DEVICE 指定。
 
-准备共享数据见 [公共初始化](../../../docs/runtime_setup.md)。
+准备共享数据见 [公共初始化](../../../docs/configuration/runtime_setup.md)。
 
 ```bash
 source config/env.sh

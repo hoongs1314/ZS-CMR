@@ -14,7 +14,7 @@
 python methods/papers/Code_JFSE/run_full_experiments.py --plan --datasets mirflickr --folds 1
 ~~~
 
-实际训练需添加 --launch 并指定新的 --output；完整命令和产物见 [训练说明](FULL_TRAINING.md)，复用已有模型见 [连续实验入口](../../../tools/experiments/continuous/README.md)。阶段2设计见 [后置哈希方案](../../../docs/posthoc_hashing_proposal.md)。
+实际训练需添加 --launch 并指定新的 --output；完整命令和产物见 [训练说明](FULL_TRAINING.md)，复用已有模型见 [连续实验入口](../../../tools/experiments/continuous/README.md)。阶段2设计见 [后置哈希方案](../../../docs/records/posthoc_hashing_proposal.md)。
 
 ## 数据与改动
 

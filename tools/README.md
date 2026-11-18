@@ -14,7 +14,7 @@
 | 连续模型的公共阶段2哈希 | [posthoc/README.md](experiments/posthoc/README.md) | 共用Bi-half/SH，默认只出计划，显式执行后写入新目录。 |
 | 运行 DePro / PuXIM | `tools/experiments/depro_puxim/` | 包含训练、编码、评价和恢复入口；运行范围由参数决定。 |
 | 补齐已训练模型的缺失评价 | `python -m tools.experiments.depro_puxim.resume_evaluation` | 读取已有连续特征，在新目录重新评价，不重新训练。 |
-| 本地修改并同步服务器源码 | [Git 同步说明](../docs/git_workflow.md) | 本地提交并推送，服务器通过 Git 快进更新。 |
+| 本地修改并同步服务器源码 | [Git 同步说明](../docs/configuration/git_workflow.md) | 本地提交并推送，服务器通过 Git 快进更新。 |
 
 ## 数据准备示例
 

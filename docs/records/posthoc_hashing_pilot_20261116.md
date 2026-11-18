@@ -52,7 +52,7 @@ MDVAE两候选的查询与图库均无恒定位。SH两个模型的图库均无�
 
 ## 可复核文件
 
-- 使用说明：[公共模块README](../tools/experiments/posthoc/README.md)。
-- 本地证据：[运行目录](../runs/posthoc_pilot_20261116T171139/)，含results/summary.csv、逐查询数组、实际拟合名单、编码参数、源码包和验证JSON。runs按仓库规则忽略，本文保留可提交的精简结论。
+- 使用说明：[公共模块README](../../tools/experiments/posthoc/README.md)。
+- 本地证据：[运行目录](../../runs/posthoc_pilot_20261116T171139)，含results/summary.csv、逐查询数组、实际拟合名单、编码参数、源码包和验证JSON。runs按仓库规则忽略，本文保留可提交的精简结论。
 - 服务器：/home/gmn/codes/ZS-CMR/runs/posthoc_pilot_20261116T171139。source/为独立代码快照；results/为本轮输出；run.log和tests.log为新日志。
 - 运行命令与PID见launch.json；资源初检见resources_before.json；验收见validation.json；其余两模型接入核验见adapter_checks.json。

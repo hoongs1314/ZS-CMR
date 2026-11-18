@@ -2,7 +2,7 @@
 
 项目提供公共数据准备、固定三折、资源配置、方法对接与评价代码。文献环境和改造由使用者负责。
 
-从[公共初始化](docs/runtime_setup.md)开始，按[数据说明](docs/datasets.md)取得原始数据并运行处理代码，再按[方法对接](docs/method_integration.md)连接目标文献。
+从[公共初始化](docs/configuration/runtime_setup.md)开始，按[数据说明](docs/configuration/datasets.md)取得原始数据并运行处理代码，再按[方法对接](docs/configuration/method_integration.md)连接目标文献。
 
 | 目录 | 内容 |
 |---|---|
@@ -14,4 +14,4 @@
 | runs/ | 本机实验产物，不随 Git 提供 |
 | archive/ | 归档源码和实验资产 |
 
-科学协议以[固定实验指导方案](零样本跨模态检索固定实验指导方案.md)为准，文档职责见[文档索引](docs/README.md)。服务器归档资源见[资产说明](docs/server_layout.md)。原始数据、权重和实验产物不随 Git 下载。
+科学协议以[固定实验指导方案](零样本跨模态检索固定实验指导方案.md)为准，文档职责见[文档索引](docs/README.md)。服务器归档资源见[资产说明](docs/configuration/server_layout.md)。原始数据、权重和实验产物不随 Git 下载。

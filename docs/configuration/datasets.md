@@ -10,7 +10,7 @@
 | COCO2017 | [COCO 官方](https://cocodataset.org/#download) | train/val 图片、instances 与 captions |
 | MIRFlickr-25K | [莱顿大学](https://press.liacs.nl/mirflickr/mirdownload.html) | 25K 图片、用户标签、v080 的 24 类标注 |
 
-本项目三折由上述原始数据生成，不是原始提供方发布的划分。实现为 [prepare_datasets.py](../tools/data_access/prepare_datasets.py) 和 [make_fixed_splits.py](../tools/data_access/make_fixed_splits.py)，固定内容签名为 [fixed_splits.json](../config/fixed_splits.json)。
+本项目三折由上述原始数据生成，不是原始提供方发布的划分。实现为 [prepare_datasets.py](../../tools/data_access/prepare_datasets.py) 和 [make_fixed_splits.py](../../tools/data_access/make_fixed_splits.py)，固定内容签名为 [fixed_splits.json](../../config/fixed_splits.json)。
 
 NUS-WIDE 按原始提供方的获取条件取得完整图片及标注包，解压为下方结构。来源无法访问或原图不全时，先取得相同数据的完整授权副本；不通过删图重新抽样。不提供未经确认的镜像地址。
 
@@ -85,7 +85,7 @@ for dataset in nuswide coco2017 mirflickr; do
 done
 ```
 
-不要对已存在的三折目录重复运行直接生成命令。科学定义由[固定实验指导方案](../零样本跨模态检索固定实验指导方案.md)维护。
+不要对已存在的三折目录重复运行直接生成命令。科学定义由[固定实验指导方案](../../零样本跨模态检索固定实验指导方案.md)维护。
 
 ## 按需准备共享特征
 

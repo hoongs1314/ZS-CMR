@@ -228,6 +228,6 @@ flickr25k/
 
 make_gzsl_splits.py 已更新为 v1.1.0，使用 any-unseen 规则：训练仅纯已见，混合样本保留完整标签，所有查询使用统一检索库。公共整理脚本仍为 v1.4.0；以前已完成的公共整理结果可直接输入，无需重新整理原始数据。
 
-用法、默认规模、索引字段和自定义评价协议见 [数据处理说明](../../../../docs/datasets.md)，本地实际验证范围见 [GZSL_VALIDATION_zh.md](GZSL_VALIDATION_zh.md)。它是另行约定的广义零样本协议，需要适配论文数据加载和评价代码。
+用法、默认规模、索引字段和自定义评价协议见 [数据处理说明](../../../../docs/configuration/datasets.md)，本地实际验证范围见 [GZSL_VALIDATION_zh.md](GZSL_VALIDATION_zh.md)。它是另行约定的广义零样本协议，需要适配论文数据加载和评价代码。
 
-MIRFlickr v1.1.0 使用固定的 24 类 A/B/C 分组，并强制检查候选池与最终训练集的类别覆盖；详见[数据处理说明](../../../../docs/datasets.md)。本轮真实数据验证见 GZSL_VALIDATION_v1.1_zh.md，原 GZSL_VALIDATION_zh.md 保留为 v1.0.0 历史记录。
+MIRFlickr v1.1.0 使用固定的 24 类 A/B/C 分组，并强制检查候选池与最终训练集的类别覆盖；详见[数据处理说明](../../../../docs/configuration/datasets.md)。本轮真实数据验证见 GZSL_VALIDATION_v1.1_zh.md，原 GZSL_VALIDATION_zh.md 保留为 v1.0.0 历史记录。
