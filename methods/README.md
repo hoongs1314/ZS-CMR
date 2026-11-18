@@ -10,7 +10,7 @@
 |---|---|---|
 | `papers/` | 文献源码及其本项目适配 | 在下表选择方法，阅读项目适配说明。 |
 | [hash/](hash/README.md) | IDGH、DPBE、DDSPH、KDPH 原始训练与迁移测试 | 阅读训练协议和当前准备状态。 |
-| [ours/](ours/README.md) | 本项目自研网络；当前尚无实现 | 新方法按名称建立子目录。 |
+| `ours/`（新增方法时创建） | 本项目自研网络；当前尚无实现 | 按[方法对接](../docs/method_integration.md)建立独立子目录。 |
 
 ## 文献入口
 
@@ -45,6 +45,6 @@
 
 ## 数据与产物
 
-权重、特征、日志和批次结果不纳入源码提交。现有 `runs/`、`outputs/`、`logs/` 由 Git 忽略；支持输出参数的入口可将产物保存在仓库外。已有产物与源码目录的迁移步骤见[迁移说明](../docs/layout_migration.md)。
+权重、特征、日志和批次结果不纳入源码提交。现有 `runs/`、`outputs/`、`logs/` 由 Git 忽略；支持输出参数的入口可将产物保存在仓库外。源码目录见[项目首页](../README.md)，归档产物位置见[服务器资产](../docs/server_layout.md)。
 
 已退出对比的 AG-MIH 保存在 [archive/](../archive/README.md)。
