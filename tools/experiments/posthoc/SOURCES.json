@@ -4,7 +4,10 @@
     "paper": "Iterative Quantization: A Procrustean Approach to Learning Binary Codes, CVPR 2011",
     "official": "https://slazebni.cs.illinois.edu/research/smallcode.zip",
     "archive_sha256": "507456978211ed5e6fbb1769ab1a9e3e2bc1dabb7d66b0f57fc5360255536dc0",
-    "files_reviewed": ["smallcode/smallcode/release/compressITQ.m", "smallcode/smallcode/release/ITQ.m"],
+    "files_reviewed": [
+      "smallcode/smallcode/release/compressITQ.m",
+      "smallcode/smallcode/release/ITQ.m"
+    ],
     "adaptation": "Shared training-only PCA; reuse local CLIP baseline QR initialization and exactly 50 updates, versus author SVD initialization and inclusive 0:n_iter loop. Reject bits above effective rank.",
     "validation": "Numerical comparison with existing CLIP fit_itq; objective monotonicity and orthogonality; no MATLAB execution."
   },
@@ -13,9 +16,15 @@
     "repository": "https://github.com/ColumbiaDVMM/Anchor-Graph-Hashing",
     "commit": "b15951cae22da2ce16078449001dd7fae8dde6b1",
     "files": {
-      "OneLayerAGH_Train.m": {"sha256": "25c83f90ffe0f80a4f5dc53a3a1c0620ffed130eb788b11fa688f3eb06d7011a"},
-      "OneLayerAGH_Test.m": {"sha256": "f66ef28d21509904ed93250fc59fc4bf43b2e6b73c2546a0fcdd2da880f7b331"},
-      "demo_AGH.m": {"sha256": "57a78efac7f33c378e8563dbfbe0132d255e2cc91d0646c854450396ef4b77d2"}
+      "OneLayerAGH_Train.m": {
+        "sha256": "25c83f90ffe0f80a4f5dc53a3a1c0620ffed130eb788b11fa688f3eb06d7011a"
+      },
+      "OneLayerAGH_Test.m": {
+        "sha256": "f66ef28d21509904ed93250fc59fc4bf43b2e6b73c2546a0fcdd2da880f7b331"
+      },
+      "demo_AGH.m": {
+        "sha256": "57a78efac7f33c378e8563dbfbe0132d255e2cc91d0646c854450396ef4b77d2"
+      }
     },
     "adaptation": "One-layer only; shared training image/text anchors. Author demo m=300, s=2; local Lloyd cap=20 and seeded initialization. Positive eigenvalue tolerance 1e-12; >=0 binary threshold. Dense sample-anchor Z, blockwise distances; no sample-sample graph.",
     "validation": "Dense reference graph eigenfunction residual, orthonormality and affinity formula; no MATLAB execution."

@@ -4,40 +4,52 @@
 
 本目录实现阶段2：读取阶段1已经导出的连续图文特征，拟合共享二值编码器，再调用公共汉明评分器。原网络、损失和连续特征不参与反向传播。JFSE、MDVAE、DePro-ML、PuXIM-ML共用这些代码，各方法/数据集/折/码长分别拟合参数；同一组图文始终共享参数。
 
-阶段1仍由各论文入口训练，并通过 tools.experiments.continuous.run_existing 生成审核清单与连续结果。阶段2要求这些结果完整，且输入签名一致。新增模型只需满足相同特征与清单格式，无需复制哈希实现。
+阶段1仍由各论文入口训练，并通过 tools.experiments.continuous.run_existing
+生成审核清单与连续结果。阶段2要求这些结果完整，且输入签名一致。新增模型只需满足相同特征与清单格式，无需复制哈希实现。
 
 ## 文件职责
 
-| 文件 | 职责 |
-|---|---|
-| features.py | 复用阶段1NPZ/NPY读取、样本编号对齐、L2归一化；只提取固定train行；二值打包与诊断 |
-| bihalf.py | 原始Bi-half梯度、共享线性头拟合、固定阈值推理、参数保存/重载 |
-| spectral.py | 共享PCA坐标、训练区间、谱函数选择、参数保存/重载 |
-| itq.py | 共享PCA-ITQ，沿用CLIP基线的旋转初始化与优化；有效秩检查 |
-| agh.py | 一层AGH，训练集K-means锚点、归一化锚图、样本外谱映射 |
-| run.py | 单个/多个模型、数据集、折、码长编排；来源检查、编码及公共评价 |
-| summarize.py | 按指定模型、数据集、候选及码长核验逐查询产物并生成三折均值；默认保留旧360组范围 |
-| test_summary.py | 汇总均值、缺失/重复实验和空指标语义检查 |
-| test_itq_agh.py | 旧ITQ数值对照、AGH稠密图参考、保存重载、公共评分及新候选汇总 |
-| SOURCES.json | 上游源码固定提交、URL、SHA-256与验证边界 |
+| 文件              | 职责                                              |
+|-----------------|-------------------------------------------------|
+| features.py     | 复用阶段1NPZ/NPY读取、样本编号对齐、L2归一化；只提取固定train行；二值打包与诊断 |
+| bihalf.py       | 原始Bi-half梯度、共享线性头拟合、固定阈值推理、参数保存/重载              |
+| spectral.py     | 共享PCA坐标、训练区间、谱函数选择、参数保存/重载                      |
+| itq.py          | 共享PCA-ITQ，沿用CLIP基线的旋转初始化与优化；有效秩检查               |
+| agh.py          | 一层AGH，训练集K-means锚点、归一化锚图、样本外谱映射                 |
+| run.py          | 单个/多个模型、数据集、折、码长编排；来源检查、编码及公共评价                 |
+| summarize.py    | 按指定模型、数据集、候选及码长核验逐查询产物并生成三折均值；默认保留旧360组范围       |
+| test_summary.py | 汇总均值、缺失/重复实验和空指标语义检查                            |
+| test_itq_agh.py | 旧ITQ数值对照、AGH稠密图参考、保存重载、公共评分及新候选汇总               |
+| SOURCES.json    | 上游源码固定提交、URL、SHA-256与验证边界                       |
 
 ## 四个候选的明确约定
 
-**Bi-half**：共享带偏置线性层，训练批次按每bit排序生成半正半负码；损失保持原连续余弦关系，自定义梯度为 upstream_gradient + 6*(U-B)/B.numel()。默认SGD，100轮、batch32、lr=1e-4、momentum=0.9、weight_decay=5e-4，每60轮学习率乘0.1。每轮步数为ceil(2*训练对数/batch)。固定末轮，不按最终查询选择轮次。
+**Bi-half**：共享带偏置线性层，训练批次按每bit排序生成半正半负码；损失保持原连续余弦关系，自定义梯度为 upstream_gradient +
+6*(U-B)/B.numel()。默认SGD，100轮、batch32、lr=1e-4、momentum=0.9、weight_decay=5e-4，每60轮学习率乘0.1。每轮步数为ceil(2*
+训练对数/batch)。固定末轮，不按最终查询选择轮次。
 
 图内、文内、跨模态配对比例固定II:TT:IT=1:1:2，训练样本有放回抽取；batch必须为8的倍数。此混合模态采样是本项目适配。推理只使用已保存W/c和零阈值，不进行测试批内排序。
 
-**SH**：堆叠训练图文，以协方差PCA建立坐标，按各轴训练min/max构建区间，按平方频率选择非平凡单轴谱函数。高频函数支持bit超过输入维数。零方差方向剔除；没有有效方差时报错。PCA特征向量最大绝对值分量固定为正；同值谱函数按轴/频率顺序。中心化与原MATLAB投影/区间一起平移等价；未白化。记录查询/库超出训练区间的比例，不用测试范围重拟合。
+**SH**
+：堆叠训练图文，以协方差PCA建立坐标，按各轴训练min/max构建区间，按平方频率选择非平凡单轴谱函数。高频函数支持bit超过输入维数。零方差方向剔除；没有有效方差时报错。PCA特征向量最大绝对值分量固定为正；同值谱函数按轴/频率顺序。中心化与原MATLAB投影/区间一起平移等价；未白化。记录查询/库超出训练区间的比例，不用测试范围重拟合。
 
-**ITQ（PCA-ITQ）**：训练图文堆叠后共享中心化与PCA，再交替更新二值码和正交旋转，默认50次更新、seed2024。与现有CLIP基线一致，使用RandomState/QR随机正交初始化；作者代码用SVD初始化且`0:n_iter`执行51次更新，本模块明确执行50次。无白化。码长不能超过输入维度或训练特征有效秩，不补零或改用随机投影。MDVAE的64维表示只覆盖8/16/32/64 bit；请求128 bit会在计划的unsupported中记录，并在执行前拒绝该批次，需拆分运行。有效秩不足在拟合时报错，保留failure.json。
+**ITQ（PCA-ITQ）**：训练图文堆叠后共享中心化与PCA，再交替更新二值码和正交旋转，默认50次更新、seed2024。与现有CLIP基线一致，使用RandomState/QR随机正交初始化；作者代码用SVD初始化且
+`0:n_iter`执行51次更新，本模块明确执行50次。无白化。码长不能超过输入维度或训练特征有效秩，不补零或改用随机投影。MDVAE的64维表示只覆盖8/16/32/64
+bit；请求128 bit会在计划的unsupported中记录，并在执行前拒绝该批次，需拆分运行。有效秩不足在拟合时报错，保留failure.json。
 
-**AGH（1-AGH）**：对应作者一层版本，不包含2-AGH的分层阈值扩展。训练图文共享K-means锚点，默认300个锚点、2个近邻，与作者demo一致；20次Lloyd迭代、固定seed2024及随机训练点初始化是本项目选择。带宽为训练点到第s近锚点距离的均值。构建行归一化高斯亲和矩阵Z及锚点度Λ，分解Λ⁻¹ᐟ²ZᵀZΛ⁻¹ᐟ²，保存样本外映射Λ⁻¹ᐟ²VΣ⁻¹ᐟ²。沿用作者排除特征值>=0.999的规则，另排除<=1e-12的数值零；不足请求码长时报错。无需PCA，码长可超过输入维度，但小于锚点数且受有效非平凡谱方向数限制。距离分块计算，不构造全量样本×样本图；Z为NumPy稠密数组，内存随训练向量数×锚点数增长。
+**AGH（1-AGH）**
+：对应作者一层版本，不包含2-AGH的分层阈值扩展。训练图文共享K-means锚点，默认300个锚点、2个近邻，与作者demo一致；20次Lloyd迭代、固定seed2024及随机训练点初始化是本项目选择。带宽为训练点到第s近锚点距离的均值。构建行归一化高斯亲和矩阵Z及锚点度Λ，分解Λ⁻¹ᐟ²ZᵀZΛ⁻¹ᐟ²，保存样本外映射Λ⁻¹ᐟ²VΣ⁻¹ᐟ²。沿用作者排除特征值>
+=0.999的规则，另排除<
+=1e-12的数值零；不足请求码长时报错。无需PCA，码长可超过输入维度，但小于锚点数且受有效非平凡谱方向数限制。距离分块计算，不构造全量样本×样本图；Z为NumPy稠密数组，内存随训练向量数×锚点数增长。
 
-共同约定：输入沿用阶段1逐向量L2归一化；使用float64计算固定推理映射；值>=0编码+1，否则-1。无标签监督，无连续重排。SH、AGH的>=0规则与MATLAB严格>0只在恰好零点时不同，作为本项目统一零值规则显式记录。重复特征值下的谱基可随数值后端变化，跨环境复核优先使用保存参数。两个新增模块仅使用NumPy，无新增依赖。
+共同约定：输入沿用阶段1逐向量L2归一化；使用float64计算固定推理映射；值>=0编码+1，否则-1。无标签监督，无连续重排。SH、AGH的>
+=0规则与MATLAB严格>0只在恰好零点时不同，作为本项目统一零值规则显式记录。重复特征值下的谱基可随数值后端变化，跨环境复核优先使用保存参数。两个新增模块仅使用NumPy，无新增依赖。
 
 原始算法与适配来源见SOURCES.json。Bi-half核对作者Python实现；SH核对固定提交的MATLAB源码镜像及其公式，作者下载站被拦截，尚未执行MATLAB/Octave对照，不能称为作者程序端到端等价复现。
 
-ITQ核对[作者发布包](https://slazebni.cs.illinois.edu/research/smallcode.zip)中的compressITQ.m与ITQ.m，复用仓库现有CLIP基线的算法配置；AGH核对[作者仓库](https://github.com/ColumbiaDVMM/Anchor-Graph-Hashing)固定提交的一层训练、测试与demo。两者属于共享图文的后处理适配，没有运行MATLAB/Octave或复现原论文数据集结果。
+ITQ核对[作者发布包](https://slazebni.cs.illinois.edu/research/smallcode.zip)
+中的compressITQ.m与ITQ.m，复用仓库现有CLIP基线的算法配置；AGH核对[作者仓库](https://github.com/ColumbiaDVMM/Anchor-Graph-Hashing)
+固定提交的一层训练、测试与demo。两者属于共享图文的后处理适配，没有运行MATLAB/Octave或复现原论文数据集结果。
 
 ## 输入契约
 
@@ -45,7 +57,8 @@ ITQ核对[作者发布包](https://slazebni.cs.illinois.edu/research/smallcode.z
 
 source接受两种格式：
 
-- NPZ：query_rows/gallery_rows，以及对应的query_image_embeddings、query_text_embeddings、gallery_image_embeddings、gallery_text_embeddings。历史二值字段忽略。
+-
+NPZ：query_rows/gallery_rows，以及对应的query_image_embeddings、query_text_embeddings、gallery_image_embeddings、gallery_text_embeddings。历史二值字段忽略。
 - NPY目录：rows.npy（或row_indices.npy）、image.npy、text.npy，覆盖固定eligible集合。
 
 训练图文从gallery按固定train编号读取；查询与图库严格按原索引对齐。没有独立train特征文件也能接入。原始图像、文本和模型环境不需要重复加载。
@@ -77,7 +90,8 @@ python -B -m tools.experiments.posthoc.run \
 
 ### ITQ与AGH的后续比较
 
-当前默认候选仍为bihalf/sh，以免已有命令扩大执行范围；新增候选须显式指定`--encoders itq agh`。下面是新批次的计划示例（路径沿用既有阶段1约定，实际运行前仍需核对服务器输入）：
+当前默认候选仍为bihalf/sh，以免已有命令扩大执行范围；新增候选须显式指定`--encoders itq agh`
+。下面是新批次的计划示例（路径沿用既有阶段1约定，实际运行前仍需核对服务器输入）：
 
 ~~~bash
 python -B -m tools.experiments.posthoc.run \
@@ -88,7 +102,8 @@ python -B -m tools.experiments.posthoc.run \
   --seed 2024 --device cuda:1 --output runs/posthoc_itq_agh_plan/MDVAE
 ~~~
 
-此命令只生成计划。正式执行时使用新的输出路径并加`--execute`。JFSE、DePro-ML、PuXIM-ML可按各自特征维度请求至128 bit；MDVAE的AGH 128 bit单独运行，避免与ITQ的不支持组合混在同一批次。不通过最终查询选择参数。正式拟合仍只用每折5000个纯已见训练对，图文堆叠成10000条向量；所有查询与候选只做编码和计分。
+此命令只生成计划。正式执行时使用新的输出路径并加`--execute`。JFSE、DePro-ML、PuXIM-ML可按各自特征维度请求至128 bit；MDVAE的AGH
+128 bit单独运行，避免与ITQ的不支持组合混在同一批次。不通过最终查询选择参数。正式拟合仍只用每折5000个纯已见训练对，图文堆叠成10000条向量；所有查询与候选只做编码和计分。
 
 也可直接导入公共类；输入须为同一对齐空间的等形状训练图文矩阵，调用方负责与阶段1一致的L2归一化及训练名单隔离：
 
@@ -108,7 +123,8 @@ encoder.save('encoder.npz')
 
 批次目录保存plan.json、results.json、summary.csv，异常时另存failure.json。每组独立目录保存encoder.npz、fit_rows.npy、fit_history.json、codes_packed.npz、双向逐查询评分与results.json。参数文件使用普通数值NPZ，加载禁用pickle。
 
-二值码按little bitorder打包；文件含bits及查询/库编号。评价阶段在内存中使用严格-1/+1码，调用evaluation.metrics.hashing.evaluate_direction_v11，沿用精确并列期望。summary.csv按已见、未见、纯未见、混合顺序保存双向mAP@ALL及辅助指标；当前记录逐折，不把不完整折数冒充三折均值。
+二值码按little
+bitorder打包；文件含bits及查询/库编号。评价阶段在内存中使用严格-1/+1码，调用evaluation.metrics.hashing.evaluate_direction_v11，沿用精确并列期望。summary.csv按已见、未见、纯未见、混合顺序保存双向mAP@ALL及辅助指标；当前记录逐折，不把不完整折数冒充三折均值。
 
 结果记录来源、指南、评分和模块代码SHA，训练耗时、编码耗时、参数/码文件字节数、位熵、恒定位、重复或互补位、码碰撞和图文配对汉明距离。evaluation_wall_seconds包含相关性计算和指标汇总，不作为纯检索速度比较。
 
@@ -135,9 +151,12 @@ python -B -m tools.experiments.posthoc.summarize \
 
 只有实际包含的三折全部齐全才生成均值；四候选使用同一评分器和CSV字段，可按method/dataset/bits/direction/scope比较。汇总核验沿用正式seed2024、5000训练对约束。新参数与来源保存在每组fit_config、encoder.npz和fit_history.json中；连续指标仍来自关联的stage1_provenance.continuous_result。
 
-暂停后的批次可加`--allow-partial`核验已完成记录。该模式只对齐全的三折生成均值，一折或两折结果保留在逐折记录中；`results.json`中的`complete`表示360组矩阵是否齐全，`verified`表示已收录记录通过核验。`validation.json`的`complete`表示此次核验完成，`full_matrix_complete`单独记录完整矩阵状态。该入口不启动训练，也不恢复暂停进程。
+暂停后的批次可加`--allow-partial`核验已完成记录。该模式只对齐全的三折生成均值，一折或两折结果保留在逐折记录中；
+`results.json`中的`complete`表示360组矩阵是否齐全，`verified`表示已收录记录通过核验。`validation.json`的`complete`
+表示此次核验完成，`full_matrix_complete`单独记录完整矩阵状态。该入口不启动训练，也不恢复暂停进程。
 
-暂停时可加`--allow-partial`，只核验各目录已经完成的记录；仅对三折齐全的组合生成均值。此时results.json的complete仍按360组是否齐全设置，verified表示当前快照已核验。未齐三折的组合只保留逐折结果，表格显示“待完成”，不以已有一折或两折替代三折均值。该命令不启动训练或恢复暂停进程。
+暂停时可加`--allow-partial`
+，只核验各目录已经完成的记录；仅对三折齐全的组合生成均值。此时results.json的complete仍按360组是否齐全设置，verified表示当前快照已核验。未齐三折的组合只保留逐折结果，表格显示“待完成”，不以已有一折或两折替代三折均值。该命令不启动训练或恢复暂停进程。
 
 ## 本地验证
 

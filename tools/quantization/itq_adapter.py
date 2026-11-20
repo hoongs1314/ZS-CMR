@@ -3,10 +3,10 @@ import numpy as np
 
 
 class ITQProjection:
-    def __init__(self, parameter_file):
-        with np.load(parameter_file, allow_pickle=False) as z:
-            self.mean, self.pc, self.rotation = (z[k] for k in ['mean','pc','rotation'])
+	def __init__(self, parameter_file):
+		with np.load(parameter_file, allow_pickle = False) as z:
+			self.mean, self.pc, self.rotation = (z[k] for k in ['mean', 'pc', 'rotation'])
 
-    def transform(self, x):
-        # 与原ITQ编码器使用相同的float64运算和乘法顺序，不再取符号。
-        return (np.asarray(x, dtype=np.float64)-self.mean) @ self.pc @ self.rotation
+	def transform(self, x):
+		# 与原ITQ编码器使用相同的float64运算和乘法顺序，不再取符号。
+		return (np.asarray(x, dtype = np.float64) - self.mean) @ self.pc @ self.rotation
