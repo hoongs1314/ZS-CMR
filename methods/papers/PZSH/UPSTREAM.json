@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/caoyuan618/PZSH",
+  "commit": "3661fb194f55af48ec851aa1d9de65bf09f6a8e7",
+  "files": {
+    ".gitignore": "ef48a83b42d38780abd1a7672ed443833a7ad7cc22757856105b1a9d99aca3ce",
+    "A_utils/__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "A_utils/tools_with_category_name.py": "c66e82e1cd8dfd41419ac5d0c09552448456eb2e1c267611facfe64ac0f89541",
+    "README.md": "a219d0b9026ad7cdda5e3ec994dd31dba69b878639544d1b68b78b00b5c2ce05",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dataset/AWA/.gitkeep": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "dataset/CUB/.gitkeep": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "extract_blip_features.py": "c24827bcbdf1d384319a0b55dc413a12d913459084155dbf649104b900a1a3aa",
+    "generate_pseudo_images.py": "22217ac24849fbda47e8a19767e3147629e5c4f3050f022f2668a8c1256d4711",
+    "loss.py": "1944ccccc2a6dfa04c51071b2cdaf8cf89bbf931b408d9b12c13e529b543bf12",
+    "model.py": "a6a72f3d127265828a95514a8da36453260a588810ef4429a79d8a354b3cfee9",
+    "requirements.txt": "035936b925a48f85764f370f44cac61c899fe15bddd6c7d131d5f874593361c9",
+    "train.py": "02f6e5e3048dfcaa3e27d4f02d36443da88d103132c7147c19e126d0d1ba838f"
+  }
+}

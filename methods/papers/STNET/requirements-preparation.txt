@@ -1,0 +1,10 @@
+# Preparation dependency inventory; see ADAPTATION.md before installation.
+numpy<2
+Pillow
+torch==2.2.1
+torchvision==0.17.1
+tqdm
+ftfy
+regex
+pandas
+PyYAML
