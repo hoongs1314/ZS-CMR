@@ -2,8 +2,6 @@
 
 This repository is the Pytorch implementation of our MDVAE method.
 
-
-
 ## Installation and Requirements
 
 - ```
@@ -21,9 +19,6 @@ This repository is the Pytorch implementation of our MDVAE method.
 - ```
   pytorch=1.8.0
   ```
-
-
-
 
 ## Codes
 
