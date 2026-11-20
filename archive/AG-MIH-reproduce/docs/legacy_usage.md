@@ -1,14 +1,18 @@
 # AG-MIH：按论文重建的 CUDA 项目
 
-论文：**Attribute-Guided Multiple Instance Hashing Network for Cross-Modal Zero-Shot Hashing**，Lingyun Song 等，IEEE TMM 25 (2023), 5305–5318，DOI：[10.1109/TMM.2022.3190222](https://doi.org/10.1109/TMM.2022.3190222)。
+论文：**Attribute-Guided Multiple Instance Hashing Network for Cross-Modal Zero-Shot Hashing**，Lingyun Song 等，IEEE TMM
+25 (2023), 5305–5318，DOI：[10.1109/TMM.2022.3190222](https://doi.org/10.1109/TMM.2022.3190222)。
 
-本项目是依据正式论文重建的 PyTorch 实现，非作者源码。提供 CAR、TTA、共享模态 ATH、1 个基础流 + 4 个独立细化流、两阶段训练和 TBIR 评价。原图路径使用 Inception v3 的最后一个 Inception 模块；模拟路径直接生成区域特征，在相同尺寸的哈希网络上运行。
+本项目是依据正式论文重建的 PyTorch 实现，非作者源码。提供 CAR、TTA、共享模态 ATH、1 个基础流 + 4 个独立细化流、两阶段训练和
+TBIR 评价。原图路径使用 Inception v3 的最后一个 Inception 模块；模拟路径直接生成区域特征，在相同尺寸的哈希网络上运行。
 
-**交付状态：仅生成代码并做静态检查。没有安装环境、生成实验数据、运行 CUDA 检查、训练或评价，没有实验分数。** 论文中的公式歧义及本实现的具体解释见 [公式与实现对应](paper_mapping.md)。尤其是独立细化流的文本对齐和最终流选择仍需作者实现进一步确认；当前代码用于可审查的复现起点。
+**交付状态：仅生成代码并做静态检查。没有安装环境、生成实验数据、运行 CUDA 检查、训练或评价，没有实验分数。**
+论文中的公式歧义及本实现的具体解释见 [公式与实现对应](paper_mapping.md)。尤其是独立细化流的文本对齐和最终流选择仍需作者实现进一步确认；当前代码用于可审查的复现起点。
 
 ## 环境
 
-所有命令均在本项目根目录执行，使用独立 Conda 环境。Python 3.10、PyTorch 2.7.0、torchvision 0.22.0 是本项目的目标组合；本次未验证 CUDA 运行兼容性。以下官方 CUDA 12.6 wheel 同时适用于 Windows/Linux，显卡驱动需支持相应运行时。
+所有命令均在本项目根目录执行，使用独立 Conda 环境。Python 3.10、PyTorch 2.7.0、torchvision 0.22.0 是本项目的目标组合；本次未验证
+CUDA 运行兼容性。以下官方 CUDA 12.6 wheel 同时适用于 Windows/Linux，显卡驱动需支持相应运行时。
 
 ```bash
 conda create -n agmih python=3.10 numpy=1.26.4 pillow=11.2.1 pip -c conda-forge -y
@@ -17,9 +21,11 @@ python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://downl
 python -m pip check
 ```
 
-也可先 `conda env create -f environment.yml`，激活后执行相同的 PyTorch 安装命令。无需 torchaudio、SciPy 或专用 CUDA 编译扩展。`requirements.txt` 记录直接依赖版本；不要使用普通 PyPI 安装命令替代上面的 CUDA 来源。
+也可先 `conda env create -f environment.yml`，激活后执行相同的 PyTorch 安装命令。无需 torchaudio、SciPy 或专用 CUDA 编译扩展。
+`requirements.txt` 记录直接依赖版本；不要使用普通 PyPI 安装命令替代上面的 CUDA 来源。
 
-默认设备是本机 `cuda:0`；参数表示设备编号，单卡运行。CUDA 不可用时直接报错，不自动回退 CPU。迁移到另有设备限制的服务器时显式传入其允许的设备，例如 `--device cuda:1`，无需重映射可见设备。主机仍承担文件读取、数据生成、排序和日志等工作，神经网络训练与编码在所选 GPU 上执行。
+默认设备是本机 `cuda:0`；参数表示设备编号，单卡运行。CUDA 不可用时直接报错，不自动回退 CPU。迁移到另有设备限制的服务器时显式传入其允许的设备，例如
+`--device cuda:1`，无需重映射可见设备。主机仍承担文件读取、数据生成、排序和日志等工作，神经网络训练与编码在所选 GPU 上执行。
 
 ## CUDA 自检与模拟实验
 
@@ -37,7 +43,8 @@ python check_model.py --device cuda:0
 python check_model.py --config configs/awa.json --device cuda:0 --backbone
 ```
 
-正式尺寸的模拟配置使用 2048 维区域特征、64 个区域、1000 维类别词向量、85 个属性、40 个已见类和 10 个未见类。生成 320 个训练样本和 160 个检索样本，32 位哈希，10 轮属性预训练 + 30 轮联合训练。TTA/ATH 隐藏层尺寸与原文一致。
+正式尺寸的模拟配置使用 2048 维区域特征、64 个区域、1000 维类别词向量、85 个属性、40 个已见类和 10 个未见类。生成 320 个训练样本和
+160 个检索样本，32 位哈希，10 轮属性预训练 + 30 轮联合训练。TTA/ATH 隐藏层尺寸与原文一致。
 
 ```bash
 python generate_simulation.py --config configs/simulation.json --output data/simulation.npz --seed 2026
@@ -45,7 +52,8 @@ python train.py --config configs/simulation.json --data data/simulation.npz --ou
 python evaluate.py --checkpoint runs/simulation_seed2026/last.pt --data data/simulation.npz --device cuda:0
 ```
 
-模拟数据来自已声明的属性组合生成规则：局部区域由属性因子生成，文本由同一属性体系的另一独立投影生成。未见类的图像、文本和属性不参加训练或共现统计。它用于检查方法实现的训练行为，分数只对应这个人工世界。真实 AwA/SUN 的外观差异、词向量误差与数据分布均未被还原。
+模拟数据来自已声明的属性组合生成规则：局部区域由属性因子生成，文本由同一属性体系的另一独立投影生成。未见类的图像、文本和属性不参加训练或共现统计。它用于检查方法实现的训练行为，分数只对应这个人工世界。真实
+AwA/SUN 的外观差异、词向量误差与数据分布均未被还原。
 
 资源较少时可先用缩小配置执行四轮 GPU 试跑：
 
@@ -59,7 +67,8 @@ python evaluate.py --checkpoint runs/smoke_seed2026/last.pt --data data/smoke.np
 
 ## 接入真实数据
 
-输入契约见 [数据格式](data_contract.md)。类别文本是原文的类别名称语义向量，每类一条；不是把普通图文描述检索数据直接改名后使用。当前提供 AwA 尺寸配置；没有下载 AwA、SUN、ImageNet 或原作者的 Wikipedia 1000 维 word2vec。
+输入契约见 [数据格式](data_contract.md)。类别文本是原文的类别名称语义向量，每类一条；不是把普通图文描述检索数据直接改名后使用。当前提供
+AwA 尺寸配置；没有下载 AwA、SUN、ImageNet 或原作者的 Wikipedia 1000 维 word2vec。
 
 原始图像归档准备完成后，以下命令连接完整视觉骨干与哈希网络，两个阶段都微调视觉骨干：
 
@@ -68,7 +77,9 @@ python train.py --config configs/awa.json --data data/awa_images.npz --output ru
 python evaluate.py --checkpoint runs/awa_seed2026/last.pt --data data/awa_images.npz --device cuda:0
 ```
 
-`--imagenet` 显式下载或使用 torchvision Inception v3 ImageNet 权重，下载缓存保存在本次运行目录内。也可用 `--backbone-weights weights/inception_v3.pth` 提供对应的本地 torchvision state_dict。官方通用权重与作者当年的权重并未核对一致；预训练类别与零样本测试类别的关系需要随实际协议记录。
+`--imagenet` 显式下载或使用 torchvision Inception v3 ImageNet 权重，下载缓存保存在本次运行目录内。也可用
+`--backbone-weights weights/inception_v3.pth` 提供对应的本地 torchvision
+state_dict。官方通用权重与作者当年的权重并未核对一致；预训练类别与零样本测试类别的关系需要随实际协议记录。
 
 如果输入已经是 `[N,64,2048]` 区域特征，直接运行：
 
@@ -81,23 +92,28 @@ python evaluate.py --checkpoint runs/awa_features_seed2026/last.pt --data data/a
 
 ## 评价与输出
 
-当前选定论文 IV-C 的 TBIR：用未见类别名称查询全部未见类别图像，以同类别为相关项。式 (19) 是各区域汉明距离之和，按**升序**排序，计算 mAP@ALL。默认使用最后一个细化流，不用测试分数选择流或轮次。`--stream 0` 可诊断基础流，但它与最后流的差异不等于另训模型的消融结果。当前未实现论文的 IBIR 单模态评测。
+当前选定论文 IV-C 的 TBIR：用未见类别名称查询全部未见类别图像，以同类别为相关项。式 (19) 是各区域汉明距离之和，按**升序**
+排序，计算 mAP@ALL。默认使用最后一个细化流，不用测试分数选择流或轮次。`--stream 0` 可诊断基础流，但它与最后流的差异不等于另训模型的消融结果。当前未实现论文的
+IBIR 单模态评测。
 
-训练输出 `config.json`、`run.json`、逐轮 `train.jsonl` 和固定末轮 `last.pt`。评价输出 `metrics.json` 与 `retrieval.npz`，后者保存图像区域码、文本码、距离、排名、类别和图像 ID，可独立核算 AP。还记录不同图像码袋/文本码数量及正比特比例，帮助识别坍塌。汉明距离并列时按数据库原有顺序稳定排序；模拟数据生成时独立打乱数据库顺序，避免按类别排列带来分数偏差。
+训练输出 `config.json`、`run.json`、逐轮 `train.jsonl` 和固定末轮 `last.pt`。评价输出 `metrics.json` 与 `retrieval.npz`
+，后者保存图像区域码、文本码、距离、排名、类别和图像 ID，可独立核算
+AP。还记录不同图像码袋/文本码数量及正比特比例，帮助识别坍塌。汉明距离并列时按数据库原有顺序稳定排序；模拟数据生成时独立打乱数据库顺序，避免按类别排列带来分数偏差。
 
-`run.json` 保存随机种子、输入归档 SHA-256、GPU、CUDA/PyTorch 版本和实际运行参数。原图归档的 SHA-256 仅覆盖路径清单，不覆盖外部图像文件内容，正式实验应另外保存原始数据校验清单。本项目默认保存最终权重，不提供中断恢复训练。
+`run.json` 保存随机种子、输入归档 SHA-256、GPU、CUDA/PyTorch 版本和实际运行参数。原图归档的 SHA-256
+仅覆盖路径清单，不覆盖外部图像文件内容，正式实验应另外保存原始数据校验清单。本项目默认保存最终权重，不提供中断恢复训练。
 
 ## 文件入口
 
-| 文件 | 作用 |
-|---|---|
-| `agmih/model.py` | CAR、TTA、ATH、五流网络 |
-| `agmih/backbone.py` | Inception v3 区域特征及原图预处理 |
-| `agmih/losses.py` | 公式 (3)、(7)、(8)、(12)–(18) |
-| `agmih/metrics.py` | 二值化、公式 (19) 和 mAP |
-| `agmih/data.py` | 数据校验、读取、合成数据生成规则 |
-| `train.py` / `evaluate.py` | CUDA 训练与独立评价 |
-| `check_model.py` | 待运行的 CUDA 公式和梯度检查 |
-| `docs/paper_mapping.md` | 论文依据、歧义和实现假设 |
+| 文件                         | 作用                       |
+|----------------------------|--------------------------|
+| `agmih/model.py`           | CAR、TTA、ATH、五流网络         |
+| `agmih/backbone.py`        | Inception v3 区域特征及原图预处理  |
+| `agmih/losses.py`          | 公式 (3)、(7)、(8)、(12)–(18) |
+| `agmih/metrics.py`         | 二值化、公式 (19) 和 mAP        |
+| `agmih/data.py`            | 数据校验、读取、合成数据生成规则         |
+| `train.py` / `evaluate.py` | CUDA 训练与独立评价             |
+| `check_model.py`           | 待运行的 CUDA 公式和梯度检查        |
+| `docs/paper_mapping.md`    | 论文依据、歧义和实现假设             |
 
 依赖资料：[PyTorch 官方历史版本](https://pytorch.org/get-started/previous-versions/)、[torchvision Inception v3 文档](https://docs.pytorch.org/vision/0.22/models/generated/torchvision.models.inception_v3.html)。

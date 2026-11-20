@@ -1,5 +1,5 @@
 model:
-  arch: 
+  arch:
   model_type: base
   clip_path: ./ViT-B-32.pt
 

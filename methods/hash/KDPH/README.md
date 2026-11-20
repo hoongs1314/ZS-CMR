@@ -3,7 +3,8 @@
 作者仓库：https://github.com/Senmo996/KDPH-official-code.git  
 固定提交：`01e07f419db9accadc21b342c4d6e6b9c9925492`
 
-本目录遵循[上级 README](../README.md)的“原文献方法＋原始训练＋迁移测试检索”原则：训练使用作者原始划分与流程，训练后固定模型在本项目三折上测试。旧纯已见训练接入已移除；作者入口与独立迁移测试流程仍待核验。既有源码修复见 [REPAIRS](../REPAIRS.md)。
+本目录遵循[上级 README](../README.md)
+的“原文献方法＋原始训练＋迁移测试检索”原则：训练使用作者原始划分与流程，训练后固定模型在本项目三折上测试。旧纯已见训练接入已移除；作者入口与独立迁移测试流程仍待核验。既有源码修复见 [REPAIRS](../REPAIRS.md)。
 
 以下保留作者原说明与论文链接。
 
@@ -21,13 +22,21 @@
 
 ## Overview
 
-**KDPH** (Kent Distribution Proxy Hashing) is a cross-modal hashing framework that maps images and texts into a shared Hamming space for efficient large-scale retrieval. It leverages **Kent distributions** on the unit hypersphere to model semantic variance within each category, absorbing gradient conflicts between intra-modal and cross-modal objectives. Built on CLIP (ViT-B/32), it achieves state-of-the-art performance on COCO, MIRFLICKR-25K, and NUS-WIDE benchmarks across 16/32/64-bit hash codes.
+**KDPH** (Kent Distribution Proxy Hashing) is a cross-modal hashing framework that maps images and texts into a shared
+Hamming space for efficient large-scale retrieval. It leverages **Kent distributions** on the unit hypersphere to model
+semantic variance within each category, absorbing gradient conflicts between intra-modal and cross-modal objectives.
+Built on CLIP (ViT-B/32), it achieves state-of-the-art performance on COCO, MIRFLICKR-25K, and NUS-WIDE benchmarks
+across 16/32/64-bit hash codes.
 
 ### Key Ideas
 
-- **Kent Proxy Loss**: Replaces standard von Mises-Fisher proxies with Kent distributions, which capture both a mean direction *and* elliptical anisotropy via learnable orthogonal axes — modeling intra-class semantic variance more faithfully.
-- **Conflict-Absorbing Optimization**: The anisotropic proxy structure naturally absorbs gradients that would otherwise conflict between intra-modal consistency and cross-modal alignment.
-- **Hungarian Noise Assignment**: Per-batch binary noise vectors are assigned to embeddings via the Hungarian algorithm (minimum-cost bipartite matching), pulling hash codes toward discrete {-1, 1} values.
+- **Kent Proxy Loss**: Replaces standard von Mises-Fisher proxies with Kent distributions, which capture both a mean
+  direction *and* elliptical anisotropy via learnable orthogonal axes — modeling intra-class semantic variance more
+  faithfully.
+- **Conflict-Absorbing Optimization**: The anisotropic proxy structure naturally absorbs gradients that would otherwise
+  conflict between intra-modal consistency and cross-modal alignment.
+- **Hungarian Noise Assignment**: Per-batch binary noise vectors are assigned to embeddings via the Hungarian
+  algorithm (minimum-cost bipartite matching), pulling hash codes toward discrete {-1, 1} values.
 
 ## Architecture
 
@@ -39,11 +48,11 @@ Text ───► CLIP ViT-B/32 ──► HashLayer (Linear + tanh) ──┘
 
 ## Datasets
 
-| Dataset | Classes | Train | Query | Retrieval |
-|---------|---------|-------|-------|-----------|
-| COCO | 80 | 10,000 | 5,000 | 117,218 |
-| MIRFLICKR-25K | 24 | 10,000 | 5,000 | 17,115 |
-| NUS-WIDE | 21 | 10,000 | 5,000 | 190,421 |
+| Dataset       | Classes | Train  | Query | Retrieval |
+|---------------|---------|--------|-------|-----------|
+| COCO          | 80      | 10,000 | 5,000 | 117,218   |
+| MIRFLICKR-25K | 24      | 10,000 | 5,000 | 17,115    |
+| NUS-WIDE      | 21      | 10,000 | 5,000 | 190,421   |
 
 Data format: `.mat` files containing image indices, text captions, and multi-label annotations.
 
@@ -61,7 +70,8 @@ pip install -r requirements.txt
 ### Download Requirements
 
 1. **CLIP checkpoint**: Download `ViT-B-32.pt` and place it at the repo root.
-2. **Data**: Download the [baidu-clip-hash-dataset](https://github.com/swuxyj/DeepHash-pytorch) and place it under `data_clip/baidu-clip-hash-dataset/`.
+2. **Data**: Download the [baidu-clip-hash-dataset](https://github.com/swuxyj/DeepHash-pytorch) and place it under
+   `data_clip/baidu-clip-hash-dataset/`.
 3. **codetable.xlsx**: Already included at `models/KDPH/loss/codetable.xlsx`.
 
 ### Training
@@ -94,21 +104,22 @@ python main.py --config-file configs/KDPH/config-flickr-16.yaml --distribute
 
 All hyperparameters are managed via YAML configs (`configs/KDPH/`). Key parameters:
 
-| Parameter | Description |
-|-----------|-------------|
-| `model.arch` | Model class (registered via `@registry.register_model`) |
-| `model.alpha` | Weight for semantic consistency regularization |
-| `model.lambda_cm` | Weight for cross-modal InfoNCE loss |
-| `model.noise` | Weight for the Hungarian noise loss |
-| `model.hypseed` | Random seed for proxy initialization |
-| `model.numclass` | Number of proxy classes (80/24/21 for COCO/Flickr/NUS-WIDE) |
-| `run.arch` | Trainer class (registered via `@registry.register_runner`) |
-| `run.output_dim` | Hash code length (16/32/64) |
-| `optimizer.hyp.lr` | Learning rate for Kent proxy optimizer (AdamW) |
+| Parameter          | Description                                                 |
+|--------------------|-------------------------------------------------------------|
+| `model.arch`       | Model class (registered via `@registry.register_model`)     |
+| `model.alpha`      | Weight for semantic consistency regularization              |
+| `model.lambda_cm`  | Weight for cross-modal InfoNCE loss                         |
+| `model.noise`      | Weight for the Hungarian noise loss                         |
+| `model.hypseed`    | Random seed for proxy initialization                        |
+| `model.numclass`   | Number of proxy classes (80/24/21 for COCO/Flickr/NUS-WIDE) |
+| `run.arch`         | Trainer class (registered via `@registry.register_runner`)  |
+| `run.output_dim`   | Hash code length (16/32/64)                                 |
+| `optimizer.hyp.lr` | Learning rate for Kent proxy optimizer (AdamW)              |
 
 ## Evaluation
 
 Metrics are computed at each validation epoch:
+
 - **mAP(I→T)**: Image-to-text retrieval
 - **mAP(T→I)**: Text-to-image retrieval
 - **mAP(I→I)**: Image-to-image retrieval

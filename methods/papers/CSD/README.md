@@ -3,10 +3,12 @@
 Official PyTorch implementation of the paper
 **"Cross-Modal Retrieval with Cauchy-Schwarz Divergence" (ACM MM'25)**.
 
-This work addresses the **limitations of existing cross-modal retrieval (CMR)** methods—such as **numerical instability** and **inefficient alignment of multi-modal data**—by introducing a novel loss function:
+This work addresses the **limitations of existing cross-modal retrieval (CMR)** methods—such as **numerical instability
+** and **inefficient alignment of multi-modal data**—by introducing a novel loss function:
 
 - **Cauchy-Schwarz (CS) Divergence**
 - **Generalized Cauchy-Schwarz (GCS) Divergence**
+
 <p align="center">
 <img src="figs/image.png" width=90% height=90%>
 </p>
@@ -48,8 +50,8 @@ pip install opencv-python
 
 1. **Download motions**
 
-   - [AMASS](https://amass.is.tue.mpg.de/download.php) → place in `data/AMASS/`
-   - [KIT-ML](https://motion-annotation.humanoids.kit.edu/dataset/) → unzip to `data/kit-mocap/`
+    - [AMASS](https://amass.is.tue.mpg.de/download.php) → place in `data/AMASS/`
+    - [KIT-ML](https://motion-annotation.humanoids.kit.edu/dataset/) → unzip to `data/kit-mocap/`
 
 2. **Preprocess**
 
@@ -60,12 +62,13 @@ pip install opencv-python
 
    The script `kitml_text_preprocess.py` generates:
 
-   - `kitml_process/amass-path2kitml.json`
-   - `kitml_process/kitml_not_found_amass.json`
-     (Already executed for convenience.)
+    - `kitml_process/amass-path2kitml.json`
+    - `kitml_process/kitml_not_found_amass.json`
+      (Already executed for convenience.)
 
 3. **Render motion videos**
-   Refer to [TEMOS Rendering Guide](https://github.com/Mathux/TEMOS?tab=readme-ov-file#rendering-motions-high_brightness).
+   Refer
+   to [TEMOS Rendering Guide](https://github.com/Mathux/TEMOS?tab=readme-ov-file#rendering-motions-high_brightness).
 
 4. **Expected folder structure**
 

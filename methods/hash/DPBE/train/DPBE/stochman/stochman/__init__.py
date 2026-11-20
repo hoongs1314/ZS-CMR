@@ -15,8 +15,8 @@ __license__ = "Apache-2.0"
 __copyright__ = f"Copyright (c) 2018-{_this_year}, {__author__}."
 __homepage__ = "https://github.com/CenterBioML/stochman"
 __docs__ = (
-    "StochMan is a collection of elementary algorithms for"
-    " computations on random manifolds"
+	"StochMan is a collection of elementary algorithms for"
+	" computations on random manifolds"
 )
 # fmt: on
 
@@ -28,26 +28,26 @@ PACKAGE_ROOT = os.path.dirname(__file__)
 PROJECT_ROOT = os.path.dirname(PACKAGE_ROOT)
 
 try:
-    # This variable is injected in the __builtins__ by the build process
-    _ = None if __STOCHMAN_SETUP__ else None
+	# This variable is injected in the __builtins__ by the build process
+	_ = None if __STOCHMAN_SETUP__ else None
 except NameError:
-    __STOCHMAN_SETUP__: bool = False
+	__STOCHMAN_SETUP__: bool = False
 
 if __STOCHMAN_SETUP__:  # pragma: no cover
-    import sys
+	import sys
 
-    sys.stdout.write(f"Partial import of `{__name__}` during the build process.\n")
-    # We are not importing the rest of the package during the build process, as it may not be compiled yet
+	sys.stdout.write(f"Partial import of `{__name__}` during the build process.\n")
+	# We are not importing the rest of the package during the build process, as it may not be compiled yet
 else:
-    # import modules
-    from stochman import curves, discretized_manifold, geodesic, manifold, nnj
+	# import modules
+	from stochman import curves, discretized_manifold, geodesic, manifold, nnj
 
-    # import classes for direct access
-    from stochman.curves import CubicSpline, DiscreteCurve
-    from stochman.hessian import (
-        MSEHessianCalculator,
-        BCEHessianCalculator,
-        CEHessianCalculator,
-        ContrastiveHessianCalculator,
-        ArccosHessianCalculator,
-    )
+	# import classes for direct access
+	from stochman.curves import CubicSpline, DiscreteCurve
+	from stochman.hessian import (
+		MSEHessianCalculator,
+		BCEHessianCalculator,
+		CEHessianCalculator,
+		ContrastiveHessianCalculator,
+		ArccosHessianCalculator,
+	)

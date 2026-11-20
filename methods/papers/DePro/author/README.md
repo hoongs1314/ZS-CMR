@@ -1,6 +1,6 @@
 # DePro:Domain Ensemble using Decoupled Prompts for Universal Cross-Domain Retrieval [SIGIR 2025]
 
-> Official github repository for **DePro:Domain Ensemble using Decoupled Prompts for Universal Cross-Domain Retrieval**. 
+> Official github repository for **DePro:Domain Ensemble using Decoupled Prompts for Universal Cross-Domain Retrieval**.
 
 ## Requirements
 
@@ -18,6 +18,7 @@
 ``` bash
 git clone https://github.com/pSGAme/DePro.git
 ```
+
 or download the zip file.
 
 2. Install dependencies：
@@ -110,8 +111,8 @@ cd ./src/algos/depro
 sh depro_ln_tri.sh
 ```
 
-
 ## Acknowledgements
 
-Our code implementation is based on [CoOp](https://github.com/KaiyangZhou/CoOp) and [ProS](https://github.com/kaipengfang/ProS).
+Our code implementation is based on [CoOp](https://github.com/KaiyangZhou/CoOp)
+and [ProS](https://github.com/kaipengfang/ProS).
 We thank all the authors for releasing their code.

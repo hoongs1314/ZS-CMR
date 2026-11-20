@@ -20,10 +20,10 @@ JOINT_REGRESSOR_TRAIN_EXTRA = os.path.join(SMPL_DATA_PATH, 'J_regressor_extra.np
 JOINT_REGRESSOR_TRAIN_EXTRA = os.path.join(SMPL_DATA_PATH, 'J_regressor_extra.npy')
 
 ROT_CONVENTION_TO_ROT_NUMBER = {
-    'legacy': 23,
-    'no_hands': 21,
-    'full_hands': 51,
-    'mitten_hands': 33,
+	'legacy': 23,
+	'no_hands': 21,
+	'full_hands': 51,
+	'mitten_hands': 33,
 }
 
 GENDERS = ['neutral', 'male', 'female']

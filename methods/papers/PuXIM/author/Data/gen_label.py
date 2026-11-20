@@ -10,14 +10,14 @@ label_list = []
 category = 0
 for dir in os.listdir(img_dir):
 
-    img_dir_dir = os.path.join(img_dir, dir)
-    category_list.append(dir + ' ' + str(category) + '\n')
+	img_dir_dir = os.path.join(img_dir, dir)
+	category_list.append(dir + ' ' + str(category) + '\n')
 
-    for img in os.listdir(img_dir_dir):
-        img_path = os.path.join(img_dir_dir.split('/')[-1], img)
+	for img in os.listdir(img_dir_dir):
+		img_path = os.path.join(img_dir_dir.split('/')[-1], img)
 
-        label_list.append(img_path + ' ' + str(category) + '\n')
-    category += 1
+		label_list.append(img_path + ' ' + str(category) + '\n')
+	category += 1
 
 print(category_list)
 print(label_list)
@@ -27,5 +27,5 @@ print(label_list)
 #         f.write(i)
 
 with open(output_label, "w") as f:
-    for i in label_list:
-        f.write(i)
+	for i in label_list:
+		f.write(i)
