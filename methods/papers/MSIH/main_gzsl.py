@@ -1,9 +1,8 @@
 """MSIH：已提取特征的三折多标签 GZSL 入口。"""
 import argparse
 import json
-import os
-from pathlib import Path
 import random
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -16,249 +15,265 @@ from gzsl_metrics import evaluate_direction
 
 
 def model_config(dataset, cli):
-    # NUS/COCO 来自作者对应脚本；MIR 是新增数据集，使用 NUS 配置作为固定起点。
-    name = {"nuswide": "NUSWIDE", "coco": "MSCOCO", "mirflickr": "MIRFlickr"}[dataset]
-    coco = dataset == "coco"
-    return SimpleNamespace(
-        GZSL=True, DATASET_NAME=name, CODE_LEN=cli.bits, NUM_LAYER=1, NHEAD=1,
-        DROPOUT=0.5, ACT="gelu", HARD_MASK="True", GLOBAL_CONCAT="False",
-        GLOBAL_CONCAT_Learned="False", LR=0.001, WD=1e-5,
-        TEMPERATURE=0.3 if coco else 0.5, hard_mask_threshold=0.3 if coco else 0.8,
-        MASK_PROB=0.2, sparse_softmax_threshold=0.5,
-        lambda1=1.0, lambda2=10.0, lambda3=1.0, a1=0.01,
-        EVAL_INTERVAL=10 if coco else 1,
-        EPOCHS_SELECT=cli.epochs if cli.epochs is not None else (100 if coco else 10),
-        device=cli.device,
-    )
+	# NUS/COCO 来自作者对应脚本；MIR 是新增数据集，使用 NUS 配置作为固定起点。
+	name = { "nuswide": "NUSWIDE", "coco": "MSCOCO", "mirflickr": "MIRFlickr" }[dataset]
+	coco = dataset == "coco"
+	return SimpleNamespace(
+		GZSL = True, DATASET_NAME = name, CODE_LEN = cli.bits, NUM_LAYER = 1, NHEAD = 1,
+		DROPOUT = 0.5, ACT = "gelu", HARD_MASK = "True", GLOBAL_CONCAT = "False",
+		GLOBAL_CONCAT_Learned = "False", LR = 0.001, WD = 1e-5,
+		TEMPERATURE = 0.3 if coco else 0.5, hard_mask_threshold = 0.3 if coco else 0.8,
+		MASK_PROB = 0.2, sparse_softmax_threshold = 0.5,
+		lambda1 = 1.0, lambda2 = 10.0, lambda3 = 1.0, a1 = 0.01,
+		EVAL_INTERVAL = 10 if coco else 1,
+		EPOCHS_SELECT = cli.epochs if cli.epochs is not None else (100 if coco else 10),
+		device = cli.device,
+	)
 
 
-def make_models(config, masks=None):
-    from models.model_head_select_g import ImgNet, TxtNet
-    image, text = ImgNet(config).to(config.device), TxtNet(config).to(config.device)
-    for model in (image, text):
-        model.set_alpha(0)
-    if masks is not None:
-        for model, mask in zip((image, text), masks):
-            require(mask.ndim == 1 and int(mask.sum()) > 0, "D3 selected no heads; review the hard-mask threshold")
-            model.hard_mask = mask.to(config.device)
-            model.update_mask()
-    return image, text
+def make_models(config, masks = None):
+	from models.model_head_select_g import ImgNet, TxtNet
+	image, text = ImgNet(config).to(config.device), TxtNet(config).to(config.device)
+	for model in (image, text):
+		model.set_alpha(0)
+	if masks is not None:
+		for model, mask in zip((image, text), masks):
+			require(mask.ndim == 1 and int(mask.sum()) > 0, "D3 selected no heads; review the hard-mask threshold")
+			model.hard_mask = mask.to(config.device)
+			model.update_mask()
+	return image, text
 
 
 def train_epoch(trainer, models, loader, optimizers):
-    image, text = models
-    for model in models:
-        model.train()
-    total, count = 0.0, 0
-    for ia, ta, ig, tg, _, _ in loader:
-        ia, ta, ig, tg = (value.to(trainer.args.device) for value in (ia, ta, ig, tg))
-        im, tm, igm, tgm, _ = trainer.mixup_data(ia, ta, ig, tg)
-        ih, ir, _, _ = image(ia, ig, im)
-        th, tr, _, _ = text(ta, tg, tm)
-        entropy = torch.zeros((), device=ia.device)
-        for model in models:
-            for parameter in model.mask.parameters():
-                if parameter.requires_grad:
-                    prob = F.softmax(parameter.reshape(-1), dim=0)
-                    entropy = entropy - torch.sum(prob * torch.log(prob + 1e-10))
-        # 与作者 train() 保持一致：跨模态对比、重建及软掩码熵。
-        contrastive = trainer.contrastiveLoss(ih, th, trainer.args.TEMPERATURE)
-        contrastive_restore = trainer.contrastiveLoss(ir, tr, trainer.args.TEMPERATURE)
-        ig, tg = torch.cat((ig, igm)), torch.cat((tg, tgm))
-        restore = F.mse_loss(ir, ig) + F.mse_loss(tr, tg)
-        cross_restore = F.mse_loss(ir, tg) + F.mse_loss(tr, ig)
-        cfg = trainer.args
-        loss = contrastive + cfg.lambda1 * contrastive_restore + cfg.lambda2 * restore + cfg.lambda3 * cross_restore + cfg.a1 * entropy
-        require(bool(torch.isfinite(loss).item()), "Nonfinite training loss")
-        for optimizer in optimizers:
-            optimizer.zero_grad()
-        loss.backward()
-        for optimizer in optimizers:
-            optimizer.step()
-        total += float(loss.detach()) * len(ia)
-        count += len(ia)
-    return total / count
+	image, text = models
+	for model in models:
+		model.train()
+	total, count = 0.0, 0
+	for ia, ta, ig, tg, _, _ in loader:
+		ia, ta, ig, tg = (value.to(trainer.args.device) for value in (ia, ta, ig, tg))
+		im, tm, igm, tgm, _ = trainer.mixup_data(ia, ta, ig, tg)
+		ih, ir, _, _ = image(ia, ig, im)
+		th, tr, _, _ = text(ta, tg, tm)
+		entropy = torch.zeros((), device = ia.device)
+		for model in models:
+			for parameter in model.mask.parameters():
+				if parameter.requires_grad:
+					prob = F.softmax(parameter.reshape(-1), dim = 0)
+					entropy = entropy - torch.sum(prob * torch.log(prob + 1e-10))
+		# 与作者 train() 保持一致：跨模态对比、重建及软掩码熵。
+		contrastive = trainer.contrastiveLoss(ih, th, trainer.args.TEMPERATURE)
+		contrastive_restore = trainer.contrastiveLoss(ir, tr, trainer.args.TEMPERATURE)
+		ig, tg = torch.cat((ig, igm)), torch.cat((tg, tgm))
+		restore = F.mse_loss(ir, ig) + F.mse_loss(tr, tg)
+		cross_restore = F.mse_loss(ir, tg) + F.mse_loss(tr, ig)
+		cfg = trainer.args
+		loss = contrastive + cfg.lambda1 * contrastive_restore + cfg.lambda2 * restore + cfg.lambda3 * cross_restore + cfg.a1 * entropy
+		require(bool(torch.isfinite(loss).item()), "Nonfinite training loss")
+		for optimizer in optimizers:
+			optimizer.zero_grad()
+		loss.backward()
+		for optimizer in optimizers:
+			optimizer.step()
+		total += float(loss.detach()) * len(ia)
+		count += len(ia)
+	return total / count
 
 
 def save_checkpoint(path, models, optimizers, epoch, config, fingerprint, cli):
-    state = {
-        "models": [model.state_dict() for model in models],
-        "masks": [model.hard_mask.detach().cpu() for model in models],
-        "optimizers": [optimizer.state_dict() for optimizer in optimizers],
-        "epoch": epoch, "config": vars(config), "fingerprint": fingerprint,
-        "fold": cli.fold, "seed": cli.seed, "batch_size": cli.batch_size,
-        "numpy_rng": np.random.get_state(), "python_rng": random.getstate(),
-        "torch_rng": torch.get_rng_state(),
-        "cuda_rng": torch.cuda.get_rng_state(config.device),
-    }
-    temporary = path.with_suffix(".tmp")
-    torch.save(state, temporary)
-    temporary.replace(path)
+	state = {
+		"models": [model.state_dict() for model in models],
+		"masks": [model.hard_mask.detach().cpu() for model in models],
+		"optimizers": [optimizer.state_dict() for optimizer in optimizers],
+		"epoch": epoch, "config": vars(config), "fingerprint": fingerprint,
+		"fold": cli.fold, "seed": cli.seed, "batch_size": cli.batch_size,
+		"numpy_rng": np.random.get_state(), "python_rng": random.getstate(),
+		"torch_rng": torch.get_rng_state(),
+		"cuda_rng": torch.cuda.get_rng_state(config.device),
+	}
+	temporary = path.with_suffix(".tmp")
+	torch.save(state, temporary)
+	temporary.replace(path)
 
 
 @torch.no_grad()
 def encode(models, loader, device):
-    image_codes, text_codes = [], []
-    for model in models:
-        model.eval()
-    for ia, ta, ig, tg, _, _ in loader:
-        for model, heads, global_feat, destination in (
-            (models[0], ia, ig, image_codes), (models[1], ta, tg, text_codes)
-        ):
-            values = model(heads.to(device), global_feat.to(device))[0]
-            require(bool(torch.isfinite(values).all().item()), "Nonfinite hash output")
-            # 零值约定为 +1，确保每位只有两个取值。
-            destination.append(torch.where(values >= 0, 1, -1).to(torch.int8).cpu().numpy())
-    return np.concatenate(image_codes), np.concatenate(text_codes)
+	image_codes, text_codes = [], []
+	for model in models:
+		model.eval()
+	for ia, ta, ig, tg, _, _ in loader:
+		for model, heads, global_feat, destination in (
+				(models[0], ia, ig, image_codes), (models[1], ta, tg, text_codes)
+		):
+			values = model(heads.to(device), global_feat.to(device))[0]
+			require(bool(torch.isfinite(values).all().item()), "Nonfinite hash output")
+			# 零值约定为 +1，确保每位只有两个取值。
+			destination.append(torch.where(values >= 0, 1, -1).to(torch.int8).cpu().numpy())
+	return np.concatenate(image_codes), np.concatenate(text_codes)
 
 
 def run(cli):
-    require(cli.batch_size >= 2 and cli.eval_batch_size >= 1 and cli.workers >= 0, "Invalid batch size/workers")
-    require(cli.epochs is None or cli.epochs > 0, "epochs must be positive")
-    root, labels, split, metadata, fingerprint = load_bundle(cli.features, cli.splits, cli.fold)
-    checked = check_features(root, labels, split, full=cli.full_check)
-    print(json.dumps(checked, indent=2), flush=True)
-    if cli.mode == "check":
-        return
-    require(cli.output is not None, "--output is required for training/evaluation")
-    device = torch.device(cli.device)
-    require(device.type == "cuda" and device.index is not None, "Use an explicit CUDA device, e.g. cuda:0")
-    require(torch.cuda.is_available() and device.index < torch.cuda.device_count(), "Requested GPU is unavailable")
-    torch.cuda.set_device(device)
-    print(f"Device: {device} {torch.cuda.get_device_name(device)}", flush=True)
-    cli.device = str(device)
-    config = model_config(metadata["dataset"], cli)
-    output = Path(cli.output).resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    checkpoint = output / "last.pt"
-    restoring = cli.resume or cli.mode == "eval"
-    state = None
-    if restoring and checkpoint.is_file():
-        state = torch.load(checkpoint, map_location="cpu")
-        require(state["fingerprint"] == fingerprint and state["fold"] == cli.fold, "Checkpoint dataset/split mismatch")
-        require(state["seed"] == cli.seed and state["batch_size"] == cli.batch_size, "Checkpoint seed/batch size mismatch")
-        old_config = dict(state["config"])
-        new_config = dict(vars(config))
-        old_config.pop("device")
-        new_config.pop("device")
-        require(old_config == new_config, "Checkpoint configuration mismatch")
-    elif restoring:
-        # 第一轮保存检查点之前中断时，验证配置后重新开始，保留原日志。
-        require(cli.mode == "train" and (output / "run.json").is_file(), "No checkpoint to resume")
-        previous = json.loads((output / "run.json").read_text(encoding="utf-8"))
-        require(previous["fingerprint"] == fingerprint and previous["fold"] == cli.fold
-                and previous["seed"] == cli.seed, "Incomplete run dataset/seed mismatch")
-        old_config, new_config = dict(previous["config"]), dict(vars(config))
-        old_config.pop("device")
-        new_config.pop("device")
-        require(old_config == new_config, "Incomplete run configuration mismatch")
-        history = output / "train.jsonl"
-        require(not history.exists() or history.stat().st_size == 0,
-                "Training history exists but checkpoint is missing; recover last.pt first")
-        print("No completed epoch checkpoint; restarting the interrupted first epoch.", flush=True)
-    else:
-        require(not checkpoint.exists() and not (output / "run.json").exists(),
-                "Output already contains a run; use --resume or another --output")
-    from transformers import set_seed
-    from trainer.trainer_g_folder import Trainer
-    set_seed(cli.seed)
-    # 复用作者的 D3、mixup 和损失函数，绕过作者固定路径的 BaseTrainer 初始化。
-    trainer = Trainer.__new__(Trainer)
-    trainer.args = config
-    models = make_models(config, state["masks"] if state else None)
-    if state:
-        for model, weights in zip(models, state["models"]):
-            model.load_state_dict(weights)
-            model.set_alpha(state["epoch"] - 1)
-    else:
-        train_data = FeatureDataset(root, split["train"], labels)
-        trainer.I_tr_source = np.empty((len(train_data), 144, 512), dtype=np.float32)
-        trainer.T_tr_source = np.empty((len(train_data), 96, 512), dtype=np.float32)
-        for index in range(len(train_data)):
-            ia, ta, _, _, _, _ = train_data[index]
-            trainer.I_tr_source[index], trainer.T_tr_source[index] = ia.numpy(), ta.numpy()
-        # 仅使用纯已见训练样本；不读取查询或检索库特征来选择 head。
-        for model, select in zip(models, (trainer.load_image_init_mask, trainer.load_text_init_mask)):
-            mask = select()
-            require(int(mask.sum()) > 0, "D3 selected no heads; review the hard-mask threshold")
-            model.hard_mask = mask.to(device)
-            model.update_mask()
-        del trainer.I_tr_source, trainer.T_tr_source
-    optimizers = [torch.optim.Adam(model.parameters(), lr=config.LR, weight_decay=config.WD) for model in models]
-    if state:
-        for optimizer, saved in zip(optimizers, state["optimizers"]):
-            optimizer.load_state_dict(saved)
-        np.random.set_state(state["numpy_rng"])
-        random.setstate(state["python_rng"])
-        torch.set_rng_state(state["torch_rng"])
-        torch.cuda.set_rng_state(state["cuda_rng"], device)
-    info = {
-        "protocol": "custom multilabel GZSL, unified gallery, MAP@50",
-        "dataset": metadata["dataset"], "fold": cli.fold, "seed": cli.seed,
-        "config": vars(config), "fingerprint": fingerprint,
-        "feature_check": checked, "torch": torch.__version__,
-        "hard_mask_heads": [int(model.hard_mask.sum()) for model in models],
-        "checkpoint_selection": "fixed final epoch; no query-label-based selection",
-        "mirflickr": "extension with NUS defaults and 8 clusters" if metadata["dataset"] == "mirflickr" else None,
-    }
-    (output / "run.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
-    if cli.mode == "train":
-        loader = DataLoader(FeatureDataset(root, split["train"], labels), batch_size=cli.batch_size,
-                            shuffle=True, num_workers=cli.workers, pin_memory=True)
-        start = state["epoch"] if state else 0
-        for epoch in range(start, config.EPOCHS_SELECT):
-            for model in models:
-                model.set_alpha(epoch)
-            loss = train_epoch(trainer, models, loader, optimizers)
-            if (epoch + 1) % config.EVAL_INTERVAL == 0 or epoch == 0:
-                for model in models:
-                    with torch.no_grad():
-                        model.mask.mask.copy_(trainer.sparse_softmax(model.mask.mask))
-            save_checkpoint(checkpoint, models, optimizers, epoch + 1, config, fingerprint, cli)
-            with (output / "train.jsonl").open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps({"epoch": epoch + 1, "loss": loss}) + "\n")
-            print(f"Epoch {epoch + 1}/{config.EPOCHS_SELECT} loss={loss:.6f}; checkpoint saved", flush=True)
-    # 按样本分批编码；内存中只保留哈希码，不堆积整库 head 特征。
-    codes = {}
-    for subset in ("query", "gallery"):
-        rows = np.sort(split[subset])
-        loader = DataLoader(FeatureDataset(root, rows, labels), batch_size=cli.eval_batch_size,
-                            shuffle=False, num_workers=cli.workers, pin_memory=True)
-        codes[subset] = encode(models, loader, device)
-        print(f"Encoded {subset}: {len(rows)}", flush=True)
-    qrows, grows = np.sort(split["query"]), np.sort(split["gallery"])
-    result = {"epoch": (state["epoch"] if cli.mode == "eval" else config.EPOCHS_SELECT),
-              "topk": 50, "tie_break": "ascending global row_index",
-              "fingerprint": fingerprint, "fold": cli.fold, "bits": cli.bits}
-    for name, qi, gi in (("I2T", 0, 1), ("T2I", 1, 0)):
-        result[name] = evaluate_direction(codes["query"][qi], codes["gallery"][gi],
-                                         labels[qrows], labels[grows],
-                                         split["seen_columns"], split["unseen_columns"])
-    np.savez_compressed(output / "hash_codes.npz", query_rows=qrows, gallery_rows=grows,
-                        query_image=codes["query"][0], query_text=codes["query"][1],
-                        gallery_image=codes["gallery"][0], gallery_text=codes["gallery"][1])
-    (output / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(json.dumps(result, indent=2), flush=True)
+	require(cli.batch_size >= 2 and cli.eval_batch_size >= 1 and cli.workers >= 0, "Invalid batch size/workers")
+	require(cli.epochs is None or cli.epochs > 0, "epochs must be positive")
+	root, labels, split, metadata, fingerprint = load_bundle(cli.features, cli.splits, cli.fold)
+	checked = check_features(root, labels, split, full = cli.full_check)
+	print(json.dumps(checked, indent = 2), flush = True)
+	if cli.mode == "check":
+		return
+	require(cli.output is not None, "--output is required for training/evaluation")
+	device = torch.device(cli.device)
+	require(device.type == "cuda" and device.index is not None, "Use an explicit CUDA device, e.g. cuda:0")
+	require(torch.cuda.is_available() and device.index < torch.cuda.device_count(), "Requested GPU is unavailable")
+	torch.cuda.set_device(device)
+	print(f"Device: {device} {torch.cuda.get_device_name(device)}", flush = True)
+	cli.device = str(device)
+	config = model_config(metadata["dataset"], cli)
+	output = Path(cli.output).resolve()
+	output.mkdir(parents = True, exist_ok = True)
+	checkpoint = output / "last.pt"
+	restoring = cli.resume or cli.mode == "eval"
+	state = None
+	if restoring and checkpoint.is_file():
+		state = torch.load(checkpoint, map_location = "cpu")
+		require(state["fingerprint"] == fingerprint and state["fold"] == cli.fold, "Checkpoint dataset/split mismatch")
+		require(state["seed"] == cli.seed and state["batch_size"] == cli.batch_size, "Checkpoint seed/batch size mismatch")
+		old_config = dict(state["config"])
+		new_config = dict(vars(config))
+		old_config.pop("device")
+		new_config.pop("device")
+		require(old_config == new_config, "Checkpoint configuration mismatch")
+	elif restoring:
+		# 第一轮保存检查点之前中断时，验证配置后重新开始，保留原日志。
+		require(cli.mode == "train" and (output / "run.json").is_file(), "No checkpoint to resume")
+		previous = json.loads((output / "run.json").read_text(encoding = "utf-8"))
+		require(
+			previous["fingerprint"] == fingerprint and previous["fold"] == cli.fold
+			and previous["seed"] == cli.seed, "Incomplete run dataset/seed mismatch"
+			)
+		old_config, new_config = dict(previous["config"]), dict(vars(config))
+		old_config.pop("device")
+		new_config.pop("device")
+		require(old_config == new_config, "Incomplete run configuration mismatch")
+		history = output / "train.jsonl"
+		require(
+			not history.exists() or history.stat().st_size == 0,
+			"Training history exists but checkpoint is missing; recover last.pt first"
+			)
+		print("No completed epoch checkpoint; restarting the interrupted first epoch.", flush = True)
+	else:
+		require(
+			not checkpoint.exists() and not (output / "run.json").exists(),
+			"Output already contains a run; use --resume or another --output"
+			)
+	from transformers import set_seed
+	from trainer.trainer_g_folder import Trainer
+	set_seed(cli.seed)
+	# 复用作者的 D3、mixup 和损失函数，绕过作者固定路径的 BaseTrainer 初始化。
+	trainer = Trainer.__new__(Trainer)
+	trainer.args = config
+	models = make_models(config, state["masks"] if state else None)
+	if state:
+		for model, weights in zip(models, state["models"]):
+			model.load_state_dict(weights)
+			model.set_alpha(state["epoch"] - 1)
+	else:
+		train_data = FeatureDataset(root, split["train"], labels)
+		trainer.I_tr_source = np.empty((len(train_data), 144, 512), dtype = np.float32)
+		trainer.T_tr_source = np.empty((len(train_data), 96, 512), dtype = np.float32)
+		for index in range(len(train_data)):
+			ia, ta, _, _, _, _ = train_data[index]
+			trainer.I_tr_source[index], trainer.T_tr_source[index] = ia.numpy(), ta.numpy()
+		# 仅使用纯已见训练样本；不读取查询或检索库特征来选择 head。
+		for model, select in zip(models, (trainer.load_image_init_mask, trainer.load_text_init_mask)):
+			mask = select()
+			require(int(mask.sum()) > 0, "D3 selected no heads; review the hard-mask threshold")
+			model.hard_mask = mask.to(device)
+			model.update_mask()
+		del trainer.I_tr_source, trainer.T_tr_source
+	optimizers = [torch.optim.Adam(model.parameters(), lr = config.LR, weight_decay = config.WD) for model in models]
+	if state:
+		for optimizer, saved in zip(optimizers, state["optimizers"]):
+			optimizer.load_state_dict(saved)
+		np.random.set_state(state["numpy_rng"])
+		random.setstate(state["python_rng"])
+		torch.set_rng_state(state["torch_rng"])
+		torch.cuda.set_rng_state(state["cuda_rng"], device)
+	info = {
+		"protocol": "custom multilabel GZSL, unified gallery, MAP@50",
+		"dataset": metadata["dataset"], "fold": cli.fold, "seed": cli.seed,
+		"config": vars(config), "fingerprint": fingerprint,
+		"feature_check": checked, "torch": torch.__version__,
+		"hard_mask_heads": [int(model.hard_mask.sum()) for model in models],
+		"checkpoint_selection": "fixed final epoch; no query-label-based selection",
+		"mirflickr": "extension with NUS defaults and 8 clusters" if metadata["dataset"] == "mirflickr" else None,
+	}
+	(output / "run.json").write_text(json.dumps(info, indent = 2), encoding = "utf-8")
+	if cli.mode == "train":
+		loader = DataLoader(
+			FeatureDataset(root, split["train"], labels), batch_size = cli.batch_size,
+			shuffle = True, num_workers = cli.workers, pin_memory = True
+			)
+		start = state["epoch"] if state else 0
+		for epoch in range(start, config.EPOCHS_SELECT):
+			for model in models:
+				model.set_alpha(epoch)
+			loss = train_epoch(trainer, models, loader, optimizers)
+			if (epoch + 1) % config.EVAL_INTERVAL == 0 or epoch == 0:
+				for model in models:
+					with torch.no_grad():
+						model.mask.mask.copy_(trainer.sparse_softmax(model.mask.mask))
+			save_checkpoint(checkpoint, models, optimizers, epoch + 1, config, fingerprint, cli)
+			with (output / "train.jsonl").open("a", encoding = "utf-8") as stream:
+				stream.write(json.dumps({ "epoch": epoch + 1, "loss": loss }) + "\n")
+			print(f"Epoch {epoch + 1}/{config.EPOCHS_SELECT} loss={loss:.6f}; checkpoint saved", flush = True)
+	# 按样本分批编码；内存中只保留哈希码，不堆积整库 head 特征。
+	codes = { }
+	for subset in ("query", "gallery"):
+		rows = np.sort(split[subset])
+		loader = DataLoader(
+			FeatureDataset(root, rows, labels), batch_size = cli.eval_batch_size,
+			shuffle = False, num_workers = cli.workers, pin_memory = True
+			)
+		codes[subset] = encode(models, loader, device)
+		print(f"Encoded {subset}: {len(rows)}", flush = True)
+	qrows, grows = np.sort(split["query"]), np.sort(split["gallery"])
+	result = {
+		"epoch": (state["epoch"] if cli.mode == "eval" else config.EPOCHS_SELECT),
+		"topk": 50, "tie_break": "ascending global row_index",
+		"fingerprint": fingerprint, "fold": cli.fold, "bits": cli.bits
+	}
+	for name, qi, gi in (("I2T", 0, 1), ("T2I", 1, 0)):
+		result[name] = evaluate_direction(
+			codes["query"][qi], codes["gallery"][gi],
+			labels[qrows], labels[grows],
+			split["seen_columns"], split["unseen_columns"]
+			)
+	np.savez_compressed(
+		output / "hash_codes.npz", query_rows = qrows, gallery_rows = grows,
+		query_image = codes["query"][0], query_text = codes["query"][1],
+		gallery_image = codes["gallery"][0], gallery_text = codes["gallery"][1]
+		)
+	(output / "metrics.json").write_text(json.dumps(result, indent = 2), encoding = "utf-8")
+	print(json.dumps(result, indent = 2), flush = True)
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--features", required=True, type=Path)
-    parser.add_argument("--splits", required=True, type=Path)
-    parser.add_argument("--output", type=Path)
-    parser.add_argument("--mode", choices=("check", "train", "eval"), default="check")
-    parser.add_argument("--fold", type=int, choices=(1, 2, 3), default=1)
-    parser.add_argument("--bits", type=int, choices=(8, 16, 32, 64, 128), default=32)
-    parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--epochs", type=int)
-    parser.add_argument("--seed", type=int, default=2024)
-    parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--eval-batch-size", type=int, default=256)
-    parser.add_argument("--workers", type=int, default=0)
-    parser.add_argument("--full-check", action="store_true", help="Decode and validate every feature file")
-    parser.add_argument("--resume", action="store_true", help="Resume from output/last.pt at the last saved epoch")
-    return parser.parse_args()
+	parser = argparse.ArgumentParser(description = __doc__)
+	parser.add_argument("--features", required = True, type = Path)
+	parser.add_argument("--splits", required = True, type = Path)
+	parser.add_argument("--output", type = Path)
+	parser.add_argument("--mode", choices = ("check", "train", "eval"), default = "check")
+	parser.add_argument("--fold", type = int, choices = (1, 2, 3), default = 1)
+	parser.add_argument("--bits", type = int, choices = (8, 16, 32, 64, 128), default = 32)
+	parser.add_argument("--device", default = "cuda:0")
+	parser.add_argument("--epochs", type = int)
+	parser.add_argument("--seed", type = int, default = 2024)
+	parser.add_argument("--batch-size", type = int, default = 128)
+	parser.add_argument("--eval-batch-size", type = int, default = 256)
+	parser.add_argument("--workers", type = int, default = 0)
+	parser.add_argument("--full-check", action = "store_true", help = "Decode and validate every feature file")
+	parser.add_argument("--resume", action = "store_true", help = "Resume from output/last.pt at the last saved epoch")
+	return parser.parse_args()
 
 
 if __name__ == "__main__":
-    run(parse_args())
+	run(parse_args())

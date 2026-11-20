@@ -18,7 +18,7 @@ MIRFlickr:
     cls_attn: MIRFlickr_cls_attn_text.pkl
     attn: MIRFlickr_attn_text.pkl
   label: MIRFlickr_label.pkl
-  
+
 NUSWIDE:
   root: data/author_features/closed_set/NUSWIDE/
   image:
@@ -54,7 +54,7 @@ NUSWIDE:
       attn: NUSWIDE_attn_image_chunk_3.pkl
     text:
       attn: NUSWIDE_attn_text_chunk_3.pkl
-  
+
 MSCOCO:
   root: data/author_features/closed_set/MSCOCO/
   image:

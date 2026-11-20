@@ -2,7 +2,6 @@
 
 以下命令从仓库根目录执行，适用 Linux x86_64。
 
-
 ```bash
 conda create -n zscmr-depro -c conda-forge -y python=3.10 pip numpy=1.26.4 scipy=1.12.0 scikit-learn=1.4.2 matplotlib=3.8.4 tqdm=4.66.5 pyyaml=6.0.2 six=1.16.0 joblib=1.4.2
 conda activate zscmr-depro

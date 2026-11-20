@@ -76,7 +76,7 @@ NUSWIDE:
       attn: NUSWIDE_attn_image_chunk_3.pkl
     text:
       attn: NUSWIDE_attn_text_chunk_3.pkl
-  
+
 MSCOCO:
   root: data/author_features/generalization/MSCOCO/Generalization_6/
   source:
@@ -105,7 +105,7 @@ MSCOCO:
       cls_attn: MSCOCO_cls_attn_text.pkl
       attn: MSCOCO_attn_text.pkl
     label: MSCOCO_label.pkl
-    
+
   chunk0:
     image:
       attn: MSCOCO_attn_image_chunk_0.pkl

@@ -10,7 +10,9 @@ conda activate zscmr-jfse
 python -m pip install -r methods/papers/Code_JFSE/requirements.gpu.lock.txt
 ```
 
-TensorFlow GPU 系统库配置见 [方法说明](README_GZSL.md)。评价使用 PyTorch 环境；可使用 [MDVAE 环境](../MDVAE/ENVIRONMENT.md)。在公共本机配置中将 ZS_CMR_EVAL_PYTHON 设置为该环境的 python 路径，路径可在激活对应环境后用 command -v python 取得。
+TensorFlow GPU 系统库配置见 [方法说明](README_GZSL.md)。评价使用 PyTorch
+环境；可使用 [MDVAE 环境](../MDVAE/ENVIRONMENT.md)。在公共本机配置中将 ZS_CMR_EVAL_PYTHON 设置为该环境的 python
+路径，路径可在激活对应环境后用 command -v python 取得。
 
 准备共享数据见 [公共初始化](../../../docs/configuration/runtime_setup.md)。
 

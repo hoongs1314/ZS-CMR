@@ -2,7 +2,8 @@
 
 [2026-11-06 对比准备：隔离环境、GPU 0 授权与实际验证](SETUP_COMPARISON_20261106.md)
 
-论文：[Meta-Semantic Induction for Generalized Cross-Modal Hashing](https://doi.org/10.1109/TMM.2026.3718259)，IEEE TMM，2026。
+论文：[Meta-Semantic Induction for Generalized Cross-Modal Hashing](https://doi.org/10.1109/TMM.2026.3718259)，IEEE
+TMM，2026。
 作者代码：[WangBowen7/MSIH](https://github.com/WangBowen7/MSIH)。本目录在作者代码基础上保留了特征重建和自定义 GZSL 适配。
 
 重建 CLIP 特征、自定义 GZSL 划分。已有完整特征可直接执行第 4 节。
@@ -31,7 +32,8 @@ python -m pip check
 - `NUSWIDE/`：`Flickr/`、`Groundtruth/AllLabels/`、`ImageList/`、`NUS_WID_Tags/`、`Concepts81.txt`。
 - `coco2017/`：`train2017/`、`val2017/`，`annotations/` 下对应的 captions、instances 共四份 JSON。
 
-数据整理工具已纳入仓库的 `tools/data_access/legacy/crossmodal_data_prep/`，提取器继续使用 `MSIH/feature_prep/`。现有实验复用固定数据和三折，不重新生成划分。日常接入使用：
+数据整理工具已纳入仓库的 `tools/data_access/legacy/crossmodal_data_prep/`，提取器继续使用 `MSIH/feature_prep/`
+。现有实验复用固定数据和三折，不重新生成划分。日常接入使用：
 
 ```bash
 cd ~/codes/ZS-CMR
@@ -41,7 +43,8 @@ python -B -m tools.data_access prepare --models MSIH --datasets mirflickr nuswid
 
 原始整理工具和划分生成器保留作来源与合成数据测试用途；新建其他数据版本时使用新输出目录，并单独确认协议。当前三折禁止重新抽样。完整说明见 [数据接入](../../../tools/data_access/README.md)。
 
-三折轮换未见类：MIR 固定 8/8/8，NUS 字母序 7/7/7，COCO 字母序 27/27/26，类别见 `classes.json`。每折训练 5000 个纯已见样本，查询 2000 个纯已见＋2000 个含未见类样本；混合标签保留且不进训练。其余样本为统一检索库，包含训练样本。划分种子 2024/2025/2026。
+三折轮换未见类：MIR 固定 8/8/8，NUS 字母序 7/7/7，COCO 字母序 27/27/26，类别见 `classes.json`。每折训练 5000 个纯已见样本，查询
+2000 个纯已见＋2000 个含未见类样本；混合标签保留且不进训练。其余样本为统一检索库，包含训练样本。划分种子 2024/2025/2026。
 
 ## 3. 特征提取
 
@@ -79,9 +82,11 @@ python -B -u extract_msih_features.py \
   --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
 ```
 
-ViT-B/16 权重下载支持续传与 SHA256 校验。输出每图一个 NPY（图像 144 头、文本 96 头、每头 512 维），三折共用。文本分别使用 MIR tags、NUS 1k 标签、COCO 全部 caption 的编码均值。
+ViT-B/16 权重下载支持续传与 SHA256 校验。输出每图一个 NPY（图像 144 头、文本 96 头、每头 512 维），三折共用。文本分别使用 MIR
+tags、NUS 1k 标签、COCO 全部 caption 的编码均值。
 
-`report.json` 为 `complete` 才可训练。提取中断后重跑原命令；保持输入、划分、代码和 PyTorch 版本一致。图片迁移用 `--image-root`；试提取用 `--limit 16`。
+`report.json` 为 `complete` 才可训练。提取中断后重跑原命令；保持输入、划分、代码和 PyTorch 版本一致。图片迁移用
+`--image-root`；试提取用 `--limit 16`。
 
 ## 4. 一次运行完整实验
 
@@ -101,9 +106,12 @@ tail -f ~/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/launcher.log
 cat ~/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/progress.json
 ```
 
-中断或失败后重跑同一启动命令：已完成组跳过，未完成组恢复；单组失败继续其余组。同一输出目录禁止重复启动。数据或训练代码改变时使用新的 `--output`。
+中断或失败后重跑同一启动命令：已完成组跳过，未完成组恢复；单组失败继续其余组。同一输出目录禁止重复启动。数据或训练代码改变时使用新的
+`--output`。
 
-输出位于 `runs/full_experiment/`：每组子目录含检查点、指标和日志；`results.csv` 保存各折结果，`summary.csv` 保存三折均值及样本标准差。完整汇总应为 `completed_folds=3`；空查询组记为空值，`valid_folds` 为参与统计的折数。`progress.json` 的 `status=complete` 表示 45 组全部通过结果校验。
+输出位于 `runs/full_experiment/`：每组子目录含检查点、指标和日志；`results.csv` 保存各折结果，`summary.csv`
+保存三折均值及样本标准差。完整汇总应为 `completed_folds=3`；空查询组记为空值，`valid_folds` 为参与统计的折数。
+`progress.json` 的 `status=complete` 表示 45 组全部通过结果校验。
 
 仅查看任务，不启动训练：
 
@@ -126,15 +134,19 @@ python -B -u reevaluate_hash_codes.py
 
 ## 6. 作者协议入口与本地配置
 
-上文使用 `main_gzsl.py` 和 `run_experiments.py`，沿用本项目现有服务器数据路径、特征格式和自定义划分。作者协议入口为 `main_g_folder_coco.py`、`main_g_folder_nuswide.py`，两条路线所需数据不同。
+上文使用 `main_gzsl.py` 和 `run_experiments.py`，沿用本项目现有服务器数据路径、特征格式和自定义划分。作者协议入口为
+`main_g_folder_coco.py`、`main_g_folder_nuswide.py`，两条路线所需数据不同。
 
 作者的个人绝对路径配置已替换为：
 
 - `config/common_config.example.yaml`：逐样本数据、折索引、标签词向量及闭集特征路径。
 - `config/common_config_generalization.example.yaml`：作者 source/target 特征路径与文件名。
 
-使用作者入口前，将所需模板复制为同目录的 `common_config.local.yaml` 或 `common_config_generalization.local.yaml`，填写实际路径。加载器优先读取 `.local.yaml`，不存在时读取 `.example.yaml`；本地配置由 Git 忽略。配置中的相对数据路径以 **MSIH 目录** 为基准，请从该目录运行作者入口。`data/author_features/` 只是示例位置，数据需自行准备。
+使用作者入口前，将所需模板复制为同目录的 `common_config.local.yaml` 或 `common_config_generalization.local.yaml`
+，填写实际路径。加载器优先读取 `.local.yaml`，不存在时读取 `.example.yaml`；本地配置由 Git 忽略。配置中的相对数据路径以 *
+*MSIH 目录** 为基准，请从该目录运行作者入口。`data/author_features/` 只是示例位置，数据需自行准备。
 
-作者入口的默认输出为 `outputs/author_protocol/`，`--RESULT_SAVE_PATH` 可覆盖。两个脚本保留原实验超参数，设备通过 `--device cuda:1` 显式选择物理 GPU 1；请勿再设置 `CUDA_VISIBLE_DEVICES` 重映射。未调用的旧 `get_args_parser()` 参数块已移除。
+作者入口的默认输出为 `outputs/author_protocol/`，`--RESULT_SAVE_PATH` 可覆盖。两个脚本保留原实验超参数，设备通过
+`--device cuda:1` 显式选择物理 GPU 1；请勿再设置 `CUDA_VISIBLE_DEVICES` 重映射。未调用的旧 `get_args_parser()` 参数块已移除。
 
 通用 CLIP 权重继续由 `feature_prep/` 使用；权重目录、训练结果和缓存均被忽略。此次仓库整理未安装依赖或执行训练、特征提取和完整评价。

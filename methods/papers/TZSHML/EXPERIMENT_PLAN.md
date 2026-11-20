@@ -8,37 +8,47 @@
 - 统一协议：零样本跨模态检索固定实验指导方案。
 - 指南 SHA-256：fa3967e2bf0f2070c6def34614ae6d764911279f166586f94abaa71e78e392df。
 - 验证状态：TZSHML Python 的局部数值与接口测试已通过；新候选已核对论文信息、方法要点和公开代码范围，尚未完成逐篇全文复现审计，也未运行其训练。真实数据训练、草图方法迁移效果和服务器环境尚未验证。
-- 本次范围：TZSHML 本地 Python 移植沿用已交付版本；按用户要求，优先 2025–2026 年 CCF A；训练原始编码器和 patch/token 级改造不再作为降低推荐优先级的理由。本轮仅修订方案，草图代码改造、远程部署及正式训练尚未开展。
+- 本次范围：TZSHML 本地 Python 移植沿用已交付版本；按用户要求，优先 2025–2026 年 CCF A；训练原始编码器和 patch/token
+  级改造不再作为降低推荐优先级的理由。本轮仅修订方案，草图代码改造、远程部署及正式训练尚未开展。
 
 ## 要回答的问题
 
 只用纯已见类别的图文训练，在已见与未见共同组成的检索库中，模型能否检索未见语义，并保留已见语义检索能力？当查询同时有两类标签时，提升是否真正来自未见语义匹配？在相同实际二值码长下，学习哈希是否优于对通用/零样本表示做简单压缩？
 
-方法、码长是主要变化因素；数据版本、索引、候选库、图文配对、评分程序保持一致。对冻结全局特征方法统一使用已有 CLIP ViT-B/16；MSIH 的注意力头输入单独标注。迁移后的结果写明“图文多标签适配”，原草图论文分数不并入此表。
+方法、码长是主要变化因素；数据版本、索引、候选库、图文配对、评分程序保持一致。对冻结全局特征方法统一使用已有 CLIP ViT-B/16；MSIH
+的注意力头输入单独标注。迁移后的结果写明“图文多标签适配”，原草图论文分数不并入此表。
 
 ## 新方法优先级：以投稿对比价值为中心
 
-用户已明确接受原始编码器训练、图像 patch 与文本 token 级改造。本版优先考虑：未见类别泛化是否为核心问题、2025–2026 年的正式 CCF A 发表、核心机制能否保留、与现有基线是否互补，以及作者实现的实际范围。实现工作量记录为执行条件，不作为将有价值新方法降到旧方法之后的依据。
+用户已明确接受原始编码器训练、图像 patch 与文本 token 级改造。本版优先考虑：未见类别泛化是否为核心问题、2025–2026 年的正式
+CCF A 发表、核心机制能否保留、与现有基线是否互补，以及作者实现的实际范围。实现工作量记录为执行条件，不作为将有价值新方法降到旧方法之后的依据。
 
-等级统一采用 2026 年目录。此次逐表复核发现，IJCAI 在该版为 B 类；上一版把 MCC 写为当前 A 类有误。其 2024 年发表时的旧目录 A 类身份可以另注，但不能与 TMM 的 2026 年新目录 A 类身份混用。本版更正，历史方案保留原内容并由本版覆盖其选择结论。
-目录证据：[CCF 2026 目录，大学官网存档](https://cce.ncepu.edu.cn/docs/2026-08/75b5af5644e64b519884bf7383f1bde9.pdf)，PDF 第44页 TMM 为 A、第35页 SIGIR 为 A、第57页 AAAI/CVPR 为 A、第58页 IJCAI 为 B。
+等级统一采用 2026 年目录。此次逐表复核发现，IJCAI 在该版为 B 类；上一版把 MCC 写为当前 A 类有误。其 2024 年发表时的旧目录 A
+类身份可以另注，但不能与 TMM 的 2026 年新目录 A 类身份混用。本版更正，历史方案保留原内容并由本版覆盖其选择结论。
+目录证据：[CCF 2026 目录，大学官网存档](https://cce.ncepu.edu.cn/docs/2026-08/75b5af5644e64b519884bf7383f1bde9.pdf)，PDF
+第44页 TMM 为 A、第35页 SIGIR 为 A、第57页 AAAI/CVPR 为 A、第58页 IJCAI 为 B。
 
-| 文献 | 正式来源 | 当前角色 | 选择理由与实现状态 |
-|---|---|---|---|
-| PuXIM — Purified Zero-Shot Sketch-Based Image Retrieval | TMM 2026，A | 首批主选 | 类别零样本与无关语义净化直接相关，覆盖局部掩码、重建和跨模态交互。作者发布模型及训练代码；本项目未运行。由上一版进阶备选提升为主选。 |
-| DePro — Domain Ensemble using Decoupled Prompts for Universal Cross-Domain Retrieval | SIGIR 2025，A | 首批主选 | 以未见类别/域泛化为核心，覆盖 prompt 解耦、保留预训练知识和域集成，与 PuXIM 的净化机制互补。有模型、训练及数据加载代码，已核对独立编码流程。 |
-| COP — CrOss-View Attention Prompt for Zero-Shot Sketch-Based Image Retrieval | TMM 2026，A | 第三个方法的优先候选 | 原文明列标准、广义及跨数据集零样本评测，比仅报告零样本下游迁移更贴合需求。提示池注意力与跨视图查询有对照价值；尚未确认公开训练实现，沿用此前“留下有代码的”约束，暂不列入已具备代码的执行组。 |
-| DeFT-LoRA — Decoupled and Fused Tuning with LoRA Experts for Universal Cross-Domain Retrieval | AAAI 2026，A | 最新方法候补 | 共享 LoRA、域专属专家、动态融合覆盖另一条适配路线。论文明确未见类别与域泛化；作者仓库 ab8beb4e4d6081d175bfed541c0dc2e3edb032b2 只有 README，内容 Coming soon，尚无训练实现。 |
+| 文献                                                                                            | 正式来源         | 当前角色       | 选择理由与实现状态                                                                                                               |
+|-----------------------------------------------------------------------------------------------|--------------|------------|-------------------------------------------------------------------------------------------------------------------------|
+| PuXIM — Purified Zero-Shot Sketch-Based Image Retrieval                                       | TMM 2026，A   | 首批主选       | 类别零样本与无关语义净化直接相关，覆盖局部掩码、重建和跨模态交互。作者发布模型及训练代码；本项目未运行。由上一版进阶备选提升为主选。                                                      |
+| DePro — Domain Ensemble using Decoupled Prompts for Universal Cross-Domain Retrieval          | SIGIR 2025，A | 首批主选       | 以未见类别/域泛化为核心，覆盖 prompt 解耦、保留预训练知识和域集成，与 PuXIM 的净化机制互补。有模型、训练及数据加载代码，已核对独立编码流程。                                          |
+| COP — CrOss-View Attention Prompt for Zero-Shot Sketch-Based Image Retrieval                  | TMM 2026，A   | 第三个方法的优先候选 | 原文明列标准、广义及跨数据集零样本评测，比仅报告零样本下游迁移更贴合需求。提示池注意力与跨视图查询有对照价值；尚未确认公开训练实现，沿用此前“留下有代码的”约束，暂不列入已具备代码的执行组。                         |
+| DeFT-LoRA — Decoupled and Fused Tuning with LoRA Experts for Universal Cross-Domain Retrieval | AAAI 2026，A  | 最新方法候补     | 共享 LoRA、域专属专家、动态融合覆盖另一条适配路线。论文明确未见类别与域泛化；作者仓库 ab8beb4e4d6081d175bfed541c0dc2e3edb032b2 只有 README，内容 Coming soon，尚无训练实现。 |
 
-首批执行选择为 PuXIM + DePro；不强行凑三篇。COP 优先补齐代码证据后加入，DeFT-LoRA 在获得实现后再次判断与 DePro 的互补性。此处“优先补齐”是文献与实现准备顺序，本轮没有创建监控或自动下载任务。
+首批执行选择为 PuXIM + DePro；不强行凑三篇。COP 优先补齐代码证据后加入，DeFT-LoRA 在获得实现后再次判断与 DePro
+的互补性。此处“优先补齐”是文献与实现准备顺序，本轮没有创建监控或自动下载任务。
 
 ### 扩展排查与原候选处理
 
 - CLIP-SBIR（CVPR 2023）：退为经典 prompt 参照，首批不做；其迁移细节保留在 v2 备份。
 - MCC（IJCAI 2024）：保留机制补充身份，当前目录为 B，不计入本轮 A 类主选；核心损失实现及论文/代码差异的核对仍有价值。
-- SketchFusion（CVPR 2025）：确认有作者源码，已发布入口主要为密集对应训练。它研究通用草图表征，涉及 CLIP 与扩散视觉特征融合。纯文本缺少对应的视觉扩散特征支路，将其变为图文检索需要重新定义表示形成机制；暂不列主基线的理由是方法身份与任务匹配，非算力或改造工作量。
-- DisAmb（CVPR 2026，Modeling the Visual Ambiguity of Human Sketches）：已确认正式论文，研究歧义监督对零样本草图检索的影响；尚未确认作者公开实现。与 PuXIM 的净化思路相关，列阅读候补，不默认同时增加训练。
-- SeCo-SBIR（2026）：作者预印本明确类别、广义和跨数据集零样本；检索到的 huutuan1705/SeCoSBIR 当前提交 e70aead311777a884c350f5bc96a2aa85a708d85 只有 index.html，没有训练代码。会议正式记录尚待主来源补核，不作为已核实可执行 A 类基线。
+- SketchFusion（CVPR 2025）：确认有作者源码，已发布入口主要为密集对应训练。它研究通用草图表征，涉及 CLIP
+  与扩散视觉特征融合。纯文本缺少对应的视觉扩散特征支路，将其变为图文检索需要重新定义表示形成机制；暂不列主基线的理由是方法身份与任务匹配，非算力或改造工作量。
+- DisAmb（CVPR 2026，Modeling the Visual Ambiguity of Human Sketches）：已确认正式论文，研究歧义监督对零样本草图检索的影响；尚未确认作者公开实现。与
+  PuXIM 的净化思路相关，列阅读候补，不默认同时增加训练。
+- SeCo-SBIR（2026）：作者预印本明确类别、广义和跨数据集零样本；检索到的 huutuan1705/SeCoSBIR 当前提交
+  e70aead311777a884c350f5bc96a2aa85a708d85 只有 index.html，没有训练代码。会议正式记录尚待主来源补核，不作为已核实可执行 A
+  类基线。
 - DAP（SIGIR 2025）和 GIR-OTSQ（IJCV 2026）继续保留此前代码缺项记录；AMA（AAAI 2024）保留此前实现问题记录。未确认代码的文献不标成“无代码”，只记录当前检索边界。
 
 三篇计划中的 PuXIM、DePro、COP 原方法均是连续检索，迁移后使用共享量化形成二值码。主表必须区分原生哈希与连续表示后置哈希。图文多标签与混合查询属于本项目适配，不写成原论文已经验证的设定。
@@ -51,13 +61,19 @@
 作者仓库：https://github.com/YHdian0716/ZS-SBIR-MCC
 核对版本：c0b0575952022d3a3074f35e614565a13cec66d7。
 
-1. 首选论文的 CLIP-tri+MCC 路线。以固定纯已见训练图文构建 triplet，保留相似度容量约束；两模态各自编码。原文仅训练 LayerNorm 参数，图文适配分别使用视觉与文本编码器的 LayerNorm，而非把全局缓存送入另加的 MLP 并称原方法复现。
-2. 使用统一 CLIP ViT-B/16 时明确记录骨干与原配置差异；仅训练本折允许样本。图像使用原始像素，文本使用原始描述/标签文本。数据行号、类别划分和查询库成员保持不变。现有冻结 512 维缓存不能反映 LayerNorm 更新。
-3. 对具有共同训练标签的跨模态样本构造正对，标签完全不相交的样本构造负对。MCC 的类间集合按训练多标签关系明确定义，避免把对角线及同类样本混入类间容量统计。该多标签关系替换是适配设计。
-4. 公开 core.py 对 lambda 先乘入两分项，再在汇总时各乘一次；论文总目标按一次加权。代码还对完整相似度矩阵取均值，没有类别掩码，neg_feat 未参与计算。实施前固定以论文定义为主的 MCC-ML，并为权重次数、掩码与梯度做局部数值验证；原作者实现可保留诊断对照，不能静默混用。
-5. 作者论文配置可作为起点：Adam、lr=1e-4、batch64、60 epochs、triplet margin=0.3。CLIP-tri+MCC 的草图/图像容量目标为 0.1/0；把 0.1 用到文本侧属于待检查的初始化，不宣称是作者推荐的图文参数。若训练尺度不适配，在指南允许的内层检查中作有限调整，最终查询不参与选参。
+1. 首选论文的 CLIP-tri+MCC 路线。以固定纯已见训练图文构建 triplet，保留相似度容量约束；两模态各自编码。原文仅训练 LayerNorm
+   参数，图文适配分别使用视觉与文本编码器的 LayerNorm，而非把全局缓存送入另加的 MLP 并称原方法复现。
+2. 使用统一 CLIP ViT-B/16 时明确记录骨干与原配置差异；仅训练本折允许样本。图像使用原始像素，文本使用原始描述/标签文本。数据行号、类别划分和查询库成员保持不变。现有冻结
+   512 维缓存不能反映 LayerNorm 更新。
+3. 对具有共同训练标签的跨模态样本构造正对，标签完全不相交的样本构造负对。MCC
+   的类间集合按训练多标签关系明确定义，避免把对角线及同类样本混入类间容量统计。该多标签关系替换是适配设计。
+4. 公开 core.py 对 lambda 先乘入两分项，再在汇总时各乘一次；论文总目标按一次加权。代码还对完整相似度矩阵取均值，没有类别掩码，neg_feat
+   未参与计算。实施前固定以论文定义为主的 MCC-ML，并为权重次数、掩码与梯度做局部数值验证；原作者实现可保留诊断对照，不能静默混用。
+5. 作者论文配置可作为起点：Adam、lr=1e-4、batch64、60 epochs、triplet margin=0.3。CLIP-tri+MCC 的草图/图像容量目标为 0.1/0；把
+   0.1 用到文本侧属于待检查的初始化，不宣称是作者推荐的图文参数。若训练尺度不适配，在指南允许的内层检查中作有限调整，最终查询不参与选参。
 6. 每折得到独立图像/文本向量后，分别报告连续余弦和共享 PCA+ITQ 的五种码长。图文共用量化参数，均只在训练表示上拟合。
-7. 为判断收益是否来自 MCC，保存同骨干、同 LayerNorm 调整和同 triplet 的无 MCC 对照。它是明确的机制对照，若执行需单列 9 次额外训练预算，不隐含在主方法数量内。
+7. 为判断收益是否来自 MCC，保存同骨干、同 LayerNorm 调整和同 triplet 的无 MCC 对照。它是明确的机制对照，若执行需单列 9
+   次额外训练预算，不隐含在主方法数量内。
 
 ### DePro：prompt 解耦与域集成的图文多标签适配
 
@@ -66,12 +82,16 @@
 核对版本：8608a4f2299893b23b6ca4ff137b1a3d8fc49e51。
 已读 README、DePro.py、DePro_visual.py、DePro_textual.py 与 trainer.py 评价分支；已核对主来源的方法介绍，尚未完成全文逐式审计或运行。
 
-1. 保留类 prompt 与通用域 prompt 解耦、解耦/正则目标、域感知 triplet-hard 以及域集成。原代码包含文本类原型，但它们不是输入样本的 caption 表示；图文版需新增真正读取原始样本文本的编码路径。
+1. 保留类 prompt 与通用域 prompt 解耦、解耦/正则目标、域感知 triplet-hard 以及域集成。原代码包含文本类原型，但它们不是输入样本的
+   caption 表示；图文版需新增真正读取原始样本文本的编码路径。
 2. 图像侧保留视觉 prompt 形成机制；文本侧实现 token prompt 与必要的维度投影。图文作为两个已见模态，类别仍按固定三折留出；不把模态替换直接声称为原文的“未知视觉域”实验。
 3. 保留原生 ViT-B/32 作为作者条件的参考，统一 B/16 作为可声明的受控骨干条件；正式主配置在适配审计时预先冻结。需要编码器更新就读取原始数据，固定索引和配对不变。
-4. 单标签分类、类 prompt 的屏蔽和 triplet 关系需改为多标签语义：屏蔽全部正类对应项，正对共享至少一个训练类，负对训练类集合不相交；分类目标使用完整多热标签。具体目标及其尺度需与原损失逐项对齐，改动单列，不能只取首标签。
-5. 源码独立编码查询与候选；trainer.py 同时计算 CP-only 分支和 CP+UDP 分支，并拼接后评价。数组索引 [1] 对应 CP-only，并非变量名 fixed 所暗示的纯冻结 CLIP。图文版按实际计算保留两路与集成，不删除域集成以方便量化。
-6. 两个归一化分支可先形成 1024 维独立连续表示，再用训练图文共同拟合共享 PCA+ITQ，生成固定实际码长。采用哪种归一化/融合方式在正式测试前冻结，不从作者脚本输出的多个最终分数中选最好的一项。
+4. 单标签分类、类 prompt 的屏蔽和 triplet
+   关系需改为多标签语义：屏蔽全部正类对应项，正对共享至少一个训练类，负对训练类集合不相交；分类目标使用完整多热标签。具体目标及其尺度需与原损失逐项对齐，改动单列，不能只取首标签。
+5. 源码独立编码查询与候选；trainer.py 同时计算 CP-only 分支和 CP+UDP 分支，并拼接后评价。数组索引 [1] 对应 CP-only，并非变量名
+   fixed 所暗示的纯冻结 CLIP。图文版按实际计算保留两路与集成，不删除域集成以方便量化。
+6. 两个归一化分支可先形成 1024 维独立连续表示，再用训练图文共同拟合共享
+   PCA+ITQ，生成固定实际码长。采用哪种归一化/融合方式在正式测试前冻结，不从作者脚本输出的多个最终分数中选最好的一项。
 7. 评价时编码接口只接样本内容，不读真实查询类别；训练标签可用于 prompt 学习与采样。原代码的标签转换和最终指标计算与模型前向分开重构，测试时不以已见/未见身份路由。
 8. 保留完整方法及一个同骨干、同预算的简单微调/无解耦控制。主训练先用作者配置；若配置不适配，依固定指南做有限内层检查。控制组是否执行及额外预算单列。
 
@@ -81,31 +101,38 @@
 作者仓库：https://github.com/WoodratTradeCo/PuXIM
 核对版本：adff40c012b4a8833b3c854814f154acd3d994d9。
 
-1. 已核实其训练使用语义引导的视觉 patch 净化、重建和跨模态交互；推理 stage='val' 返回独立 ViT 表示。因而可在推理后接共享二值量化，无需让每个查询与整个库逐对进入联合编码器。
-2. 图文版需要保留图像 patch，将草图视觉序列替换为文本 token 序列及维度投影。视觉 patch 的数量、文本可变长度、跨注意力 mask 和重建目标需分别定义；全局缓存或注意力头向量不能充当原 patch 序列。
+1. 已核实其训练使用语义引导的视觉 patch 净化、重建和跨模态交互；推理 stage='val' 返回独立 ViT
+   表示。因而可在推理后接共享二值量化，无需让每个查询与整个库逐对进入联合编码器。
+2. 图文版需要保留图像 patch，将草图视觉序列替换为文本 token 序列及维度投影。视觉 patch 的数量、文本可变长度、跨注意力 mask
+   和重建目标需分别定义；全局缓存或注意力头向量不能充当原 patch 序列。
 3. 语义筛选只使用允许训练样本的已见标签与类描述，多标签样本明确聚合全部正类信息。测试编码不输入查询标签，也不使用未见查询样本拟合净化器。
-4. 公开训练目标包含 triplet、重建和匹配项。所读 net.py 存在 opts.match 的外部依赖需解决；先核对入口和执行分支，再做小规模前向、反向与独立推理检查。代码存在不等于本环境已能运行。
-5. 原 DINO/CLIP 教师及额外 token 信息单列条件。若统一改成 CLIP B/16，说明哪些教师/骨干被替换，保留核心净化与交互后才能将结果命名 PuXIM-ML+ITQ。
-6. 作为主选，先完成核心机制保留、数据边界、数值和训练有效性检查，随后按授权范围执行正式训练；不按最终测试优劣决定是否保留结果。其 9 次连续基础训练和 45 次量化拟合已计入首批预算。
+4. 公开训练目标包含 triplet、重建和匹配项。所读 net.py 存在 opts.match
+   的外部依赖需解决；先核对入口和执行分支，再做小规模前向、反向与独立推理检查。代码存在不等于本环境已能运行。
+5. 原 DINO/CLIP 教师及额外 token 信息单列条件。若统一改成 CLIP B/16，说明哪些教师/骨干被替换，保留核心净化与交互后才能将结果命名
+   PuXIM-ML+ITQ。
+6. 作为主选，先完成核心机制保留、数据边界、数值和训练有效性检查，随后按授权范围执行正式训练；不按最终测试优劣决定是否保留结果。其
+   9 次连续基础训练和 45 次量化拟合已计入首批预算。
 
 ### 统一后置哈希
 
-所有新增连续方法采用同一后置量化口径：只使用本折训练图像与训练文本表示共同拟合中心、PCA 和 ITQ，两模态共用全部参数。连续输出维度需至少 128，分别生成 8/16/32/64/128 bit。查询与最终候选表示只作变换，不重新中心化、不拟合量化器。连续余弦与二值汉明评价并存，用于分清表示收益和量化损失。
+所有新增连续方法采用同一后置量化口径：只使用本折训练图像与训练文本表示共同拟合中心、PCA 和 ITQ，两模态共用全部参数。连续输出维度需至少
+128，分别生成 8/16/32/64/128 bit。查询与最终候选表示只作变换，不重新中心化、不拟合量化器。连续余弦与二值汉明评价并存，用于分清表示收益和量化损失。
 
 ## 完整对比组与投稿组织
 
-| 组 | 方法 | 目的与处理 |
-|---|---|---|
-| 通用表示 | 冻结 CLIP 连续余弦 | 基础表示参照，明确输入骨干 |
-| 图文原生哈希 | MSIH、TZSHML-Python | 保留与图文二值检索直接相关的对照；TZSHML 比较实际码维度 |
-| 图文类别零样本表示后量化 | JFSE-RH、MDVAE-RH | 复用合规既有结果，保留原配置身份 |
-| 最新 A 类方法迁移 | PuXIM-ML+ITQ（2026）、DePro-ML+ITQ（2025） | 首批新方法，分别覆盖语义净化与 prompt 解耦/集成，均保留连续结果 |
-| 待比较方法 | 用户主方法 | 同数据、同评价，按最终模块安排消融 |
-| 待补实现的最新 A 类 | COP（2026）、DeFT-LoRA（2026） | 补齐实现与方法审计后才纳入执行矩阵，不预填成绩 |
-| 可选机制/历史参照 | MCC（2024，当前 B）、CLIP-SBIR（2023，A） | 非首批必做，不用于充当 2025–2026 年代表 |
+| 组            | 方法                                    | 目的与处理                                |
+|--------------|---------------------------------------|--------------------------------------|
+| 通用表示         | 冻结 CLIP 连续余弦                          | 基础表示参照，明确输入骨干                        |
+| 图文原生哈希       | MSIH、TZSHML-Python                    | 保留与图文二值检索直接相关的对照；TZSHML 比较实际码维度      |
+| 图文类别零样本表示后量化 | JFSE-RH、MDVAE-RH                      | 复用合规既有结果，保留原配置身份                     |
+| 最新 A 类方法迁移   | PuXIM-ML+ITQ（2026）、DePro-ML+ITQ（2025） | 首批新方法，分别覆盖语义净化与 prompt 解耦/集成，均保留连续结果 |
+| 待比较方法        | 用户主方法                                 | 同数据、同评价，按最终模块安排消融                    |
+| 待补实现的最新 A 类  | COP（2026）、DeFT-LoRA（2026）             | 补齐实现与方法审计后才纳入执行矩阵，不预填成绩              |
+| 可选机制/历史参照    | MCC（2024，当前 B）、CLIP-SBIR（2023，A）      | 非首批必做，不用于充当 2025–2026 年代表            |
 
 主清单包含 6 个论文方法、3 个基础参照，加用户主方法。AG-MIH 按指南退出；原先较早草图方法不进入首批。
-投稿中以“直接任务基线 + 2025–2026 年强泛化方法 + 简单压缩参照”组织实验。近期 A 类身份用于说明对比覆盖的时效性，方法价值还由同协议结果、保留核心机制与公平训练条件支撑。
+投稿中以“直接任务基线 + 2025–2026 年强泛化方法 + 简单压缩参照”组织实验。近期 A
+类身份用于说明对比覆盖的时效性，方法价值还由同协议结果、保留核心机制与公平训练条件支撑。
 
 保留原方法完整机制，端到端训练、局部信息及外部教师均可使用并单列。每种新增连续方法保存连续结果与统一后置量化结果；若后来追加学习型哈希头，统一架构、预算和损失，不给某一基线额外定制有利模块。
 JFSE/MDVAE 的 RH 与新方法 ITQ 区分；共同量化补充可从保存的训练表示生成，不覆盖历史结果。核心结论同时展示同输入/训练权限控制与完整方法表现，不把骨干或额外教师收益都归为哈希模块。
@@ -129,6 +156,7 @@ JFSE/MDVAE 的 RH 与新方法 ITQ 区分；共同量化补充可从保存的训
 ## 固定数据与四项结果
 
 沿用三个数据集的既有类别组，不重新抽样：
+
 - NUS-WIDE：21类，7/7/7；190421个可用图文样本，候选库186421。
 - COCO2017：80类，27/27/26；122218个可用图文样本，候选库118218。
 - MIRFlickr：24类，固定8/8/8；22483个可用图文样本，候选库18483。
@@ -136,12 +164,12 @@ JFSE/MDVAE 的 RH 与新方法 ITQ 区分；共同量化补充可从保存的训
 - 全部最终查询从候选库排除，训练样本保留在库；混合样本的完整标签保留。
 - 折1/2/3分别留A/B/C。训练种子2024与原划分种子2024/2025/2026分别记录。
 
-| 主表顺序 | 查询 | 候选库 | 相关性 |
-|---|---|---|---|
-| 已见 | 纯已见 + 混合 | 完整统一库 | 共享至少一个已见标签 |
-| 未见 | 纯未见 + 混合 | 同一完整库 | 共享至少一个未见标签 |
-| 纯未见 | 纯未见 | 同一完整库 | 共享至少一个未见标签 |
-| 混合 | 混合 | 同一完整库 | 共享至少一个未见标签 |
+| 主表顺序 | 查询       | 候选库   | 相关性        |
+|------|----------|-------|------------|
+| 已见   | 纯已见 + 混合 | 完整统一库 | 共享至少一个已见标签 |
+| 未见   | 纯未见 + 混合 | 同一完整库 | 共享至少一个未见标签 |
+| 纯未见  | 纯未见      | 同一完整库 | 共享至少一个未见标签 |
+| 混合   | 混合       | 同一完整库 | 共享至少一个未见标签 |
 
 首要结论看“未见”mAP@ALL，必须同时看已见保持与混合未见分项。一个混合查询在两种语义评分中使用同一排序。
 两方向分别报告。二值码只按汉明距离；同距离候选使用 tie-aware 解析期望。辅助保存 P@50，历史 mAP@50、H 和任意标签检索分项进入留档。
@@ -149,10 +177,13 @@ JFSE/MDVAE 的 RH 与新方法 ITQ 区分；共同量化补充可从保存的训
 
 ## 输入与信息边界
 
-TZSHML 与适合冻结输入的方法继续使用已有 CLIP ViT-B/16 全局 512 维图文特征；MSIH 记录头级输入。DePro 的 prompt 训练和 PuXIM 的局部净化/交互使用固定行号对应的原始图像与文本，完整提取所需 patch/token。重新编码不改变任何三折样本成员与类别分组，COCO 多描述聚合保持既有规则。
+TZSHML 与适合冻结输入的方法继续使用已有 CLIP ViT-B/16 全局 512 维图文特征；MSIH 记录头级输入。DePro 的 prompt 训练和 PuXIM
+的局部净化/交互使用固定行号对应的原始图像与文本，完整提取所需 patch/token。重新编码不改变任何三折样本成员与类别分组，COCO
+多描述聚合保持既有规则。
 学习的中心、锚点、聚类、PCA、ITQ、容量目标选择及归一化统计只从允许训练样本获得。最终查询与库中其余样本不参与训练或选参。
 类别词向量是辅助语义，记录来源、类别映射、复合词处理和签名。不得以未见样本均值代替类别语义；暂留类别检查遵守同样的信息边界。
-CLIP 等通用预训练可能包含相关概念；这里的未见是固定下游训练中未出现的类别。评估使用当前指南的混合查询和统一库，不将原草图标准 ZSL 指标直接并入本项目 GZSL 表。
+CLIP 等通用预训练可能包含相关概念；这里的未见是固定下游训练中未出现的类别。评估使用当前指南的混合查询和统一库，不将原草图标准
+ZSL 指标直接并入本项目 GZSL 表。
 
 ## 配置与执行预算
 
@@ -170,7 +201,8 @@ COP 或 DeFT-LoRA 每增加一个经核验的连续方法，预估增加 9 次�
 
 1. 先完成 TZSHML 的真实训练特征接入，以及作者 MATLAB/Python 的可控中间状态对照；现有13项测试作为代码检查依据。
 2. 部署后先用各折允许训练/检查样本做小规模有效性检查，检查参数确实更新、数值有限、两模态能独立编码，记录唯一编码数和常量位比例。
-3. 优先完成 PuXIM 的图文 token 接入和净化/重建目标审计，以及 DePro 的样本文本编码、prompt 解耦和域集成适配。共同量化与独立推理验证通过后，按授权范围正式训练。COP、DeFT-LoRA 暂不计入执行。
+3. 优先完成 PuXIM 的图文 token 接入和净化/重建目标审计，以及 DePro 的样本文本编码、prompt
+   解耦和域集成适配。共同量化与独立推理验证通过后，按授权范围正式训练。COP、DeFT-LoRA 暂不计入执行。
 4. 固定配置与实际搜索投入，进行32 bit阶段；依据工程有效性继续其他码长，不以最终分数好坏决定是否保留某基线。
 5. 对所有方法运行共同四口径评价，保留完整输出与逐查询值；核对缓存、标签、索引和评分文件签名。
 6. 默认32 bit增加：纯未见库对照、剔除训练/检查样本后的库、逐未见类结果。保持主表不增加新列。
@@ -179,35 +211,63 @@ COP 或 DeFT-LoRA 每增加一个经核验的连续方法，预估增加 9 次�
 
 ## 环境、记录与交付
 
-TZSHML 的矩阵优化使用 CPU；CUDA 训练和评价只用物理 GPU 1，单卡。各迁移入口需显式设备参数，不把作者脚本的 GPU 数量参数当作物理卡号，也不直接沿用多卡启动器。
+TZSHML 的矩阵优化使用 CPU；CUDA 训练和评价只用物理 GPU 1，单卡。各迁移入口需显式设备参数，不把作者脚本的 GPU
+数量参数当作物理卡号，也不直接沿用多卡启动器。
 优先使用现有 torch221 环境，缺包或需独立环境时再报告具体差异；本轮未安装或升级环境。
 
-代码、日志与结果分别放在对应 /home/gmn/codes/ZS-CMR/方法/ 目录及其 runs/logs 下；数据和特征保持在 /home/gmn/datasets。新任务不使用范围之外的日志目录。
+代码、日志与结果分别放在对应 /home/gmn/codes/ZS-CMR/方法/ 目录及其 runs/logs 下；数据和特征保持在
+/home/gmn/datasets。新任务不使用范围之外的日志目录。
 每次保存作者来源与版本、指南与评分版本、特征/索引签名、训练配置来源、检查标签使用、模型/核参数、输出码及全局行号、日志、逐查询指标与三折汇总。过程日志无进展或数值异常时先报告与诊断，不自动杀掉或重启长训练。
 
-主工作簿 E:\Master\文献阅读\文献阅读记录.xlsx 的“零样本实验汇总”只填已见—未见—纯未见—混合的 mAP@ALL，保留现有样式和原sheet备份。完整记录进入 E:\Master\文献阅读\阅读工作\实验统计\零样本实验研究留档.xlsx。
+主工作簿 E:\Master\文献阅读\文献阅读记录.xlsx 的“零样本实验汇总”只填已见—未见—纯未见—混合的
+mAP@ALL，保留现有样式和原sheet备份。完整记录进入 E:\Master\文献阅读\阅读工作\实验统计\零样本实验研究留档.xlsx。
 本轮交付代码与方案，不向工作簿写入未运行成绩。
 
 ## 主要证据与公开实现审计
 
 核对日期：2026-11-09。仓库是否含文件与本机能否完整训练分别记录；本轮未声称以下工程已运行通过。
 
-- MCC：[IJCAI 官方论文页](https://ijcai.org/proceedings/2024/197)、[全文](https://www.ijcai.org/proceedings/2024/0197.pdf)、[作者实现](https://github.com/YHdian0716/ZS-SBIR-MCC)。核对方法、容量定义、训练设置及 core.py；仓库仅含 README、core.py、test_core.py 和 .gitignore。
-- CLIP-SBIR：[CVPR 官方论文页](https://openaccess.thecvf.com/content/CVPR2023/html/Sain_CLIP_for_All_Things_Zero-Shot_Sketch-Based_Image_Retrieval_Fine-Grained_or_CVPR_2023_paper.html)、[作者代码](https://github.com/aneeshan95/Sketch_LVM)。核对 README、model_LN_prompt.py 及配置/训练文件范围，基础版本实际目标与论文全部版本有差别。
-- PuXIM：[IEEE](https://ieeexplore.ieee.org/document/11249420/)、[作者所在大学的发表记录](https://ink.library.smu.edu.sg/sis_research/11249/)、[作者代码](https://github.com/WoodratTradeCo/PuXIM)。核对发表信息、摘要、训练入口与 net.py 的训练/独立推理分支；尚未完成全文逐式审计。
-- AMA：[AAAI 论文](https://ojs.aaai.org/index.php/AAAI/article/view/29588)、[作者代码](https://github.com/xuexiyin/AMA)。核对无监督设定和 builder.py/ex_losses.py；静态问题须后续验证修复。
+-
+MCC：[IJCAI 官方论文页](https://ijcai.org/proceedings/2024/197)、[全文](https://www.ijcai.org/proceedings/2024/0197.pdf)、[作者实现](https://github.com/YHdian0716/ZS-SBIR-MCC)
+。核对方法、容量定义、训练设置及 core.py；仓库仅含 README、core.py、test_core.py 和 .gitignore。
+-
+CLIP-SBIR：[CVPR 官方论文页](https://openaccess.thecvf.com/content/CVPR2023/html/Sain_CLIP_for_All_Things_Zero-Shot_Sketch-Based_Image_Retrieval_Fine-Grained_or_CVPR_2023_paper.html)、[作者代码](https://github.com/aneeshan95/Sketch_LVM)
+。核对 README、model_LN_prompt.py 及配置/训练文件范围，基础版本实际目标与论文全部版本有差别。
+-
+PuXIM：[IEEE](https://ieeexplore.ieee.org/document/11249420/)、[作者所在大学的发表记录](https://ink.library.smu.edu.sg/sis_research/11249/)、[作者代码](https://github.com/WoodratTradeCo/PuXIM)
+。核对发表信息、摘要、训练入口与 net.py 的训练/独立推理分支；尚未完成全文逐式审计。
+- AMA：[AAAI 论文](https://ojs.aaai.org/index.php/AAAI/article/view/29588)、[作者代码](https://github.com/xuexiyin/AMA)
+  。核对无监督设定和 builder.py/ex_losses.py；静态问题须后续验证修复。
 - DAP：[仓库](https://github.com/hzcted/DAP)，核对提交 d20b0991a4a18cb5d63c18615565f483a9447686，只有 README。
-- GIR-OTSQ：[期刊页](https://link.springer.com/article/10.1007/s11263-026-02857-5)、[仓库](https://github.com/ZHlo-404/GIR-OTSQ)，核对提交 89573130cfeefddb6b7ed5b23caaaa4f07d5da79，未发现模型与训练实现。
-- 等级：[CCF 人工智能目录](https://www.ccf.org.cn/Academic_Evaluation/AI/)、[CCF 图形学与多媒体目录](https://www.ccf.org.cn/Academic_Evaluation/CGAndMT/)。按当前目录标注，历史版可能不同。
-- TZSHML：[论文](https://doi.org/10.1016/j.patcog.2024.110717)、[作者源码](https://github.com/szq0816/TZSHML/tree/701628f82e5cdda674c8d5337ef8dd3730be60f3)。Python 移植验证记录仍以 README、SOURCE.json、VALIDATION.json 为准，本轮不修改代码和原验证结论。
+-
+GIR-OTSQ：[期刊页](https://link.springer.com/article/10.1007/s11263-026-02857-5)、[仓库](https://github.com/ZHlo-404/GIR-OTSQ)
+，核对提交 89573130cfeefddb6b7ed5b23caaaa4f07d5da79，未发现模型与训练实现。
+-
+等级：[CCF 人工智能目录](https://www.ccf.org.cn/Academic_Evaluation/AI/)、[CCF 图形学与多媒体目录](https://www.ccf.org.cn/Academic_Evaluation/CGAndMT/)
+。按当前目录标注，历史版可能不同。
+-
+TZSHML：[论文](https://doi.org/10.1016/j.patcog.2024.110717)、[作者源码](https://github.com/szq0816/TZSHML/tree/701628f82e5cdda674c8d5337ef8dd3730be60f3)
+。Python 移植验证记录仍以 README、SOURCE.json、VALIDATION.json 为准，本轮不修改代码和原验证结论。
 
 ## 本版新增来源及核对边界
 
-- DePro：[ACM 正式记录](https://doi.org/10.1145/3726302.3729946)、[SIGIR 官方摘要](https://sigir2025.dei.unipd.it/detailed-program/paper?paper=f2fc990265c712c49d51a18a32b39f0c)、[作者代码](https://github.com/pSGAme/DePro)。训练/模型/独立编码及集成代码已静态阅读，未运行。
-- COP：[作者机构的正式发表记录与摘要](https://scholars.cityu.edu.hk/en/publications/cop-cross-view-attention-prompt-for-zero-shot-sketch-based-image-/)、[DOI](https://doi.org/10.1109/TMM.2026.3654420)。明确提及 Generalized ZS-SBIR；本轮没有把原始 GZSL 候选库细则或多标签支持写成已核实。
-- DeFT-LoRA：[AAAI 正式论文](https://ojs.aaai.org/index.php/AAAI/article/view/38110)、[作者仓库](https://github.com/wildboarman/DeFT-LoRA)。核对 2026 年发表和未见类别/域核心目标，仓库仅占位。
-- DisAmb：[CVPR 2026 论文](https://openaccess.thecvf.com/content/CVPR2026/papers/Zhou_Modeling_the_Visual_Ambiguity_of_Human_Sketches_CVPR_2026_paper.pdf)。已确认正式来源及歧义机制，代码未确认。
-- SketchFusion：[CVPR 2025 论文](https://openaccess.thecvf.com/content/CVPR2025/html/Koley_SketchFusion_Learning_Universal_Sketch_Features_through_Fusing_Foundation_Models_CVPR_2025_paper.html)、[作者仓库](https://github.com/TapasKumarDutta1/SketchFusion)。核对源码树 d7ceb78c2d60269c59567e3eca206e4cee16e035 和 README，公开入口为 pck_train_combined.py；未声称完整图文检索已实现。
-- SeCo-SBIR：[作者预印本](https://arxiv.org/abs/2608.03120)、[检索到的同名仓库](https://github.com/huutuan1705/SeCoSBIR)。仓库只有网页文件，未确认作者完整代码和正式会议记录，暂不作为可执行 A 类基线。
+-
+DePro：[ACM 正式记录](https://doi.org/10.1145/3726302.3729946)、[SIGIR 官方摘要](https://sigir2025.dei.unipd.it/detailed-program/paper?paper=f2fc990265c712c49d51a18a32b39f0c)、[作者代码](https://github.com/pSGAme/DePro)
+。训练/模型/独立编码及集成代码已静态阅读，未运行。
+-
+COP：[作者机构的正式发表记录与摘要](https://scholars.cityu.edu.hk/en/publications/cop-cross-view-attention-prompt-for-zero-shot-sketch-based-image-/)、[DOI](https://doi.org/10.1109/TMM.2026.3654420)
+。明确提及 Generalized ZS-SBIR；本轮没有把原始 GZSL 候选库细则或多标签支持写成已核实。
+-
+DeFT-LoRA：[AAAI 正式论文](https://ojs.aaai.org/index.php/AAAI/article/view/38110)、[作者仓库](https://github.com/wildboarman/DeFT-LoRA)
+。核对 2026 年发表和未见类别/域核心目标，仓库仅占位。
+-
+DisAmb：[CVPR 2026 论文](https://openaccess.thecvf.com/content/CVPR2026/papers/Zhou_Modeling_the_Visual_Ambiguity_of_Human_Sketches_CVPR_2026_paper.pdf)
+。已确认正式来源及歧义机制，代码未确认。
+-
+SketchFusion：[CVPR 2025 论文](https://openaccess.thecvf.com/content/CVPR2025/html/Koley_SketchFusion_Learning_Universal_Sketch_Features_through_Fusing_Foundation_Models_CVPR_2025_paper.html)、[作者仓库](https://github.com/TapasKumarDutta1/SketchFusion)
+。核对源码树 d7ceb78c2d60269c59567e3eca206e4cee16e035 和 README，公开入口为 pck_train_combined.py；未声称完整图文检索已实现。
+- SeCo-SBIR：[作者预印本](https://arxiv.org/abs/2608.03120)、[检索到的同名仓库](https://github.com/huutuan1705/SeCoSBIR)
+  。仓库只有网页文件，未确认作者完整代码和正式会议记录，暂不作为可执行 A 类基线。
 
-本轮核验日期 2026-11-09。选择结论已更新，原 v2 备份为 EXPERIMENT_PLAN_v2_2023plus.md；TZSHML Python 代码与先前 13 项测试记录均未改动。本轮不修改文献工作簿的既有等级字段。
+本轮核验日期 2026-11-09。选择结论已更新，原 v2 备份为 EXPERIMENT_PLAN_v2_2023plus.md；TZSHML Python 代码与先前 13
+项测试记录均未改动。本轮不修改文献工作簿的既有等级字段。

@@ -1,6 +1,7 @@
 # TZSHML Python 移植
 
-对应论文：Kailing Yong 等，Two-stage zero-shot sparse hashing with missing labels for cross-modal retrieval，Pattern Recognition 155 (2024), 110717。
+对应论文：Kailing Yong 等，Two-stage zero-shot sparse hashing with missing labels for cross-modal retrieval，Pattern
+Recognition 155 (2024), 110717。
 [论文](https://doi.org/10.1016/j.patcog.2024.110717) · [作者代码](https://github.com/szq0816/TZSHML)
 
 作者代码版本：701628f82e5cdda674c8d5337ef8dd3730be60f3。
@@ -10,7 +11,8 @@
 ## 当前完成范围
 
 已实现 NumPy/SciPy 核心、缺失标签恢复、核映射、固定三折加载与编码、共同评价接口、特征打包和类别向量构造。
-2026-11-09 本地 13 项测试通过，包括独立密集矩阵公式对照、恢复标签目标的优化器对照、两阶段合成数据流程、模型保存加载、真实九折索引检查、共同评价的 CPU 执行与候选顺序不变性。
+2026-11-09 本地 13 项测试通过，包括独立密集矩阵公式对照、恢复标签目标的优化器对照、两阶段合成数据流程、模型保存加载、真实九折索引检查、共同评价的
+CPU 执行与候选顺序不变性。
 
 尚未在真实图文特征上完成训练，尚未运行服务器 CUDA，尚未与 MATLAB/Octave 在相同中间状态下逐值对照。合成测试只验证实现，不生成论文实验成绩。
 本机测试环境：Python 3.11.8、NumPy 2.4.4、SciPy 1.17.1；共同评分另用 PyTorch 2.11.0+cpu。
@@ -49,14 +51,16 @@ D=8/16/32/64/128，r=1/1/2/3/6，sf=r/D。
 7. 训练式中的漂移符号与 demo 推理的减漂移存在差异；t 更新也按源码顺序保留。Python 推理使用 X@P-t。
 8. 作者 demo 在未见类剔除前对整个 I_tr/T_tr 核化；本项目先取固定纯已见 train，再拟合核化。函数签名中的未见查询/库参数实际未用于核心训练，本实现删除这些无用训练参数。
 9. 作者 demo 将训练样本的共享 B 放入库。本项目统一用各模态编码器给所有 query/gallery 生成码，包括训练样本；这一候选编码适配单独记录。
-10. 作者缺失生成器先选 MR 比例样本，再遮蔽这些样本 MR 比例标签项，全训练池缺失约 MR²。不同 MR 复现实验必须记录两层比例。本项目完整标签主比较用 MR=0，第一阶段无缺失可恢复，直接进入第二阶段。
+10. 作者缺失生成器先选 MR 比例样本，再遮蔽这些样本 MR 比例标签项，全训练池缺失约 MR²。不同 MR 复现实验必须记录两层比例。本项目完整标签主比较用
+    MR=0，第一阶段无缺失可恢复，直接进入第二阶段。
 11. 作者论文类别语义使用 GloVe；现成仓库只附 MIRFlickr 的属性矩阵。新数据集需按固定 classes.json 构造相应类别语义，不能用测试图文估计类别中心。
 
 ## 环境
 
 核心依赖只有 NumPy 和 SciPy，CPU 执行。共同评分复用已有 PyTorch；正式 GPU 评价仅使用物理 cuda:1，不重映射设备。
 
-依赖约束见 requirements.txt。现有环境能导入时不安装或升级。若环境缺包，先报告实际缺项再安装，避免更改 torch221 的兼容 NumPy 版本。
+依赖约束见 requirements.txt。现有环境能导入时不安装或升级。若环境缺包，先报告实际缺项再安装，避免更改 torch221 的兼容 NumPy
+版本。
 本地已验证：
 
 ```powershell
@@ -81,7 +85,8 @@ fit 的 missing_image、missing_text、missing_labels 接收另一个仅来自�
 
 ## 固定数据接口
 
-固定数据目录包含 classes.json、labels_task.npy、fold_1/2/3.npz；三折使用 train/query/gallery/eligible/seen_columns/unseen_columns。
+固定数据目录包含 classes.json、labels_task.npy、fold_1/2/3.npz；三折使用
+train/query/gallery/eligible/seen_columns/unseen_columns。
 原始全局行号不是筛选后的连续下标：
 NUS-WIDE labels_task 为 269648 行、eligible 为 190421 行；COCO2017 为 123287/122218；MIRFlickr 为 25000/22483。
 pack_features.py 保留并排序真实 row_index，run_fixed_fold.py 使用映射读取，输出依旧保存原全局行号。
