@@ -4,7 +4,8 @@
 
 ## 目录职责
 
-每个方法独立维护 run_experiment.py，作为本项目入口，可以调用原作者模型与训练模块。ENVIRONMENT.md 维护方法依赖；ADAPTATION.md 说明当前适配和输入要求。原作者 README 保留上游材料，不承担公共初始化。
+每个方法独立维护 run_experiment.py，作为本项目入口，可以调用原作者模型与训练模块。ENVIRONMENT.md 维护方法依赖；ADAPTATION.md
+说明当前适配和输入要求。原作者 README 保留上游材料，不承担公共初始化。
 
 已有统一适配器登记在 tools/runtime/registry.py，参数和命令构造在 tools/runtime/runner.py。不适用现有适配器的新方法自行实现入口，遵守共同契约。
 
@@ -19,7 +20,8 @@ data = dataset_paths("nuswide")
 # data["heads"], data["global_features"], data["semantics"]
 ```
 
-入口统一使用 --dataset、--fold、--seed、--device、--output、--mode。显式参数覆盖公共默认值；数据和权重位置从公共配置读取。专用超参数留在方法内，不强制统一不同文献的轮数、批量大小和损失。
+入口统一使用
+--dataset、--fold、--seed、--device、--output、--mode。显式参数覆盖公共默认值；数据和权重位置从公共配置读取。专用超参数留在方法内，不强制统一不同文献的轮数、批量大小和损失。
 
 ## 数据契约
 
@@ -46,4 +48,5 @@ plan 显示命令，train 启动实验。替换入口前核对方法支持的参
 
 ## 评价
 
-连续特征或二值码均须带全局样本编号。字段和调用接口由 [evaluation/README.md](../../evaluation/README.md) 维护；科学定义由固定实验指南维护。连续训练与后置哈希分别保存产物及关联。结果汇总不属于本接入流程。
+连续特征或二值码均须带全局样本编号。字段和调用接口由 [evaluation/README.md](../../evaluation/README.md)
+维护；科学定义由固定实验指南维护。连续训练与后置哈希分别保存产物及关联。结果汇总不属于本接入流程。

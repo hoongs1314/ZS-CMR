@@ -26,6 +26,8 @@ git rev-parse HEAD
 source config/env.sh
 ```
 
-同步前处理已有源码修改，保留独有内容并在本地整合。不要使用 reset --hard 或 git clean 覆盖未提交内容。只包含已提交到本地的重复改动时，也先保存再整理，随后使用快进同步。
+同步前处理已有源码修改，保留独有内容并在本地整合。不要使用 reset --hard 或 git clean
+覆盖未提交内容。只包含已提交到本地的重复改动时，也先保存再整理，随后使用快进同步。
 
-两端 HEAD 应一致。源码提交不会包含数据目录迁移、依赖安装或实验输出；这些资源按各自文档管理。Shell 脚本通过 .gitattributes 固定 LF 换行，可在 Linux 加载。
+两端 HEAD 应一致。源码提交不会包含数据目录迁移、依赖安装或实验输出；这些资源按各自文档管理。Shell 脚本通过 .gitattributes 固定
+LF 换行，可在 Linux 加载。

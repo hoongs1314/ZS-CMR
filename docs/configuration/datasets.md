@@ -4,13 +4,15 @@
 
 ## 原始来源
 
-| 数据集 | 原始来源 | 使用内容 |
-|---|---|---|
-| NUS-WIDE | [新加坡国立大学](https://lms.comp.nus.edu.sg/wp-content/uploads/2019/research/nuswide/NUS-WIDE.html) | 图片、81 类标注、图片名单和 1k 用户标签；代码选择固定 21 类 |
-| COCO2017 | [COCO 官方](https://cocodataset.org/#download) | train/val 图片、instances 与 captions |
-| MIRFlickr-25K | [莱顿大学](https://press.liacs.nl/mirflickr/mirdownload.html) | 25K 图片、用户标签、v080 的 24 类标注 |
+| 数据集           | 原始来源                                                                                          | 使用内容                                |
+|---------------|-----------------------------------------------------------------------------------------------|-------------------------------------|
+| NUS-WIDE      | [新加坡国立大学](https://lms.comp.nus.edu.sg/wp-content/uploads/2019/research/nuswide/NUS-WIDE.html) | 图片、81 类标注、图片名单和 1k 用户标签；代码选择固定 21 类 |
+| COCO2017      | [COCO 官方](https://cocodataset.org/#download)                                                  | train/val 图片、instances 与 captions   |
+| MIRFlickr-25K | [莱顿大学](https://press.liacs.nl/mirflickr/mirdownload.html)                                     | 25K 图片、用户标签、v080 的 24 类标注           |
 
-本项目三折由上述原始数据生成，不是原始提供方发布的划分。实现为 [prepare_datasets.py](../../tools/data_access/prepare_datasets.py) 和 [make_fixed_splits.py](../../tools/data_access/make_fixed_splits.py)，固定内容签名为 [fixed_splits.json](../../config/fixed_splits.json)。
+本项目三折由上述原始数据生成，不是原始提供方发布的划分。实现为 [prepare_datasets.py](../../tools/data_access/prepare_datasets.py)
+和 [make_fixed_splits.py](../../tools/data_access/make_fixed_splits.py)
+，固定内容签名为 [fixed_splits.json](../../config/fixed_splits.json)。
 
 NUS-WIDE 按原始提供方的获取条件取得完整图片及标注包，解压为下方结构。来源无法访问或原图不全时，先取得相同数据的完整授权副本；不通过删图重新抽样。不提供未经确认的镜像地址。
 
@@ -65,7 +67,6 @@ unzip -n "$ZS_CMR_DATA_ROOT/downloads/mirflickr/mirflickr25k_annotations_v080.zi
 
 mirflickr25k_annotations_v080 是官方原始数据包名称，保留其来源名称；项目生成目录使用第 4 节的无版本名称。
 
-
 ## 整理三个数据集与生成固定三折
 
 ```bash
@@ -75,7 +76,8 @@ python -m tools.runtime.prepare splits --datasets nuswide coco2017 mirflickr --e
 
 base 整理样本、文本、标签，不复制图片；输出目录必须为空，已有完整资源直接复用。
 
-splits 优先复用 processed/{dataset}_splits；目录不存在时优先导入 ZS_CMR_SPLIT_SOURCE/{dataset}，否则从基础数据确定性生成。固定参数为每折训练 5000、两类查询各 2000、三折划分种子 2024/2025/2026。生成器落盘前核对全部标签、类别映射及索引数组的内容签名，不一致立即停止。更换训练种子不改变划分。
+splits 优先复用 processed/{dataset}_splits；目录不存在时优先导入 ZS_CMR_SPLIT_SOURCE/{dataset}，否则从基础数据确定性生成。固定参数为每折训练
+5000、两类查询各 2000、三折划分种子 2024/2025/2026。生成器落盘前核对全部标签、类别映射及索引数组的内容签名，不一致立即停止。更换训练种子不改变划分。
 
 没有现有三折文件时，也可直接执行完整生成命令：
 
@@ -96,28 +98,32 @@ python -m tools.runtime.prepare features --datasets nuswide coco2017 mirflickr -
 python -m tools.runtime.prepare formats --datasets nuswide coco2017 mirflickr --models MDVAE --execute
 ```
 
-formats 的 --models 只列需要的方法，可用 MSIH、JFSE、MDVAE、TZSHML、ZSDH_ACC。方法名称选择已有格式转换规则，不承诺对应方法适配完整。当前全局矩阵导出复用头特征缓存，仅使用全局表示时也会先产生头特征缓存，工具不自动删除它。
+formats 的 --models 只列需要的方法，可用
+MSIH、JFSE、MDVAE、TZSHML、ZSDH_ACC。方法名称选择已有格式转换规则，不承诺对应方法适配完整。当前全局矩阵导出复用头特征缓存，仅使用全局表示时也会先产生头特征缓存，工具不自动删除它。
 
-权重默认读取 ZS_CMR_CLIP_B16，缺失时提取器从固定的 OpenAI CLIP 来源获取并校验。也可提前提供相同文件；SHA-256 为 5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f。
+权重默认读取 ZS_CMR_CLIP_B16，缺失时提取器从固定的 OpenAI CLIP 来源获取并校验。也可提前提供相同文件；SHA-256 为
+5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f。
 
 ## 正式目录与保留规则
 
 路径相对于 ZS_CMR_DATA_ROOT：
 
-| 目录 | 内容 |
-|---|---|
-| raw/{dataset}/ | 原始图片、文本、标注 |
-| processed/{dataset}_base/ | 样本、文本、标签与原始行号 |
-| processed/{dataset}_splits/ | 类别映射、labels_task.npy、fold_1/2/3.npz、协议和完成标记 |
-| features/{dataset}_clip_heads/ | 头特征、全局特征及提取清单 |
-| processed/{dataset}_clip_global/ | 全局矩阵、行号、标签和按需生成的 MAT |
-| processed/{dataset}_class_semantics/ | 类别语义 |
-| features/{dataset}_tzshml/ | TZSHML 特征视图 |
-| attributes/ | 方法类别属性 |
-| weights/ | 预训练权重 |
-| checks/ | 实际开展内层选参时使用的固定名单 |
-| downloads/ | 下载压缩包，解压内容完整且有来源备份后可由使用者清理 |
+| 目录                                   | 内容                                          |
+|--------------------------------------|---------------------------------------------|
+| raw/{dataset}/                       | 原始图片、文本、标注                                  |
+| processed/{dataset}_base/            | 样本、文本、标签与原始行号                               |
+| processed/{dataset}_splits/          | 类别映射、labels_task.npy、fold_1/2/3.npz、协议和完成标记 |
+| features/{dataset}_clip_heads/       | 头特征、全局特征及提取清单                               |
+| processed/{dataset}_clip_global/     | 全局矩阵、行号、标签和按需生成的 MAT                        |
+| processed/{dataset}_class_semantics/ | 类别语义                                        |
+| features/{dataset}_tzshml/           | TZSHML 特征视图                                 |
+| attributes/                          | 方法类别属性                                      |
+| weights/                             | 预训练权重                                       |
+| checks/                              | 实际开展内层选参时使用的固定名单                            |
+| downloads/                           | 下载压缩包，解压内容完整且有来源备份后可由使用者清理                  |
 
-目录名不附研究迭代版本；资源身份通过内容和元数据确定。不兼容的骨干或特征配置使用独立数据根目录，避免混用。实验输出写入 ZS_CMR_OUTPUT_ROOT。
+目录名不附研究迭代版本；资源身份通过内容和元数据确定。不兼容的骨干或特征配置使用独立数据根目录，避免混用。实验输出写入
+ZS_CMR_OUTPUT_ROOT。
 
-保留加载器使用的元数据、完成标记和续跑清单，不额外生成逐次验证 JSON。头特征提取可按完成记录续跑；基础整理和格式导出不承诺任意中断位置续跑，失败时保留现场。工具不自动清理原始数据、权重或已有产物。
+保留加载器使用的元数据、完成标记和续跑清单，不额外生成逐次验证
+JSON。头特征提取可按完成记录续跑；基础整理和格式导出不承诺任意中断位置续跑，失败时保留现场。工具不自动清理原始数据、权重或已有产物。
