@@ -45,6 +45,7 @@ class Corpus:
 		self.split = dict(np.load(self.splits / f'fold_{fold}.npz'))
 		import sys
 		sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'methods/papers/TZSHML'))
+		# 当前复用 TZSHML 的固定划分检查；它只验证名单，不运行 TZSHML 的训练。
 		from run_fixed_fold import validate_split
 		self.train, self.query, self.gallery, self.seen, self.unseen = validate_split(self.split, self.labels)
 		self.classes = [x['name'] for x in json.loads((self.splits / 'classes.json').read_text())['columns']]
@@ -77,6 +78,8 @@ class Corpus:
 		if not target.is_relative_to(self.image_root): raise ValueError('Image escapes approved root: ' + str(target))
 		with Image.open(target) as im: return self.transforms[train](im.convert('RGB'))
 
+	# 训练从样本已有描述中随机选一条；正式 encode_all 会分别编码全部描述后聚合。
+	# labels 仅切出本折已见列用于损失，样本文本仍来自原始 caption/tags。
 	def batch(self, rows, tokenize, device, train = False, rng = None):
 		images = torch.stack([self.image(r, train) for r in rows]).to(device)
 		texts = [self.texts[int(r)][int(rng.integers(len(self.texts[int(r)])))] if train else self.texts[int(r)][0] for r in

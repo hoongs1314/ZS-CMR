@@ -112,8 +112,10 @@ def main():
 		batch = 24;
 		accum = 1
 	else:
+		# PuXIM 图文适配只向类别原型模块提供本折已见类，样本文本另由 Corpus 读取。
 		from PuXIM.model_ml import PuXIMML, clip
 		model = PuXIMML(a.weights, [corpus.classes[c] for c in corpus.seen], a.device).to(a.device);
+		# 固定 PuXIM 适配配置：40 轮、64 个图文对；训练结束后再独立编码和评价。
 		epochs = 40;
 		lr = 1e-5;
 		decay = 1e-3;
@@ -164,6 +166,7 @@ def main():
 				rows = sample_pk(corpus, rng)
 			else:
 				# 成对选择标签不相交的样本，保证每个 anchor 至少有一个真实负例。
+				# 每次先选一个训练样本，再配一个标签不相交样本，保证批内负例存在。
 				rows = []
 				for _ in range(batch // 2):
 					first = int(rng.choice(corpus.train));
