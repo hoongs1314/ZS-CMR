@@ -171,3 +171,8 @@ pretrained_models/
 # 新纳入方法的论文全文保留本地，源码和 tokenizer 资源纳入版本控制
 /methods/papers/STNET/paper.pdf
 /methods/papers/Uni-Retrieval/paper.pdf
+
+# 固定公共检查名单是小型协议资源，不是训练缓存。
+!/config/checks/nuswide/fold_[123].npz
+!/config/checks/coco2017/fold_[123].npz
+!/config/checks/mirflickr/fold_[123].npz

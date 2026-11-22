@@ -1,0 +1,3393 @@
+{
+  "version": "checks-v1.1.2",
+  "generator_sha256": "2050447a2f98cdc1cbd1e925707d097999404050f16e1a098c6157bc804f029d",
+  "selection_rule": "rare-class coverage then seeded random fill; first feasible seeded heldout set; no model scores; rare threshold10 is diagnostic only",
+  "sample_id_contract": "Indices refer to rows of existing labels_task.npy and original fold files. Feature sample-id mapping must be checked at use time.",
+  "origin": "Existing frozen checks-v1.1.2; restored without resampling",
+  "folds": [
+    {
+      "dataset": "nuswide",
+      "fold": 1,
+      "sample_selection_seed": 112001,
+      "heldout_selection_seed": 122001,
+      "feasibility_attempt": 1,
+      "eligible_pool": 68571,
+      "check_count": 1000,
+      "inner_train_count": 4095,
+      "inner_query_count": 177,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "ocean",
+        "plants",
+        "road",
+        "rocks",
+        "sunset"
+      ],
+      "minimum_related_gallery_count": 82,
+      "classes": [
+        {
+          "column": 7,
+          "name": "mountain",
+          "held_out": false,
+          "outer_train": 72,
+          "check": 14,
+          "inner_train": 38,
+          "inner_gallery": 72
+        },
+        {
+          "column": 8,
+          "name": "ocean",
+          "held_out": true,
+          "outer_train": 115,
+          "check": 19,
+          "inner_train": 0,
+          "inner_gallery": 115
+        },
+        {
+          "column": 9,
+          "name": "person",
+          "held_out": false,
+          "outer_train": 2728,
+          "check": 525,
+          "inner_train": 2587,
+          "inner_gallery": 2728
+        },
+        {
+          "column": 10,
+          "name": "plants",
+          "held_out": true,
+          "outer_train": 264,
+          "check": 58,
+          "inner_train": 0,
+          "inner_gallery": 264
+        },
+        {
+          "column": 11,
+          "name": "reflection",
+          "held_out": false,
+          "outer_train": 104,
+          "check": 22,
+          "inner_train": 84,
+          "inner_gallery": 104
+        },
+        {
+          "column": 12,
+          "name": "road",
+          "held_out": true,
+          "outer_train": 343,
+          "check": 62,
+          "inner_train": 0,
+          "inner_gallery": 343
+        },
+        {
+          "column": 13,
+          "name": "rocks",
+          "held_out": true,
+          "outer_train": 137,
+          "check": 29,
+          "inner_train": 0,
+          "inner_gallery": 137
+        },
+        {
+          "column": 14,
+          "name": "sky",
+          "held_out": false,
+          "outer_train": 1105,
+          "check": 230,
+          "inner_train": 849,
+          "inner_gallery": 1105
+        },
+        {
+          "column": 15,
+          "name": "snow",
+          "held_out": false,
+          "outer_train": 164,
+          "check": 28,
+          "inner_train": 119,
+          "inner_gallery": 164
+        },
+        {
+          "column": 16,
+          "name": "sunset",
+          "held_out": true,
+          "outer_train": 82,
+          "check": 20,
+          "inner_train": 0,
+          "inner_gallery": 82
+        },
+        {
+          "column": 17,
+          "name": "tree",
+          "held_out": false,
+          "outer_train": 128,
+          "check": 31,
+          "inner_train": 83,
+          "inner_gallery": 128
+        },
+        {
+          "column": 18,
+          "name": "vehicle",
+          "held_out": false,
+          "outer_train": 220,
+          "check": 43,
+          "inner_train": 147,
+          "inner_gallery": 220
+        },
+        {
+          "column": 19,
+          "name": "water",
+          "held_out": false,
+          "outer_train": 679,
+          "check": 125,
+          "inner_train": 496,
+          "inner_gallery": 679
+        },
+        {
+          "column": 20,
+          "name": "window",
+          "held_out": false,
+          "outer_train": 518,
+          "check": 114,
+          "inner_train": 438,
+          "inner_gallery": 518
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [],
+      "npz_sha256": "36c1e510e1f3909f4072beffdba01c2c79eeaccbb4061d2a1897bc3685985a12",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "55196c22cabd67aa2b64ac0a753e77e7056a390199e6de10df1716887df36636"
+        },
+        "inner_train": {
+          "shape": [
+            4095
+          ],
+          "dtype": "int64",
+          "sha256": "67ff4ad83742b94a0e342a734dbae1c3ca2bfb7c0d98b50c026ee8873f08c5e3"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "95fac8b2861dcbeabae87c2a74b93df3fff6b36d8c959bb4ea408e6e3f06913d"
+        },
+        "inner_query": {
+          "shape": [
+            177
+          ],
+          "dtype": "int64",
+          "sha256": "6b122d34365b5b2125bfbdb3659322d237f8bf8591392deb5a8f8817bc358b3b"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            9
+          ],
+          "dtype": "int64",
+          "sha256": "00f200d331b2ce41ad7ee6160d808ced007d195ef19d999f53d5a3cdb6f7e8fc"
+        },
+        "heldout_columns": {
+          "shape": [
+            5
+          ],
+          "dtype": "int64",
+          "sha256": "59c2ac8a54ec5f26eeafc716a45ff514f701afa95c34d90e21cfcf4f15c14534"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            14
+          ],
+          "dtype": "int64",
+          "sha256": "35a71718d5bd8b3635c69e008e744ced50278c4c199c36ea05c21f3da0c8fba4"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            7
+          ],
+          "dtype": "int64",
+          "sha256": "81845a01dafa45c9b26e10a7af52a92e8604d5d8ef690f1e3ccdcfe3b5c6ae98"
+        }
+      },
+      "file": "nuswide/fold_1.npz"
+    },
+    {
+      "dataset": "nuswide",
+      "fold": 2,
+      "sample_selection_seed": 112002,
+      "heldout_selection_seed": 122002,
+      "feasibility_attempt": 1,
+      "eligible_pool": 91004,
+      "check_count": 1000,
+      "inner_train_count": 3420,
+      "inner_query_count": 302,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "beach",
+        "grass",
+        "lake",
+        "sunset",
+        "water"
+      ],
+      "minimum_related_gallery_count": 86,
+      "classes": [
+        {
+          "column": 0,
+          "name": "animal",
+          "held_out": false,
+          "outer_train": 1464,
+          "check": 269,
+          "inner_train": 1095,
+          "inner_gallery": 1464
+        },
+        {
+          "column": 1,
+          "name": "beach",
+          "held_out": true,
+          "outer_train": 86,
+          "check": 20,
+          "inner_train": 0,
+          "inner_gallery": 86
+        },
+        {
+          "column": 2,
+          "name": "buildings",
+          "held_out": false,
+          "outer_train": 723,
+          "check": 127,
+          "inner_train": 571,
+          "inner_gallery": 723
+        },
+        {
+          "column": 3,
+          "name": "clouds",
+          "held_out": false,
+          "outer_train": 1626,
+          "check": 358,
+          "inner_train": 1022,
+          "inner_gallery": 1626
+        },
+        {
+          "column": 4,
+          "name": "flowers",
+          "held_out": false,
+          "outer_train": 206,
+          "check": 35,
+          "inner_train": 183,
+          "inner_gallery": 206
+        },
+        {
+          "column": 5,
+          "name": "grass",
+          "held_out": true,
+          "outer_train": 653,
+          "check": 122,
+          "inner_train": 0,
+          "inner_gallery": 653
+        },
+        {
+          "column": 6,
+          "name": "lake",
+          "held_out": true,
+          "outer_train": 203,
+          "check": 36,
+          "inner_train": 0,
+          "inner_gallery": 203
+        },
+        {
+          "column": 14,
+          "name": "sky",
+          "held_out": false,
+          "outer_train": 2254,
+          "check": 466,
+          "inner_train": 1506,
+          "inner_gallery": 2254
+        },
+        {
+          "column": 15,
+          "name": "snow",
+          "held_out": false,
+          "outer_train": 166,
+          "check": 27,
+          "inner_train": 137,
+          "inner_gallery": 166
+        },
+        {
+          "column": 16,
+          "name": "sunset",
+          "held_out": true,
+          "outer_train": 221,
+          "check": 40,
+          "inner_train": 0,
+          "inner_gallery": 221
+        },
+        {
+          "column": 17,
+          "name": "tree",
+          "held_out": false,
+          "outer_train": 122,
+          "check": 28,
+          "inner_train": 78,
+          "inner_gallery": 122
+        },
+        {
+          "column": 18,
+          "name": "vehicle",
+          "held_out": false,
+          "outer_train": 182,
+          "check": 47,
+          "inner_train": 135,
+          "inner_gallery": 182
+        },
+        {
+          "column": 19,
+          "name": "water",
+          "held_out": true,
+          "outer_train": 742,
+          "check": 152,
+          "inner_train": 0,
+          "inner_gallery": 742
+        },
+        {
+          "column": 20,
+          "name": "window",
+          "held_out": false,
+          "outer_train": 557,
+          "check": 124,
+          "inner_train": 508,
+          "inner_gallery": 557
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [],
+      "npz_sha256": "9beade294763bc26dd581cb4731011542285f98db79acf39087781d561332993",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "559d50a40583fc0c9623d49f33cdf4e6cc4dfe9ab5df59b446bb64308f319de3"
+        },
+        "inner_train": {
+          "shape": [
+            3420
+          ],
+          "dtype": "int64",
+          "sha256": "3c008a922b60612462ecca639dfede8d233a6cc446a7f62ca52707b2d7568995"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "8b8300c4119a4b7e8a3c5ab4dfd3e9b449861c6f3692ae4fe48479099ea7f38e"
+        },
+        "inner_query": {
+          "shape": [
+            302
+          ],
+          "dtype": "int64",
+          "sha256": "7d4097a0c9c100ad91d44d47698505b8dc2763128108cb511bcf76f09faa2d9f"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            9
+          ],
+          "dtype": "int64",
+          "sha256": "c04d36c550fdfab2b2ebe9d1acb8f43b065362c09e3e93de53325b7a2affb209"
+        },
+        "heldout_columns": {
+          "shape": [
+            5
+          ],
+          "dtype": "int64",
+          "sha256": "e42ca64b0f5c092c06469c35028dde0cf0d8155ca9dd142230bc880e6665ae08"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            14
+          ],
+          "dtype": "int64",
+          "sha256": "45cc3aaeab34ab841cded6b9112e93fc0016ce3549cf3cb2ee0abc4faa238068"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            7
+          ],
+          "dtype": "int64",
+          "sha256": "d611dfd21083595c6fe9b32dcedb3e6323523bb087a847b27a429f6c5626dfef"
+        }
+      },
+      "file": "nuswide/fold_2.npz"
+    },
+    {
+      "dataset": "nuswide",
+      "fold": 3,
+      "sample_selection_seed": 112003,
+      "heldout_selection_seed": 122003,
+      "feasibility_attempt": 1,
+      "eligible_pool": 79733,
+      "check_count": 1000,
+      "inner_train_count": 4115,
+      "inner_query_count": 181,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "beach",
+        "buildings",
+        "grass",
+        "lake",
+        "rocks"
+      ],
+      "minimum_related_gallery_count": 24,
+      "classes": [
+        {
+          "column": 0,
+          "name": "animal",
+          "held_out": false,
+          "outer_train": 1451,
+          "check": 294,
+          "inner_train": 1208,
+          "inner_gallery": 1451
+        },
+        {
+          "column": 1,
+          "name": "beach",
+          "held_out": true,
+          "outer_train": 27,
+          "check": 5,
+          "inner_train": 0,
+          "inner_gallery": 27
+        },
+        {
+          "column": 2,
+          "name": "buildings",
+          "held_out": true,
+          "outer_train": 233,
+          "check": 40,
+          "inner_train": 0,
+          "inner_gallery": 233
+        },
+        {
+          "column": 3,
+          "name": "clouds",
+          "held_out": false,
+          "outer_train": 313,
+          "check": 70,
+          "inner_train": 232,
+          "inner_gallery": 313
+        },
+        {
+          "column": 4,
+          "name": "flowers",
+          "held_out": false,
+          "outer_train": 418,
+          "check": 93,
+          "inner_train": 384,
+          "inner_gallery": 418
+        },
+        {
+          "column": 5,
+          "name": "grass",
+          "held_out": true,
+          "outer_train": 573,
+          "check": 123,
+          "inner_train": 0,
+          "inner_gallery": 573
+        },
+        {
+          "column": 6,
+          "name": "lake",
+          "held_out": true,
+          "outer_train": 24,
+          "check": 6,
+          "inner_train": 0,
+          "inner_gallery": 24
+        },
+        {
+          "column": 7,
+          "name": "mountain",
+          "held_out": false,
+          "outer_train": 33,
+          "check": 5,
+          "inner_train": 19,
+          "inner_gallery": 33
+        },
+        {
+          "column": 8,
+          "name": "ocean",
+          "held_out": false,
+          "outer_train": 35,
+          "check": 12,
+          "inner_train": 28,
+          "inner_gallery": 35
+        },
+        {
+          "column": 9,
+          "name": "person",
+          "held_out": false,
+          "outer_train": 2305,
+          "check": 445,
+          "inner_train": 2176,
+          "inner_gallery": 2305
+        },
+        {
+          "column": 10,
+          "name": "plants",
+          "held_out": false,
+          "outer_train": 449,
+          "check": 74,
+          "inner_train": 361,
+          "inner_gallery": 449
+        },
+        {
+          "column": 11,
+          "name": "reflection",
+          "held_out": false,
+          "outer_train": 33,
+          "check": 8,
+          "inner_train": 19,
+          "inner_gallery": 33
+        },
+        {
+          "column": 12,
+          "name": "road",
+          "held_out": false,
+          "outer_train": 209,
+          "check": 52,
+          "inner_train": 174,
+          "inner_gallery": 209
+        },
+        {
+          "column": 13,
+          "name": "rocks",
+          "held_out": true,
+          "outer_train": 64,
+          "check": 12,
+          "inner_train": 0,
+          "inner_gallery": 64
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [
+        {
+          "column": 1,
+          "name": "beach",
+          "held_out": true,
+          "outer_train": 27,
+          "check": 5,
+          "inner_train": 0,
+          "inner_gallery": 27
+        },
+        {
+          "column": 6,
+          "name": "lake",
+          "held_out": true,
+          "outer_train": 24,
+          "check": 6,
+          "inner_train": 0,
+          "inner_gallery": 24
+        },
+        {
+          "column": 7,
+          "name": "mountain",
+          "held_out": false,
+          "outer_train": 33,
+          "check": 5,
+          "inner_train": 19,
+          "inner_gallery": 33
+        },
+        {
+          "column": 11,
+          "name": "reflection",
+          "held_out": false,
+          "outer_train": 33,
+          "check": 8,
+          "inner_train": 19,
+          "inner_gallery": 33
+        }
+      ],
+      "npz_sha256": "7e065031ddd7449396d97b8b6ac8b2f4beed7f871969c027a103024341ff3922",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "11eadedf0e13533884f827ff53c999c216a23718d6b426dd1a50f07e49ede1a5"
+        },
+        "inner_train": {
+          "shape": [
+            4115
+          ],
+          "dtype": "int64",
+          "sha256": "90ca0bfe54d73715dcfd305aa9de07b631ecbde642ef04ce92be2de70ffa504c"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "9fb7723a9e669cf6a63f75ccb636d733d716e94161875146a1a244ca8f022375"
+        },
+        "inner_query": {
+          "shape": [
+            181
+          ],
+          "dtype": "int64",
+          "sha256": "f6ee94c4adaa42e52490bcae13c83f115dee574548376dd8c02add8f86d399ef"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            9
+          ],
+          "dtype": "int64",
+          "sha256": "2fb73f00a26e8b7db0f26af746af8750c2f34094c4bd67bb51b4f76b0a5c3cdd"
+        },
+        "heldout_columns": {
+          "shape": [
+            5
+          ],
+          "dtype": "int64",
+          "sha256": "b4895ee79aea90fd25b5c959ec27e5b8ac3a6ad8ac27b8f4eb4939d3a988c5ba"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            14
+          ],
+          "dtype": "int64",
+          "sha256": "8d6386596e4beae87c4c1f35717ed59d15725eff8bd3521b8bb4f8608bc2afdd"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            7
+          ],
+          "dtype": "int64",
+          "sha256": "2f7e04fc8a59e850e8fd0e5e69600f848c4508066cbd85d13caee9bc9518e288"
+        }
+      },
+      "file": "nuswide/fold_3.npz"
+    },
+    {
+      "dataset": "coco2017",
+      "fold": 1,
+      "sample_selection_seed": 112101,
+      "heldout_selection_seed": 122101,
+      "feasibility_attempt": 2,
+      "eligible_pool": 38713,
+      "check_count": 1000,
+      "inner_train_count": 3178,
+      "inner_query_count": 356,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "fire hydrant",
+        "fork",
+        "giraffe",
+        "hair drier",
+        "hot dog",
+        "scissors",
+        "skateboard",
+        "spoon",
+        "sports ball",
+        "stop sign",
+        "suitcase",
+        "teddy bear",
+        "tennis racket",
+        "toaster",
+        "toothbrush",
+        "traffic light",
+        "train",
+        "tv"
+      ],
+      "minimum_related_gallery_count": 2,
+      "classes": [
+        {
+          "column": 27,
+          "name": "dining table",
+          "held_out": false,
+          "outer_train": 133,
+          "check": 35,
+          "inner_train": 89,
+          "inner_gallery": 133
+        },
+        {
+          "column": 28,
+          "name": "dog",
+          "held_out": false,
+          "outer_train": 204,
+          "check": 31,
+          "inner_train": 178,
+          "inner_gallery": 204
+        },
+        {
+          "column": 29,
+          "name": "donut",
+          "held_out": false,
+          "outer_train": 72,
+          "check": 17,
+          "inner_train": 69,
+          "inner_gallery": 72
+        },
+        {
+          "column": 30,
+          "name": "elephant",
+          "held_out": false,
+          "outer_train": 176,
+          "check": 38,
+          "inner_train": 170,
+          "inner_gallery": 176
+        },
+        {
+          "column": 31,
+          "name": "fire hydrant",
+          "held_out": true,
+          "outer_train": 80,
+          "check": 16,
+          "inner_train": 0,
+          "inner_gallery": 80
+        },
+        {
+          "column": 32,
+          "name": "fork",
+          "held_out": true,
+          "outer_train": 36,
+          "check": 11,
+          "inner_train": 0,
+          "inner_gallery": 36
+        },
+        {
+          "column": 33,
+          "name": "frisbee",
+          "held_out": false,
+          "outer_train": 156,
+          "check": 35,
+          "inner_train": 149,
+          "inner_gallery": 156
+        },
+        {
+          "column": 34,
+          "name": "giraffe",
+          "held_out": true,
+          "outer_train": 234,
+          "check": 53,
+          "inner_train": 0,
+          "inner_gallery": 234
+        },
+        {
+          "column": 35,
+          "name": "hair drier",
+          "held_out": true,
+          "outer_train": 11,
+          "check": 3,
+          "inner_train": 0,
+          "inner_gallery": 11
+        },
+        {
+          "column": 36,
+          "name": "handbag",
+          "held_out": false,
+          "outer_train": 160,
+          "check": 35,
+          "inner_train": 86,
+          "inner_gallery": 160
+        },
+        {
+          "column": 37,
+          "name": "horse",
+          "held_out": false,
+          "outer_train": 233,
+          "check": 50,
+          "inner_train": 221,
+          "inner_gallery": 233
+        },
+        {
+          "column": 38,
+          "name": "hot dog",
+          "held_out": true,
+          "outer_train": 54,
+          "check": 10,
+          "inner_train": 0,
+          "inner_gallery": 54
+        },
+        {
+          "column": 39,
+          "name": "keyboard",
+          "held_out": false,
+          "outer_train": 56,
+          "check": 6,
+          "inner_train": 25,
+          "inner_gallery": 56
+        },
+        {
+          "column": 40,
+          "name": "kite",
+          "held_out": false,
+          "outer_train": 204,
+          "check": 38,
+          "inner_train": 202,
+          "inner_gallery": 204
+        },
+        {
+          "column": 41,
+          "name": "knife",
+          "held_out": false,
+          "outer_train": 60,
+          "check": 19,
+          "inner_train": 29,
+          "inner_gallery": 60
+        },
+        {
+          "column": 42,
+          "name": "laptop",
+          "held_out": false,
+          "outer_train": 62,
+          "check": 10,
+          "inner_train": 38,
+          "inner_gallery": 62
+        },
+        {
+          "column": 43,
+          "name": "microwave",
+          "held_out": false,
+          "outer_train": 41,
+          "check": 7,
+          "inner_train": 36,
+          "inner_gallery": 41
+        },
+        {
+          "column": 44,
+          "name": "motorcycle",
+          "held_out": false,
+          "outer_train": 161,
+          "check": 29,
+          "inner_train": 149,
+          "inner_gallery": 161
+        },
+        {
+          "column": 45,
+          "name": "mouse",
+          "held_out": false,
+          "outer_train": 43,
+          "check": 5,
+          "inner_train": 19,
+          "inner_gallery": 43
+        },
+        {
+          "column": 46,
+          "name": "orange",
+          "held_out": false,
+          "outer_train": 32,
+          "check": 6,
+          "inner_train": 30,
+          "inner_gallery": 32
+        },
+        {
+          "column": 47,
+          "name": "oven",
+          "held_out": false,
+          "outer_train": 74,
+          "check": 15,
+          "inner_train": 64,
+          "inner_gallery": 74
+        },
+        {
+          "column": 48,
+          "name": "parking meter",
+          "held_out": false,
+          "outer_train": 19,
+          "check": 2,
+          "inner_train": 17,
+          "inner_gallery": 19
+        },
+        {
+          "column": 49,
+          "name": "person",
+          "held_out": false,
+          "outer_train": 2829,
+          "check": 531,
+          "inner_train": 1834,
+          "inner_gallery": 2829
+        },
+        {
+          "column": 50,
+          "name": "pizza",
+          "held_out": false,
+          "outer_train": 157,
+          "check": 33,
+          "inner_train": 135,
+          "inner_gallery": 157
+        },
+        {
+          "column": 51,
+          "name": "potted plant",
+          "held_out": false,
+          "outer_train": 106,
+          "check": 22,
+          "inner_train": 81,
+          "inner_gallery": 106
+        },
+        {
+          "column": 52,
+          "name": "refrigerator",
+          "held_out": false,
+          "outer_train": 50,
+          "check": 16,
+          "inner_train": 42,
+          "inner_gallery": 50
+        },
+        {
+          "column": 53,
+          "name": "remote",
+          "held_out": false,
+          "outer_train": 61,
+          "check": 8,
+          "inner_train": 39,
+          "inner_gallery": 61
+        },
+        {
+          "column": 54,
+          "name": "sandwich",
+          "held_out": false,
+          "outer_train": 58,
+          "check": 18,
+          "inner_train": 36,
+          "inner_gallery": 58
+        },
+        {
+          "column": 55,
+          "name": "scissors",
+          "held_out": true,
+          "outer_train": 57,
+          "check": 12,
+          "inner_train": 0,
+          "inner_gallery": 57
+        },
+        {
+          "column": 56,
+          "name": "sheep",
+          "held_out": false,
+          "outer_train": 153,
+          "check": 21,
+          "inner_train": 150,
+          "inner_gallery": 153
+        },
+        {
+          "column": 57,
+          "name": "sink",
+          "held_out": false,
+          "outer_train": 215,
+          "check": 44,
+          "inner_train": 187,
+          "inner_gallery": 215
+        },
+        {
+          "column": 58,
+          "name": "skateboard",
+          "held_out": true,
+          "outer_train": 231,
+          "check": 43,
+          "inner_train": 0,
+          "inner_gallery": 231
+        },
+        {
+          "column": 59,
+          "name": "skis",
+          "held_out": false,
+          "outer_train": 234,
+          "check": 50,
+          "inner_train": 233,
+          "inner_gallery": 234
+        },
+        {
+          "column": 60,
+          "name": "snowboard",
+          "held_out": false,
+          "outer_train": 150,
+          "check": 25,
+          "inner_train": 147,
+          "inner_gallery": 150
+        },
+        {
+          "column": 61,
+          "name": "spoon",
+          "held_out": true,
+          "outer_train": 24,
+          "check": 3,
+          "inner_train": 0,
+          "inner_gallery": 24
+        },
+        {
+          "column": 62,
+          "name": "sports ball",
+          "held_out": true,
+          "outer_train": 190,
+          "check": 38,
+          "inner_train": 0,
+          "inner_gallery": 190
+        },
+        {
+          "column": 63,
+          "name": "stop sign",
+          "held_out": true,
+          "outer_train": 84,
+          "check": 16,
+          "inner_train": 0,
+          "inner_gallery": 84
+        },
+        {
+          "column": 64,
+          "name": "suitcase",
+          "held_out": true,
+          "outer_train": 103,
+          "check": 17,
+          "inner_train": 0,
+          "inner_gallery": 103
+        },
+        {
+          "column": 65,
+          "name": "surfboard",
+          "held_out": false,
+          "outer_train": 359,
+          "check": 63,
+          "inner_train": 356,
+          "inner_gallery": 359
+        },
+        {
+          "column": 66,
+          "name": "teddy bear",
+          "held_out": true,
+          "outer_train": 88,
+          "check": 22,
+          "inner_train": 0,
+          "inner_gallery": 88
+        },
+        {
+          "column": 67,
+          "name": "tennis racket",
+          "held_out": true,
+          "outer_train": 276,
+          "check": 56,
+          "inner_train": 0,
+          "inner_gallery": 276
+        },
+        {
+          "column": 68,
+          "name": "tie",
+          "held_out": false,
+          "outer_train": 212,
+          "check": 50,
+          "inner_train": 183,
+          "inner_gallery": 212
+        },
+        {
+          "column": 69,
+          "name": "toaster",
+          "held_out": true,
+          "outer_train": 2,
+          "check": 1,
+          "inner_train": 0,
+          "inner_gallery": 2
+        },
+        {
+          "column": 70,
+          "name": "toilet",
+          "held_out": false,
+          "outer_train": 264,
+          "check": 52,
+          "inner_train": 252,
+          "inner_gallery": 264
+        },
+        {
+          "column": 71,
+          "name": "toothbrush",
+          "held_out": true,
+          "outer_train": 62,
+          "check": 13,
+          "inner_train": 0,
+          "inner_gallery": 62
+        },
+        {
+          "column": 72,
+          "name": "traffic light",
+          "held_out": true,
+          "outer_train": 127,
+          "check": 22,
+          "inner_train": 0,
+          "inner_gallery": 127
+        },
+        {
+          "column": 73,
+          "name": "train",
+          "held_out": true,
+          "outer_train": 288,
+          "check": 54,
+          "inner_train": 0,
+          "inner_gallery": 288
+        },
+        {
+          "column": 74,
+          "name": "truck",
+          "held_out": false,
+          "outer_train": 119,
+          "check": 33,
+          "inner_train": 85,
+          "inner_gallery": 119
+        },
+        {
+          "column": 75,
+          "name": "tv",
+          "held_out": true,
+          "outer_train": 84,
+          "check": 8,
+          "inner_train": 0,
+          "inner_gallery": 84
+        },
+        {
+          "column": 76,
+          "name": "umbrella",
+          "held_out": false,
+          "outer_train": 135,
+          "check": 27,
+          "inner_train": 119,
+          "inner_gallery": 135
+        },
+        {
+          "column": 77,
+          "name": "vase",
+          "held_out": false,
+          "outer_train": 129,
+          "check": 25,
+          "inner_train": 121,
+          "inner_gallery": 129
+        },
+        {
+          "column": 78,
+          "name": "wine glass",
+          "held_out": false,
+          "outer_train": 28,
+          "check": 9,
+          "inner_train": 18,
+          "inner_gallery": 28
+        },
+        {
+          "column": 79,
+          "name": "zebra",
+          "held_out": false,
+          "outer_train": 189,
+          "check": 46,
+          "inner_train": 168,
+          "inner_gallery": 189
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [
+        {
+          "column": 35,
+          "name": "hair drier",
+          "held_out": true,
+          "outer_train": 11,
+          "check": 3,
+          "inner_train": 0,
+          "inner_gallery": 11
+        },
+        {
+          "column": 39,
+          "name": "keyboard",
+          "held_out": false,
+          "outer_train": 56,
+          "check": 6,
+          "inner_train": 25,
+          "inner_gallery": 56
+        },
+        {
+          "column": 43,
+          "name": "microwave",
+          "held_out": false,
+          "outer_train": 41,
+          "check": 7,
+          "inner_train": 36,
+          "inner_gallery": 41
+        },
+        {
+          "column": 45,
+          "name": "mouse",
+          "held_out": false,
+          "outer_train": 43,
+          "check": 5,
+          "inner_train": 19,
+          "inner_gallery": 43
+        },
+        {
+          "column": 46,
+          "name": "orange",
+          "held_out": false,
+          "outer_train": 32,
+          "check": 6,
+          "inner_train": 30,
+          "inner_gallery": 32
+        },
+        {
+          "column": 48,
+          "name": "parking meter",
+          "held_out": false,
+          "outer_train": 19,
+          "check": 2,
+          "inner_train": 17,
+          "inner_gallery": 19
+        },
+        {
+          "column": 53,
+          "name": "remote",
+          "held_out": false,
+          "outer_train": 61,
+          "check": 8,
+          "inner_train": 39,
+          "inner_gallery": 61
+        },
+        {
+          "column": 61,
+          "name": "spoon",
+          "held_out": true,
+          "outer_train": 24,
+          "check": 3,
+          "inner_train": 0,
+          "inner_gallery": 24
+        },
+        {
+          "column": 69,
+          "name": "toaster",
+          "held_out": true,
+          "outer_train": 2,
+          "check": 1,
+          "inner_train": 0,
+          "inner_gallery": 2
+        },
+        {
+          "column": 75,
+          "name": "tv",
+          "held_out": true,
+          "outer_train": 84,
+          "check": 8,
+          "inner_train": 0,
+          "inner_gallery": 84
+        },
+        {
+          "column": 78,
+          "name": "wine glass",
+          "held_out": false,
+          "outer_train": 28,
+          "check": 9,
+          "inner_train": 18,
+          "inner_gallery": 28
+        }
+      ],
+      "npz_sha256": "0549bf9d557ccd70fa96c5f74261c6d0cf1ececcd38f5ad4c06df70ba745281d",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "19f8345795cee3899402bf19a9ecfc4b7ed9431d757253d1af08bbaf6d0e2bba"
+        },
+        "inner_train": {
+          "shape": [
+            3178
+          ],
+          "dtype": "int64",
+          "sha256": "fa289efbe747cb4b94829da9f7b6976e4fe872b845bb4f481c47ac3aa9fbf1ee"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "58a7d331bc0bacff746cbe658aa096310a9b2f04d3adb1b8c4b00692e1f82c5b"
+        },
+        "inner_query": {
+          "shape": [
+            356
+          ],
+          "dtype": "int64",
+          "sha256": "f774003b5a1678c7af73553a57e802497dc47c5cb6d86b42d57d926ee5a48ac0"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            35
+          ],
+          "dtype": "int64",
+          "sha256": "f1bb97aede925b052d9b67911810a5af7900c42409a2ea26f9e77f6193c813d5"
+        },
+        "heldout_columns": {
+          "shape": [
+            18
+          ],
+          "dtype": "int64",
+          "sha256": "ab9d41ecaf34489f52ee1eab5984db8f865a53863926529ae62ae9d2120a1e0f"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            53
+          ],
+          "dtype": "int64",
+          "sha256": "501de0e94211e28a50902d868664c96fb0240208a06d18aef90c214838391cd2"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            27
+          ],
+          "dtype": "int64",
+          "sha256": "911cd62d71673b34e45f6d3490a5ec3af18a832213f9adfb28b8ddd779f57e65"
+        }
+      },
+      "file": "coco2017/fold_1.npz"
+    },
+    {
+      "dataset": "coco2017",
+      "fold": 2,
+      "sample_selection_seed": 112102,
+      "heldout_selection_seed": 122102,
+      "feasibility_attempt": 1,
+      "eligible_pool": 23017,
+      "check_count": 1000,
+      "inner_train_count": 2029,
+      "inner_query_count": 609,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "bear",
+        "bench",
+        "bird",
+        "book",
+        "bottle",
+        "broccoli",
+        "car",
+        "cell phone",
+        "chair",
+        "cup",
+        "sheep",
+        "sink",
+        "skateboard",
+        "teddy bear",
+        "toilet",
+        "traffic light",
+        "tv",
+        "zebra"
+      ],
+      "minimum_related_gallery_count": 7,
+      "classes": [
+        {
+          "column": 0,
+          "name": "airplane",
+          "held_out": false,
+          "outer_train": 349,
+          "check": 66,
+          "inner_train": 314,
+          "inner_gallery": 349
+        },
+        {
+          "column": 1,
+          "name": "apple",
+          "held_out": false,
+          "outer_train": 47,
+          "check": 9,
+          "inner_train": 29,
+          "inner_gallery": 47
+        },
+        {
+          "column": 2,
+          "name": "backpack",
+          "held_out": false,
+          "outer_train": 27,
+          "check": 8,
+          "inner_train": 15,
+          "inner_gallery": 27
+        },
+        {
+          "column": 3,
+          "name": "banana",
+          "held_out": false,
+          "outer_train": 108,
+          "check": 21,
+          "inner_train": 80,
+          "inner_gallery": 108
+        },
+        {
+          "column": 4,
+          "name": "baseball bat",
+          "held_out": false,
+          "outer_train": 3,
+          "check": 4,
+          "inner_train": 3,
+          "inner_gallery": 3
+        },
+        {
+          "column": 5,
+          "name": "baseball glove",
+          "held_out": false,
+          "outer_train": 3,
+          "check": 4,
+          "inner_train": 3,
+          "inner_gallery": 3
+        },
+        {
+          "column": 6,
+          "name": "bear",
+          "held_out": true,
+          "outer_train": 150,
+          "check": 33,
+          "inner_train": 0,
+          "inner_gallery": 150
+        },
+        {
+          "column": 7,
+          "name": "bed",
+          "held_out": false,
+          "outer_train": 261,
+          "check": 53,
+          "inner_train": 126,
+          "inner_gallery": 261
+        },
+        {
+          "column": 8,
+          "name": "bench",
+          "held_out": true,
+          "outer_train": 185,
+          "check": 33,
+          "inner_train": 0,
+          "inner_gallery": 185
+        },
+        {
+          "column": 9,
+          "name": "bicycle",
+          "held_out": false,
+          "outer_train": 62,
+          "check": 14,
+          "inner_train": 32,
+          "inner_gallery": 62
+        },
+        {
+          "column": 10,
+          "name": "bird",
+          "held_out": true,
+          "outer_train": 340,
+          "check": 73,
+          "inner_train": 0,
+          "inner_gallery": 340
+        },
+        {
+          "column": 11,
+          "name": "boat",
+          "held_out": false,
+          "outer_train": 163,
+          "check": 28,
+          "inner_train": 114,
+          "inner_gallery": 163
+        },
+        {
+          "column": 12,
+          "name": "book",
+          "held_out": true,
+          "outer_train": 164,
+          "check": 37,
+          "inner_train": 0,
+          "inner_gallery": 164
+        },
+        {
+          "column": 13,
+          "name": "bottle",
+          "held_out": true,
+          "outer_train": 202,
+          "check": 56,
+          "inner_train": 0,
+          "inner_gallery": 202
+        },
+        {
+          "column": 14,
+          "name": "bowl",
+          "held_out": false,
+          "outer_train": 173,
+          "check": 50,
+          "inner_train": 53,
+          "inner_gallery": 173
+        },
+        {
+          "column": 15,
+          "name": "broccoli",
+          "held_out": true,
+          "outer_train": 139,
+          "check": 31,
+          "inner_train": 0,
+          "inner_gallery": 139
+        },
+        {
+          "column": 16,
+          "name": "bus",
+          "held_out": false,
+          "outer_train": 151,
+          "check": 27,
+          "inner_train": 74,
+          "inner_gallery": 151
+        },
+        {
+          "column": 17,
+          "name": "cake",
+          "held_out": false,
+          "outer_train": 58,
+          "check": 9,
+          "inner_train": 45,
+          "inner_gallery": 58
+        },
+        {
+          "column": 18,
+          "name": "car",
+          "held_out": true,
+          "outer_train": 405,
+          "check": 79,
+          "inner_train": 0,
+          "inner_gallery": 405
+        },
+        {
+          "column": 19,
+          "name": "carrot",
+          "held_out": false,
+          "outer_train": 91,
+          "check": 18,
+          "inner_train": 34,
+          "inner_gallery": 91
+        },
+        {
+          "column": 20,
+          "name": "cat",
+          "held_out": false,
+          "outer_train": 387,
+          "check": 74,
+          "inner_train": 208,
+          "inner_gallery": 387
+        },
+        {
+          "column": 21,
+          "name": "cell phone",
+          "held_out": true,
+          "outer_train": 37,
+          "check": 10,
+          "inner_train": 0,
+          "inner_gallery": 37
+        },
+        {
+          "column": 22,
+          "name": "chair",
+          "held_out": true,
+          "outer_train": 203,
+          "check": 58,
+          "inner_train": 0,
+          "inner_gallery": 203
+        },
+        {
+          "column": 23,
+          "name": "clock",
+          "held_out": false,
+          "outer_train": 364,
+          "check": 79,
+          "inner_train": 283,
+          "inner_gallery": 364
+        },
+        {
+          "column": 24,
+          "name": "couch",
+          "held_out": false,
+          "outer_train": 100,
+          "check": 23,
+          "inner_train": 25,
+          "inner_gallery": 100
+        },
+        {
+          "column": 25,
+          "name": "cow",
+          "held_out": false,
+          "outer_train": 222,
+          "check": 52,
+          "inner_train": 181,
+          "inner_gallery": 222
+        },
+        {
+          "column": 26,
+          "name": "cup",
+          "held_out": true,
+          "outer_train": 159,
+          "check": 33,
+          "inner_train": 0,
+          "inner_gallery": 159
+        },
+        {
+          "column": 54,
+          "name": "sandwich",
+          "held_out": false,
+          "outer_train": 52,
+          "check": 12,
+          "inner_train": 32,
+          "inner_gallery": 52
+        },
+        {
+          "column": 55,
+          "name": "scissors",
+          "held_out": false,
+          "outer_train": 51,
+          "check": 9,
+          "inner_train": 32,
+          "inner_gallery": 51
+        },
+        {
+          "column": 56,
+          "name": "sheep",
+          "held_out": true,
+          "outer_train": 190,
+          "check": 38,
+          "inner_train": 0,
+          "inner_gallery": 190
+        },
+        {
+          "column": 57,
+          "name": "sink",
+          "held_out": true,
+          "outer_train": 376,
+          "check": 69,
+          "inner_train": 0,
+          "inner_gallery": 376
+        },
+        {
+          "column": 58,
+          "name": "skateboard",
+          "held_out": true,
+          "outer_train": 7,
+          "check": 4,
+          "inner_train": 0,
+          "inner_gallery": 7
+        },
+        {
+          "column": 59,
+          "name": "skis",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 3,
+          "inner_train": 2,
+          "inner_gallery": 6
+        },
+        {
+          "column": 60,
+          "name": "snowboard",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 2,
+          "inner_train": 5,
+          "inner_gallery": 6
+        },
+        {
+          "column": 61,
+          "name": "spoon",
+          "held_out": false,
+          "outer_train": 53,
+          "check": 17,
+          "inner_train": 22,
+          "inner_gallery": 53
+        },
+        {
+          "column": 62,
+          "name": "sports ball",
+          "held_out": false,
+          "outer_train": 14,
+          "check": 8,
+          "inner_train": 6,
+          "inner_gallery": 14
+        },
+        {
+          "column": 63,
+          "name": "stop sign",
+          "held_out": false,
+          "outer_train": 146,
+          "check": 39,
+          "inner_train": 85,
+          "inner_gallery": 146
+        },
+        {
+          "column": 64,
+          "name": "suitcase",
+          "held_out": false,
+          "outer_train": 98,
+          "check": 19,
+          "inner_train": 71,
+          "inner_gallery": 98
+        },
+        {
+          "column": 65,
+          "name": "surfboard",
+          "held_out": false,
+          "outer_train": 12,
+          "check": 4,
+          "inner_train": 5,
+          "inner_gallery": 12
+        },
+        {
+          "column": 66,
+          "name": "teddy bear",
+          "held_out": true,
+          "outer_train": 188,
+          "check": 29,
+          "inner_train": 0,
+          "inner_gallery": 188
+        },
+        {
+          "column": 67,
+          "name": "tennis racket",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 2,
+          "inner_train": 3,
+          "inner_gallery": 6
+        },
+        {
+          "column": 68,
+          "name": "tie",
+          "held_out": false,
+          "outer_train": 18,
+          "check": 8,
+          "inner_train": 8,
+          "inner_gallery": 18
+        },
+        {
+          "column": 69,
+          "name": "toaster",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 4,
+          "inner_train": 3,
+          "inner_gallery": 6
+        },
+        {
+          "column": 70,
+          "name": "toilet",
+          "held_out": true,
+          "outer_train": 467,
+          "check": 92,
+          "inner_train": 0,
+          "inner_gallery": 467
+        },
+        {
+          "column": 71,
+          "name": "toothbrush",
+          "held_out": false,
+          "outer_train": 64,
+          "check": 7,
+          "inner_train": 11,
+          "inner_gallery": 64
+        },
+        {
+          "column": 72,
+          "name": "traffic light",
+          "held_out": true,
+          "outer_train": 232,
+          "check": 41,
+          "inner_train": 0,
+          "inner_gallery": 232
+        },
+        {
+          "column": 73,
+          "name": "train",
+          "held_out": false,
+          "outer_train": 295,
+          "check": 66,
+          "inner_train": 223,
+          "inner_gallery": 295
+        },
+        {
+          "column": 74,
+          "name": "truck",
+          "held_out": false,
+          "outer_train": 287,
+          "check": 58,
+          "inner_train": 125,
+          "inner_gallery": 287
+        },
+        {
+          "column": 75,
+          "name": "tv",
+          "held_out": true,
+          "outer_train": 94,
+          "check": 20,
+          "inner_train": 0,
+          "inner_gallery": 94
+        },
+        {
+          "column": 76,
+          "name": "umbrella",
+          "held_out": false,
+          "outer_train": 60,
+          "check": 17,
+          "inner_train": 31,
+          "inner_gallery": 60
+        },
+        {
+          "column": 77,
+          "name": "vase",
+          "held_out": false,
+          "outer_train": 178,
+          "check": 38,
+          "inner_train": 113,
+          "inner_gallery": 178
+        },
+        {
+          "column": 78,
+          "name": "wine glass",
+          "held_out": false,
+          "outer_train": 17,
+          "check": 5,
+          "inner_train": 5,
+          "inner_gallery": 17
+        },
+        {
+          "column": 79,
+          "name": "zebra",
+          "held_out": true,
+          "outer_train": 302,
+          "check": 50,
+          "inner_train": 0,
+          "inner_gallery": 302
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [
+        {
+          "column": 1,
+          "name": "apple",
+          "held_out": false,
+          "outer_train": 47,
+          "check": 9,
+          "inner_train": 29,
+          "inner_gallery": 47
+        },
+        {
+          "column": 2,
+          "name": "backpack",
+          "held_out": false,
+          "outer_train": 27,
+          "check": 8,
+          "inner_train": 15,
+          "inner_gallery": 27
+        },
+        {
+          "column": 4,
+          "name": "baseball bat",
+          "held_out": false,
+          "outer_train": 3,
+          "check": 4,
+          "inner_train": 3,
+          "inner_gallery": 3
+        },
+        {
+          "column": 5,
+          "name": "baseball glove",
+          "held_out": false,
+          "outer_train": 3,
+          "check": 4,
+          "inner_train": 3,
+          "inner_gallery": 3
+        },
+        {
+          "column": 17,
+          "name": "cake",
+          "held_out": false,
+          "outer_train": 58,
+          "check": 9,
+          "inner_train": 45,
+          "inner_gallery": 58
+        },
+        {
+          "column": 55,
+          "name": "scissors",
+          "held_out": false,
+          "outer_train": 51,
+          "check": 9,
+          "inner_train": 32,
+          "inner_gallery": 51
+        },
+        {
+          "column": 58,
+          "name": "skateboard",
+          "held_out": true,
+          "outer_train": 7,
+          "check": 4,
+          "inner_train": 0,
+          "inner_gallery": 7
+        },
+        {
+          "column": 59,
+          "name": "skis",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 3,
+          "inner_train": 2,
+          "inner_gallery": 6
+        },
+        {
+          "column": 60,
+          "name": "snowboard",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 2,
+          "inner_train": 5,
+          "inner_gallery": 6
+        },
+        {
+          "column": 62,
+          "name": "sports ball",
+          "held_out": false,
+          "outer_train": 14,
+          "check": 8,
+          "inner_train": 6,
+          "inner_gallery": 14
+        },
+        {
+          "column": 65,
+          "name": "surfboard",
+          "held_out": false,
+          "outer_train": 12,
+          "check": 4,
+          "inner_train": 5,
+          "inner_gallery": 12
+        },
+        {
+          "column": 67,
+          "name": "tennis racket",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 2,
+          "inner_train": 3,
+          "inner_gallery": 6
+        },
+        {
+          "column": 68,
+          "name": "tie",
+          "held_out": false,
+          "outer_train": 18,
+          "check": 8,
+          "inner_train": 8,
+          "inner_gallery": 18
+        },
+        {
+          "column": 69,
+          "name": "toaster",
+          "held_out": false,
+          "outer_train": 6,
+          "check": 4,
+          "inner_train": 3,
+          "inner_gallery": 6
+        },
+        {
+          "column": 71,
+          "name": "toothbrush",
+          "held_out": false,
+          "outer_train": 64,
+          "check": 7,
+          "inner_train": 11,
+          "inner_gallery": 64
+        },
+        {
+          "column": 78,
+          "name": "wine glass",
+          "held_out": false,
+          "outer_train": 17,
+          "check": 5,
+          "inner_train": 5,
+          "inner_gallery": 17
+        }
+      ],
+      "npz_sha256": "4332fb95f2b3f2edfc900282c01a8a8a4ce439c61d7aa84555843599cdae1f2a",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "9118b228239d55f350110231db380f18303b4bd533ccbc51eca8ad5de40b0202"
+        },
+        "inner_train": {
+          "shape": [
+            2029
+          ],
+          "dtype": "int64",
+          "sha256": "ef02b78babdff88f3327e24e0334f8cfa795bcd3b138dae877e64a0cffaa8b6d"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "2734bb6f21139012d8dd854411b174ddc5190f04c904d7655d9fe55957a625b1"
+        },
+        "inner_query": {
+          "shape": [
+            609
+          ],
+          "dtype": "int64",
+          "sha256": "686d6a8b320d0c7bd8568ea3530213a1b5159efa9b1ae3a6664775b6232b1ea7"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            35
+          ],
+          "dtype": "int64",
+          "sha256": "8f597b4a994b5cc58eb43c661fd5d2d226ea0409051f7253046caf042d94306b"
+        },
+        "heldout_columns": {
+          "shape": [
+            18
+          ],
+          "dtype": "int64",
+          "sha256": "9270956928562e25e489aff70aabcf58227554e48b47012f02a8c105a2bf83b6"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            53
+          ],
+          "dtype": "int64",
+          "sha256": "8360d670ff15e41283b0c271afb1634729060ee13fcefd6cabc554a300524151"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            27
+          ],
+          "dtype": "int64",
+          "sha256": "dbe48db9ac57edf9664d6c52e9bcc97c5c7c211793d92859fbd118584a22706b"
+        }
+      },
+      "file": "coco2017/fold_2.npz"
+    },
+    {
+      "dataset": "coco2017",
+      "fold": 3,
+      "sample_selection_seed": 112103,
+      "heldout_selection_seed": 122103,
+      "feasibility_attempt": 1,
+      "eligible_pool": 49205,
+      "check_count": 1000,
+      "inner_train_count": 2203,
+      "inner_query_count": 577,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "airplane",
+        "apple",
+        "backpack",
+        "bed",
+        "bench",
+        "boat",
+        "cake",
+        "clock",
+        "dining table",
+        "fork",
+        "frisbee",
+        "horse",
+        "hot dog",
+        "knife",
+        "laptop",
+        "motorcycle",
+        "orange",
+        "refrigerator"
+      ],
+      "minimum_related_gallery_count": 75,
+      "classes": [
+        {
+          "column": 0,
+          "name": "airplane",
+          "held_out": true,
+          "outer_train": 227,
+          "check": 47,
+          "inner_train": 0,
+          "inner_gallery": 227
+        },
+        {
+          "column": 1,
+          "name": "apple",
+          "held_out": true,
+          "outer_train": 112,
+          "check": 36,
+          "inner_train": 0,
+          "inner_gallery": 112
+        },
+        {
+          "column": 2,
+          "name": "backpack",
+          "held_out": true,
+          "outer_train": 159,
+          "check": 31,
+          "inner_train": 0,
+          "inner_gallery": 159
+        },
+        {
+          "column": 3,
+          "name": "banana",
+          "held_out": false,
+          "outer_train": 153,
+          "check": 29,
+          "inner_train": 82,
+          "inner_gallery": 153
+        },
+        {
+          "column": 4,
+          "name": "baseball bat",
+          "held_out": false,
+          "outer_train": 130,
+          "check": 23,
+          "inner_train": 98,
+          "inner_gallery": 130
+        },
+        {
+          "column": 5,
+          "name": "baseball glove",
+          "held_out": false,
+          "outer_train": 133,
+          "check": 26,
+          "inner_train": 106,
+          "inner_gallery": 133
+        },
+        {
+          "column": 6,
+          "name": "bear",
+          "held_out": false,
+          "outer_train": 96,
+          "check": 26,
+          "inner_train": 91,
+          "inner_gallery": 96
+        },
+        {
+          "column": 7,
+          "name": "bed",
+          "held_out": true,
+          "outer_train": 204,
+          "check": 56,
+          "inner_train": 0,
+          "inner_gallery": 204
+        },
+        {
+          "column": 8,
+          "name": "bench",
+          "held_out": true,
+          "outer_train": 334,
+          "check": 45,
+          "inner_train": 0,
+          "inner_gallery": 334
+        },
+        {
+          "column": 9,
+          "name": "bicycle",
+          "held_out": false,
+          "outer_train": 144,
+          "check": 29,
+          "inner_train": 68,
+          "inner_gallery": 144
+        },
+        {
+          "column": 10,
+          "name": "bird",
+          "held_out": false,
+          "outer_train": 240,
+          "check": 49,
+          "inner_train": 175,
+          "inner_gallery": 240
+        },
+        {
+          "column": 11,
+          "name": "boat",
+          "held_out": true,
+          "outer_train": 217,
+          "check": 46,
+          "inner_train": 0,
+          "inner_gallery": 217
+        },
+        {
+          "column": 12,
+          "name": "book",
+          "held_out": false,
+          "outer_train": 212,
+          "check": 55,
+          "inner_train": 66,
+          "inner_gallery": 212
+        },
+        {
+          "column": 13,
+          "name": "bottle",
+          "held_out": false,
+          "outer_train": 255,
+          "check": 53,
+          "inner_train": 60,
+          "inner_gallery": 255
+        },
+        {
+          "column": 14,
+          "name": "bowl",
+          "held_out": false,
+          "outer_train": 249,
+          "check": 51,
+          "inner_train": 76,
+          "inner_gallery": 249
+        },
+        {
+          "column": 15,
+          "name": "broccoli",
+          "held_out": false,
+          "outer_train": 126,
+          "check": 28,
+          "inner_train": 66,
+          "inner_gallery": 126
+        },
+        {
+          "column": 16,
+          "name": "bus",
+          "held_out": false,
+          "outer_train": 211,
+          "check": 35,
+          "inner_train": 149,
+          "inner_gallery": 211
+        },
+        {
+          "column": 17,
+          "name": "cake",
+          "held_out": true,
+          "outer_train": 143,
+          "check": 26,
+          "inner_train": 0,
+          "inner_gallery": 143
+        },
+        {
+          "column": 18,
+          "name": "car",
+          "held_out": false,
+          "outer_train": 434,
+          "check": 72,
+          "inner_train": 239,
+          "inner_gallery": 434
+        },
+        {
+          "column": 19,
+          "name": "carrot",
+          "held_out": false,
+          "outer_train": 101,
+          "check": 20,
+          "inner_train": 38,
+          "inner_gallery": 101
+        },
+        {
+          "column": 20,
+          "name": "cat",
+          "held_out": false,
+          "outer_train": 236,
+          "check": 55,
+          "inner_train": 151,
+          "inner_gallery": 236
+        },
+        {
+          "column": 21,
+          "name": "cell phone",
+          "held_out": false,
+          "outer_train": 241,
+          "check": 42,
+          "inner_train": 147,
+          "inner_gallery": 241
+        },
+        {
+          "column": 22,
+          "name": "chair",
+          "held_out": false,
+          "outer_train": 428,
+          "check": 89,
+          "inner_train": 107,
+          "inner_gallery": 428
+        },
+        {
+          "column": 23,
+          "name": "clock",
+          "held_out": true,
+          "outer_train": 307,
+          "check": 60,
+          "inner_train": 0,
+          "inner_gallery": 307
+        },
+        {
+          "column": 24,
+          "name": "couch",
+          "held_out": false,
+          "outer_train": 190,
+          "check": 39,
+          "inner_train": 114,
+          "inner_gallery": 190
+        },
+        {
+          "column": 25,
+          "name": "cow",
+          "held_out": false,
+          "outer_train": 157,
+          "check": 23,
+          "inner_train": 131,
+          "inner_gallery": 157
+        },
+        {
+          "column": 26,
+          "name": "cup",
+          "held_out": false,
+          "outer_train": 317,
+          "check": 50,
+          "inner_train": 50,
+          "inner_gallery": 317
+        },
+        {
+          "column": 27,
+          "name": "dining table",
+          "held_out": true,
+          "outer_train": 481,
+          "check": 97,
+          "inner_train": 0,
+          "inner_gallery": 481
+        },
+        {
+          "column": 28,
+          "name": "dog",
+          "held_out": false,
+          "outer_train": 294,
+          "check": 55,
+          "inner_train": 138,
+          "inner_gallery": 294
+        },
+        {
+          "column": 29,
+          "name": "donut",
+          "held_out": false,
+          "outer_train": 103,
+          "check": 20,
+          "inner_train": 64,
+          "inner_gallery": 103
+        },
+        {
+          "column": 30,
+          "name": "elephant",
+          "held_out": false,
+          "outer_train": 171,
+          "check": 27,
+          "inner_train": 150,
+          "inner_gallery": 171
+        },
+        {
+          "column": 31,
+          "name": "fire hydrant",
+          "held_out": false,
+          "outer_train": 114,
+          "check": 18,
+          "inner_train": 101,
+          "inner_gallery": 114
+        },
+        {
+          "column": 32,
+          "name": "fork",
+          "held_out": true,
+          "outer_train": 140,
+          "check": 30,
+          "inner_train": 0,
+          "inner_gallery": 140
+        },
+        {
+          "column": 33,
+          "name": "frisbee",
+          "held_out": true,
+          "outer_train": 191,
+          "check": 31,
+          "inner_train": 0,
+          "inner_gallery": 191
+        },
+        {
+          "column": 34,
+          "name": "giraffe",
+          "held_out": false,
+          "outer_train": 206,
+          "check": 44,
+          "inner_train": 202,
+          "inner_gallery": 206
+        },
+        {
+          "column": 35,
+          "name": "hair drier",
+          "held_out": false,
+          "outer_train": 11,
+          "check": 1,
+          "inner_train": 9,
+          "inner_gallery": 11
+        },
+        {
+          "column": 36,
+          "name": "handbag",
+          "held_out": false,
+          "outer_train": 237,
+          "check": 40,
+          "inner_train": 84,
+          "inner_gallery": 237
+        },
+        {
+          "column": 37,
+          "name": "horse",
+          "held_out": true,
+          "outer_train": 213,
+          "check": 41,
+          "inner_train": 0,
+          "inner_gallery": 213
+        },
+        {
+          "column": 38,
+          "name": "hot dog",
+          "held_out": true,
+          "outer_train": 75,
+          "check": 15,
+          "inner_train": 0,
+          "inner_gallery": 75
+        },
+        {
+          "column": 39,
+          "name": "keyboard",
+          "held_out": false,
+          "outer_train": 66,
+          "check": 14,
+          "inner_train": 27,
+          "inner_gallery": 66
+        },
+        {
+          "column": 40,
+          "name": "kite",
+          "held_out": false,
+          "outer_train": 161,
+          "check": 27,
+          "inner_train": 129,
+          "inner_gallery": 161
+        },
+        {
+          "column": 41,
+          "name": "knife",
+          "held_out": true,
+          "outer_train": 151,
+          "check": 42,
+          "inner_train": 0,
+          "inner_gallery": 151
+        },
+        {
+          "column": 42,
+          "name": "laptop",
+          "held_out": true,
+          "outer_train": 180,
+          "check": 42,
+          "inner_train": 0,
+          "inner_gallery": 180
+        },
+        {
+          "column": 43,
+          "name": "microwave",
+          "held_out": false,
+          "outer_train": 49,
+          "check": 11,
+          "inner_train": 20,
+          "inner_gallery": 49
+        },
+        {
+          "column": 44,
+          "name": "motorcycle",
+          "held_out": true,
+          "outer_train": 228,
+          "check": 54,
+          "inner_train": 0,
+          "inner_gallery": 228
+        },
+        {
+          "column": 45,
+          "name": "mouse",
+          "held_out": false,
+          "outer_train": 74,
+          "check": 19,
+          "inner_train": 19,
+          "inner_gallery": 74
+        },
+        {
+          "column": 46,
+          "name": "orange",
+          "held_out": true,
+          "outer_train": 124,
+          "check": 33,
+          "inner_train": 0,
+          "inner_gallery": 124
+        },
+        {
+          "column": 47,
+          "name": "oven",
+          "held_out": false,
+          "outer_train": 92,
+          "check": 25,
+          "inner_train": 41,
+          "inner_gallery": 92
+        },
+        {
+          "column": 48,
+          "name": "parking meter",
+          "held_out": false,
+          "outer_train": 55,
+          "check": 10,
+          "inner_train": 51,
+          "inner_gallery": 55
+        },
+        {
+          "column": 49,
+          "name": "person",
+          "held_out": false,
+          "outer_train": 2360,
+          "check": 454,
+          "inner_train": 948,
+          "inner_gallery": 2360
+        },
+        {
+          "column": 50,
+          "name": "pizza",
+          "held_out": false,
+          "outer_train": 208,
+          "check": 36,
+          "inner_train": 80,
+          "inner_gallery": 208
+        },
+        {
+          "column": 51,
+          "name": "potted plant",
+          "held_out": false,
+          "outer_train": 106,
+          "check": 26,
+          "inner_train": 38,
+          "inner_gallery": 106
+        },
+        {
+          "column": 52,
+          "name": "refrigerator",
+          "held_out": true,
+          "outer_train": 103,
+          "check": 25,
+          "inner_train": 0,
+          "inner_gallery": 103
+        },
+        {
+          "column": 53,
+          "name": "remote",
+          "held_out": false,
+          "outer_train": 144,
+          "check": 37,
+          "inner_train": 101,
+          "inner_gallery": 144
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [
+        {
+          "column": 35,
+          "name": "hair drier",
+          "held_out": false,
+          "outer_train": 11,
+          "check": 1,
+          "inner_train": 9,
+          "inner_gallery": 11
+        }
+      ],
+      "npz_sha256": "d336cb8b637751d966cd7c14bba8b4ae0cfa81f93f87edefaed62a6d3124ee7a",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "fa9cde673a14f8358698209575c773ecad017d94fbf399ea4d07974b510493b8"
+        },
+        "inner_train": {
+          "shape": [
+            2203
+          ],
+          "dtype": "int64",
+          "sha256": "57f0c9e305fd83b9e83813a25fceb33e2662d47ef434d3f0ee7b38870b82a18b"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "2d9ec8d00b4dda4ef1ad4c501b50551e427af995dcff0a552b74ad565d2b7313"
+        },
+        "inner_query": {
+          "shape": [
+            577
+          ],
+          "dtype": "int64",
+          "sha256": "039dadae8fe15a82ce4642235bfc2d4594047703871265fac1b72a4a0ce740a1"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            36
+          ],
+          "dtype": "int64",
+          "sha256": "f2554cc032b5a87965b4e9cd3fdc3dad3b54dd5096ce8edf836fe6c5f76e8f64"
+        },
+        "heldout_columns": {
+          "shape": [
+            18
+          ],
+          "dtype": "int64",
+          "sha256": "a855d584d6a192b61d61426d5e24375990df86f6897c1b2359c3d06ef3bdf376"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            54
+          ],
+          "dtype": "int64",
+          "sha256": "ea730636b1da2022d1ea9e43d01ec262fb3ab2647790f069405124b7962176fc"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            26
+          ],
+          "dtype": "int64",
+          "sha256": "b9a2245e0925cc74249296b5cb636abc841e9a6176fca6701751a01516cf2f9f"
+        }
+      },
+      "file": "coco2017/fold_3.npz"
+    },
+    {
+      "dataset": "mirflickr",
+      "fold": 1,
+      "sample_selection_seed": 112201,
+      "heldout_selection_seed": 122201,
+      "feasibility_attempt": 7,
+      "eligible_pool": 4077,
+      "check_count": 1000,
+      "inner_train_count": 1708,
+      "inner_query_count": 666,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "baby",
+        "food",
+        "lake",
+        "night",
+        "people"
+      ],
+      "minimum_related_gallery_count": 71,
+      "classes": [
+        {
+          "column": 1,
+          "name": "baby",
+          "held_out": true,
+          "outer_train": 82,
+          "check": 17,
+          "inner_train": 0,
+          "inner_gallery": 82
+        },
+        {
+          "column": 4,
+          "name": "clouds",
+          "held_out": false,
+          "outer_train": 499,
+          "check": 106,
+          "inner_train": 283,
+          "inner_gallery": 499
+        },
+        {
+          "column": 6,
+          "name": "female",
+          "held_out": false,
+          "outer_train": 1596,
+          "check": 315,
+          "inner_train": 4,
+          "inner_gallery": 1596
+        },
+        {
+          "column": 8,
+          "name": "food",
+          "held_out": true,
+          "outer_train": 309,
+          "check": 66,
+          "inner_train": 0,
+          "inner_gallery": 309
+        },
+        {
+          "column": 9,
+          "name": "indoor",
+          "held_out": false,
+          "outer_train": 2581,
+          "check": 532,
+          "inner_train": 842,
+          "inner_gallery": 2581
+        },
+        {
+          "column": 10,
+          "name": "lake",
+          "held_out": true,
+          "outer_train": 71,
+          "check": 18,
+          "inner_train": 0,
+          "inner_gallery": 71
+        },
+        {
+          "column": 11,
+          "name": "male",
+          "held_out": false,
+          "outer_train": 1473,
+          "check": 302,
+          "inner_train": 2,
+          "inner_gallery": 1473
+        },
+        {
+          "column": 12,
+          "name": "night",
+          "held_out": true,
+          "outer_train": 726,
+          "check": 133,
+          "inner_train": 0,
+          "inner_gallery": 726
+        },
+        {
+          "column": 13,
+          "name": "people",
+          "held_out": true,
+          "outer_train": 2665,
+          "check": 538,
+          "inner_train": 0,
+          "inner_gallery": 2665
+        },
+        {
+          "column": 15,
+          "name": "portrait",
+          "held_out": false,
+          "outer_train": 1091,
+          "check": 231,
+          "inner_train": 2,
+          "inner_gallery": 1091
+        },
+        {
+          "column": 16,
+          "name": "river",
+          "held_out": false,
+          "outer_train": 76,
+          "check": 16,
+          "inner_train": 35,
+          "inner_gallery": 76
+        },
+        {
+          "column": 17,
+          "name": "sea",
+          "held_out": false,
+          "outer_train": 260,
+          "check": 41,
+          "inner_train": 110,
+          "inner_gallery": 260
+        },
+        {
+          "column": 18,
+          "name": "sky",
+          "held_out": false,
+          "outer_train": 1032,
+          "check": 213,
+          "inner_train": 484,
+          "inner_gallery": 1032
+        },
+        {
+          "column": 19,
+          "name": "structures",
+          "held_out": false,
+          "outer_train": 1908,
+          "check": 359,
+          "inner_train": 860,
+          "inner_gallery": 1908
+        },
+        {
+          "column": 20,
+          "name": "sunset",
+          "held_out": false,
+          "outer_train": 339,
+          "check": 65,
+          "inner_train": 178,
+          "inner_gallery": 339
+        },
+        {
+          "column": 23,
+          "name": "water",
+          "held_out": false,
+          "outer_train": 513,
+          "check": 83,
+          "inner_train": 239,
+          "inner_gallery": 513
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [
+        {
+          "column": 6,
+          "name": "female",
+          "held_out": false,
+          "outer_train": 1596,
+          "check": 315,
+          "inner_train": 4,
+          "inner_gallery": 1596
+        },
+        {
+          "column": 11,
+          "name": "male",
+          "held_out": false,
+          "outer_train": 1473,
+          "check": 302,
+          "inner_train": 2,
+          "inner_gallery": 1473
+        },
+        {
+          "column": 15,
+          "name": "portrait",
+          "held_out": false,
+          "outer_train": 1091,
+          "check": 231,
+          "inner_train": 2,
+          "inner_gallery": 1091
+        }
+      ],
+      "npz_sha256": "bada86799187c81a6d7a412a0c33979c8d95aa164b0cc4a55676f4923ff5b640",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "12f759ed2b127cc784ac8009080348b54aba68a065b4decb4d8ea8cc8a77d497"
+        },
+        "inner_train": {
+          "shape": [
+            1708
+          ],
+          "dtype": "int64",
+          "sha256": "5e4d3a678fe2dd675651b614b019b04c28c0f56b8b280d770921b08cf0d78360"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "9eca55bc66d49178b81f87741cee9f9c75cbcaceddf1b3e9e33e6565af7289e2"
+        },
+        "inner_query": {
+          "shape": [
+            666
+          ],
+          "dtype": "int64",
+          "sha256": "cc86dcc05ca913a30fa804fef9c4687a8bac58f25d88ec008812142dc5a75346"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            11
+          ],
+          "dtype": "int64",
+          "sha256": "9b786bc54ac2b50ee15b00eca41efbe5bba41e8183c5c1a8857f9f4a6ad308af"
+        },
+        "heldout_columns": {
+          "shape": [
+            5
+          ],
+          "dtype": "int64",
+          "sha256": "389440aa2683b4646a1cb135a3db9a7ea2b1d3b6648f4b01078ed43a3ed57337"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            16
+          ],
+          "dtype": "int64",
+          "sha256": "12c0f582d9789f4ca52d2ea7fb67789a51a3007b6c501794b9c42b7cd51e2817"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            8
+          ],
+          "dtype": "int64",
+          "sha256": "3aa4281e1f240db09ef2c3e49f384ae951a882a812b9dc996b6d5b226957ba77"
+        }
+      },
+      "file": "mirflickr/fold_1.npz"
+    },
+    {
+      "dataset": "mirflickr",
+      "fold": 2,
+      "sample_selection_seed": 112202,
+      "heldout_selection_seed": 122202,
+      "feasibility_attempt": 14,
+      "eligible_pool": 1340,
+      "check_count": 1000,
+      "inner_train_count": 2226,
+      "inner_query_count": 562,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "bird",
+        "flower",
+        "lake",
+        "sea",
+        "tree"
+      ],
+      "minimum_related_gallery_count": 311,
+      "classes": [
+        {
+          "column": 0,
+          "name": "animals",
+          "held_out": false,
+          "outer_train": 1004,
+          "check": 207,
+          "inner_train": 450,
+          "inner_gallery": 1004
+        },
+        {
+          "column": 2,
+          "name": "bird",
+          "held_out": true,
+          "outer_train": 311,
+          "check": 71,
+          "inner_train": 0,
+          "inner_gallery": 311
+        },
+        {
+          "column": 3,
+          "name": "car",
+          "held_out": false,
+          "outer_train": 327,
+          "check": 67,
+          "inner_train": 168,
+          "inner_gallery": 327
+        },
+        {
+          "column": 4,
+          "name": "clouds",
+          "held_out": false,
+          "outer_train": 1439,
+          "check": 278,
+          "inner_train": 513,
+          "inner_gallery": 1439
+        },
+        {
+          "column": 5,
+          "name": "dog",
+          "held_out": false,
+          "outer_train": 182,
+          "check": 34,
+          "inner_train": 127,
+          "inner_gallery": 182
+        },
+        {
+          "column": 7,
+          "name": "flower",
+          "held_out": true,
+          "outer_train": 702,
+          "check": 157,
+          "inner_train": 0,
+          "inner_gallery": 702
+        },
+        {
+          "column": 10,
+          "name": "lake",
+          "held_out": true,
+          "outer_train": 340,
+          "check": 55,
+          "inner_train": 0,
+          "inner_gallery": 340
+        },
+        {
+          "column": 14,
+          "name": "plant_life",
+          "held_out": false,
+          "outer_train": 2970,
+          "check": 598,
+          "inner_train": 646,
+          "inner_gallery": 2970
+        },
+        {
+          "column": 16,
+          "name": "river",
+          "held_out": false,
+          "outer_train": 393,
+          "check": 70,
+          "inner_train": 74,
+          "inner_gallery": 393
+        },
+        {
+          "column": 17,
+          "name": "sea",
+          "held_out": true,
+          "outer_train": 459,
+          "check": 81,
+          "inner_train": 0,
+          "inner_gallery": 459
+        },
+        {
+          "column": 18,
+          "name": "sky",
+          "held_out": false,
+          "outer_train": 2596,
+          "check": 507,
+          "inner_train": 908,
+          "inner_gallery": 2596
+        },
+        {
+          "column": 19,
+          "name": "structures",
+          "held_out": false,
+          "outer_train": 2672,
+          "check": 529,
+          "inner_train": 1463,
+          "inner_gallery": 2672
+        },
+        {
+          "column": 20,
+          "name": "sunset",
+          "held_out": false,
+          "outer_train": 754,
+          "check": 156,
+          "inner_train": 249,
+          "inner_gallery": 754
+        },
+        {
+          "column": 21,
+          "name": "transport",
+          "held_out": false,
+          "outer_train": 781,
+          "check": 151,
+          "inner_train": 397,
+          "inner_gallery": 781
+        },
+        {
+          "column": 22,
+          "name": "tree",
+          "held_out": true,
+          "outer_train": 1561,
+          "check": 314,
+          "inner_train": 0,
+          "inner_gallery": 1561
+        },
+        {
+          "column": 23,
+          "name": "water",
+          "held_out": false,
+          "outer_train": 1208,
+          "check": 217,
+          "inner_train": 274,
+          "inner_gallery": 1208
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [],
+      "npz_sha256": "447f6cf8c3e36ba67a82e0d613224442576603ad6005ba983efb69efe2844647",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "43de0295e4faad354215bb651d1e8a85ae7f6a552069886a38297cea4d289371"
+        },
+        "inner_train": {
+          "shape": [
+            2226
+          ],
+          "dtype": "int64",
+          "sha256": "8a1e213fd7e93e04577f18266fb075aab769ee5c150490f9c7d059ea5ef38406"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "2939f69a482f93308868832d09d20548b55269a7ac233e7f1c3cff68927e192b"
+        },
+        "inner_query": {
+          "shape": [
+            562
+          ],
+          "dtype": "int64",
+          "sha256": "0e2a1766f493c0d57b5c5280f77d7f6ba510aa44630404ff29178d28a8e25c7d"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            11
+          ],
+          "dtype": "int64",
+          "sha256": "b5f944e7f2fd63267f0bc82798e78a67f36b78de936a2e8960bcc7bf67760110"
+        },
+        "heldout_columns": {
+          "shape": [
+            5
+          ],
+          "dtype": "int64",
+          "sha256": "04c82fa71a84a3386868dd3e53b4e31a8fc568a899cce43f68ffebe783d6ad90"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            16
+          ],
+          "dtype": "int64",
+          "sha256": "217cba83759e1f04eb72e331ffdf554052a0913f307b6f83b3c0cc03b9253582"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            8
+          ],
+          "dtype": "int64",
+          "sha256": "c73f9d5c122d0c4f7646e5b43f6f8fae1811e6664d8c163638782d221303af3c"
+        }
+      },
+      "file": "mirflickr/fold_2.npz"
+    },
+    {
+      "dataset": "mirflickr",
+      "fold": 3,
+      "sample_selection_seed": 112203,
+      "heldout_selection_seed": 122203,
+      "feasibility_attempt": 2,
+      "eligible_pool": 2590,
+      "check_count": 1000,
+      "inner_train_count": 1058,
+      "inner_query_count": 782,
+      "inner_gallery_count": 5000,
+      "heldout_names": [
+        "dog",
+        "indoor",
+        "night",
+        "portrait",
+        "tree"
+      ],
+      "minimum_related_gallery_count": 210,
+      "classes": [
+        {
+          "column": 0,
+          "name": "animals",
+          "held_out": false,
+          "outer_train": 909,
+          "check": 173,
+          "inner_train": 325,
+          "inner_gallery": 909
+        },
+        {
+          "column": 1,
+          "name": "baby",
+          "held_out": false,
+          "outer_train": 105,
+          "check": 17,
+          "inner_train": 9,
+          "inner_gallery": 105
+        },
+        {
+          "column": 2,
+          "name": "bird",
+          "held_out": false,
+          "outer_train": 149,
+          "check": 31,
+          "inner_train": 69,
+          "inner_gallery": 149
+        },
+        {
+          "column": 3,
+          "name": "car",
+          "held_out": false,
+          "outer_train": 46,
+          "check": 16,
+          "inner_train": 16,
+          "inner_gallery": 46
+        },
+        {
+          "column": 5,
+          "name": "dog",
+          "held_out": true,
+          "outer_train": 210,
+          "check": 39,
+          "inner_train": 0,
+          "inner_gallery": 210
+        },
+        {
+          "column": 6,
+          "name": "female",
+          "held_out": false,
+          "outer_train": 1374,
+          "check": 291,
+          "inner_train": 140,
+          "inner_gallery": 1374
+        },
+        {
+          "column": 7,
+          "name": "flower",
+          "held_out": false,
+          "outer_train": 561,
+          "check": 126,
+          "inner_train": 368,
+          "inner_gallery": 561
+        },
+        {
+          "column": 8,
+          "name": "food",
+          "held_out": false,
+          "outer_train": 432,
+          "check": 92,
+          "inner_train": 93,
+          "inner_gallery": 432
+        },
+        {
+          "column": 9,
+          "name": "indoor",
+          "held_out": true,
+          "outer_train": 3323,
+          "check": 643,
+          "inner_train": 0,
+          "inner_gallery": 3323
+        },
+        {
+          "column": 11,
+          "name": "male",
+          "held_out": false,
+          "outer_train": 1218,
+          "check": 216,
+          "inner_train": 128,
+          "inner_gallery": 1218
+        },
+        {
+          "column": 12,
+          "name": "night",
+          "held_out": true,
+          "outer_train": 513,
+          "check": 103,
+          "inner_train": 0,
+          "inner_gallery": 513
+        },
+        {
+          "column": 13,
+          "name": "people",
+          "held_out": false,
+          "outer_train": 2419,
+          "check": 469,
+          "inner_train": 282,
+          "inner_gallery": 2419
+        },
+        {
+          "column": 14,
+          "name": "plant_life",
+          "held_out": false,
+          "outer_train": 1211,
+          "check": 252,
+          "inner_train": 637,
+          "inner_gallery": 1211
+        },
+        {
+          "column": 15,
+          "name": "portrait",
+          "held_out": true,
+          "outer_train": 1148,
+          "check": 226,
+          "inner_train": 0,
+          "inner_gallery": 1148
+        },
+        {
+          "column": 21,
+          "name": "transport",
+          "held_out": false,
+          "outer_train": 161,
+          "check": 36,
+          "inner_train": 54,
+          "inner_gallery": 161
+        },
+        {
+          "column": 22,
+          "name": "tree",
+          "held_out": true,
+          "outer_train": 241,
+          "check": 44,
+          "inner_train": 0,
+          "inner_gallery": 241
+        }
+      ],
+      "low_count_warning_threshold": 10,
+      "low_count_classes": [
+        {
+          "column": 1,
+          "name": "baby",
+          "held_out": false,
+          "outer_train": 105,
+          "check": 17,
+          "inner_train": 9,
+          "inner_gallery": 105
+        }
+      ],
+      "npz_sha256": "a750ff42d029320a9668f27a11ea53c2133ec9e2734d8a2506f922d7cde8946b",
+      "checks_passed": true,
+      "arrays": {
+        "check": {
+          "shape": [
+            1000
+          ],
+          "dtype": "int64",
+          "sha256": "352d36d3b26d293962960dd6c3974755ff8f3ae23fd07fb14d1bf3564d348d20"
+        },
+        "inner_train": {
+          "shape": [
+            1058
+          ],
+          "dtype": "int64",
+          "sha256": "17e6fe59648f71412d77177f034572855883a4289dd77091793eaf9cb4586c0c"
+        },
+        "inner_gallery": {
+          "shape": [
+            5000
+          ],
+          "dtype": "int64",
+          "sha256": "7e0f561e35baf916ee5e8c20d29012921d09b3b6613b7c30308109c5a7b22502"
+        },
+        "inner_query": {
+          "shape": [
+            782
+          ],
+          "dtype": "int64",
+          "sha256": "9660bf4c0a7d9b6fdef51c9497d5fbc383b3771a0afb289562063aa2d5608727"
+        },
+        "inner_seen_columns": {
+          "shape": [
+            11
+          ],
+          "dtype": "int64",
+          "sha256": "db7cc017c52daa9d0cfa9b999f4d4a93388baee81575a7305ed0511d73fc9dc8"
+        },
+        "heldout_columns": {
+          "shape": [
+            5
+          ],
+          "dtype": "int64",
+          "sha256": "b80c9e8c4f60a68fdc31c5313e30629a614f7e526e9388c897c0bc9ed312655c"
+        },
+        "outer_seen_columns": {
+          "shape": [
+            16
+          ],
+          "dtype": "int64",
+          "sha256": "2c21846ac30332011d429494345c943fe5e21e3b4d94f36be60b2577677006bd"
+        },
+        "outer_unseen_columns": {
+          "shape": [
+            8
+          ],
+          "dtype": "int64",
+          "sha256": "facecb9f6837d819f46e214d1a5ad9ba0d6538cb109656b826c008a2d6a6a3f4"
+        }
+      },
+      "file": "mirflickr/fold_3.npz"
+    }
+  ]
+}

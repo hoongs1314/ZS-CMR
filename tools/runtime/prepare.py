@@ -112,14 +112,14 @@ def status(datasets):
 		result[ds] = dict(
 			missing = missing, heads = (d["heads"] / "report.json").is_file(),
 			global_features = (d["global_features"] / "report.json").is_file(),
-			inner_checks = (c["checks"] / ds).is_dir(), attributes = d["attributes"].is_file()
+			inner_checks = all((c["checks"] / ds / f"fold_{f}.npz").is_file() for f in (1, 2, 3)), attributes = d["attributes"].is_file()
 			)
 	return result
 
 
 def main(argv = None):
 	p = argparse.ArgumentParser(description = __doc__)
-	p.add_argument("stage", choices = ("status", "fetch", "base", "splits", "features", "formats", "attributes"))
+	p.add_argument("stage", choices = ("status", "fetch", "base", "splits", "checks", "features", "formats", "attributes"))
 	p.add_argument("--datasets", nargs = "+", choices = DATASETS, default = list(DATASETS))
 	p.add_argument(
 		"--models", nargs = "+", choices = ("MSIH", "JFSE", "MDVAE", "DePro", "PuXIM", "TZSHML", "ZSDH_ACC"),
@@ -142,8 +142,14 @@ def main(argv = None):
 		plan.update(manifest = str(a.manifest), files = resource_entries(a.manifest))
 	if a.stage == "splits":
 		plan.update(source = str(c["split_source"]), policy = "优先复用或导入；缺失时按固定参数重建并核对数组内容")
+	if a.stage == "checks":
+		plan.update(source = str(c["root"] / "config/checks"), target = str(c["checks"]), policy = "恢复既有冻结名单；已有文件按内容核对，不重新抽样")
 	print(json.dumps(plan, ensure_ascii = False, indent = 2))
 	if not a.execute: return
+	if a.stage == "checks":
+		from tools.data_access.checks import prepare_checks
+		for ds in a.datasets: print(json.dumps(prepare_checks(ds), ensure_ascii = False, indent = 2))
+		return
 	if a.stage == "fetch": fetch(a.manifest);return
 	if a.stage == "splits":
 		for ds in a.datasets: install_splits(ds)
