@@ -7,13 +7,12 @@ bit；seed2024，K-means最多50轮，单次初始化。每折5000对纯已见�
 
 用户已明确允许非汉明距离。本变体在指南的数据、索引、相关性、指标与并列规则上，增加PQ全库ADC平方欧氏检索。保留每个查询完整候选库排名的mAP@ALL、P@50、辅助mAP@50，四种主口径及补充口径。精确相同的float64距离使用公共tie-aware期望公式。输入已按阶段1进行L2归一化，投影后不额外归一化。
 
-代码可运行于已有Python3.10 / NumPy1.26.4 / sklearn1.4.2 /
-torch2.2.1+cu118环境。只使用物理GPU1；CPU负责码本拟合和距离查表，GPU1负责排序和评分。输出预计远低于1GiB，每组执行前保留2GiB磁盘余量，不保存全量距离矩阵。
+当前使用 `torch221`：Python 3.12.16 / NumPy 1.26.4 / PyTorch 2.2.1+cu121（CUDA 运行库 12.1）；按需补充 scikit-learn 1.4.2。CPU负责码本拟合和距离查表，GPU负责排序和评分；通过 `--device` 选择 GPU 0 或 GPU 1。输出预计远低于1GiB，每组执行前保留2GiB磁盘余量，不保存全量距离矩阵。
 
 从仓库根目录运行：
 
 ```bash
-OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 /home/gmn/miniconda3/envs/mdvae_torch221/bin/python -B -u -m tools.experiments.pq.run --itq-root ~/codes/ZS-CMR/runs/posthoc_itq_agh_full_20261117/PuXIM-ML --output ~/codes/ZS-CMR/runs/puxim_itq_pq_20261117/results --datasets mirflickr coco2017 nuswide --folds 1 2 3 --itq-dimension 32 --subspaces 4 --iterations 50 --seed 2024 --device cuda:1
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 ~/miniconda3/envs/torch221/bin/python -B -u -m tools.experiments.pq.run --itq-root ~/codes/ZS-CMR/runs/posthoc_itq_agh_full_20261117/PuXIM-ML --output ~/codes/ZS-CMR/runs/puxim_itq_pq_20261117/results --datasets mirflickr coco2017 nuswide --folds 1 2 3 --itq-dimension 32 --subspaces 4 --iterations 50 --seed 2024 --device cuda:1
 ```
 
 参数、码本、候选编码、查询投影、逐查询指标、来源签名及三种方案的指标保存在新输出目录。结果中的`bits`为PQ存储位数，

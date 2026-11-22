@@ -5,7 +5,7 @@
 
 ## 1. 获取源码
 
-准备 Git、Conda、Python 3.10+。将仓库地址替换为实际地址：
+准备 Git、Conda，使用下文的 Python 3.12.16 / `torch221` 环境。将仓库地址替换为实际地址：
 
 ```bash
 mkdir -p ~/codes
@@ -15,22 +15,39 @@ cd ~/codes/ZS-CMR
 
 已有源码直接进入目录。
 
-## 2. 创建公共环境
+## 2. 当前公共环境
+
+服务器使用 Conda `26.9.4`，当前公共环境为 `torch221`（2026-11-22 已安装并验收）。
+
+| 组件 | 当前版本 |
+|---|---|
+| Python | 3.12.16 |
+| PyTorch | 2.2.1+cu121 |
+| torchvision / torchaudio | 0.17.1+cu121 / 2.2.1+cu121 |
+| NumPy | 1.26.4 |
+| PyTorch CUDA 运行库 / cuDNN | 12.1 / 8.9.2 |
+| NVIDIA 驱动 | 570.144 |
+| 系统 CUDA Toolkit（nvcc） | 11.5.119 |
+| GPU | RTX 3090 ×2，各 24GB |
+
+现有服务器直接激活：
 
 ```bash
-conda create -n zscmr-data python=3.10 -y
-conda activate zscmr-data
-python -m pip install numpy scipy
+conda activate torch221
 ```
 
-原始整理与三折生成仅需 NumPy。需要 CLIP 特征时，按设备对应的 [PyTorch 安装说明](https://pytorch.org/get-started/locally/)
-安装 PyTorch，再执行：
+在新机器重建基础环境时执行以下命令；已有 `torch221` 时无需重复创建：
 
 ```bash
-python -m pip install pillow ftfy regex
+conda create -n torch221 python=3.12.16 pip --override-channels -c conda-forge -y
+conda activate torch221
+python -m pip install numpy==1.26.4
+python -m pip install torch==2.2.1 torchvision==0.17.1 torchaudio==2.2.1 --index-url https://download.pytorch.org/whl/cu121
 ```
 
-论文依赖在各自 ENVIRONMENT.md 中维护，训练不必使用公共数据环境。
+两张 GPU 的矩阵运算、反向传播、torchvision CUDA NMS、双卡 NCCL 通信、NumPy 互操作及 `pip check` 已通过。普通 PyTorch 运算使用配套 CUDA 12.1 运行库；需要编译 CUDA 扩展时，另配 CUDA Toolkit 12.1 并设置对应的 `CUDA_HOME`、`PATH`。系统 `nvcc` 11.5 保持原状。
+
+数据工具需要 SciPy 时执行 `python -m pip install scipy==1.12.0`；CLIP 特征工具按需补充 `pillow ftfy regex`。方法附加依赖见各自 `ENVIRONMENT.md`，尚未在新环境逐方法安装或验收。JFSE 的 TensorFlow 训练环境单独维护，公共 PyTorch 评价使用 `torch221`。
 
 ## 3. 配置并加载环境变量
 

@@ -1,6 +1,6 @@
 # ZS-CMR：零样本跨模态检索
 
-项目提供公共数据准备、固定三折、资源配置、方法对接与评价代码。文献环境和改造由使用者负责。
+项目提供公共数据准备、固定三折、资源配置、方法对接与评价代码。当前公共环境为 `torch221`：Python 3.12.16、PyTorch 2.2.1+cu121、CUDA 运行库 12.1、NumPy 1.26.4；完整版本和安装命令见[公共初始化](docs/configuration/runtime_setup.md)。文献附加依赖与改造由各方法文档维护。
 
 从[公共初始化](docs/configuration/runtime_setup.md)开始，按[数据说明](docs/configuration/datasets.md)
 取得原始数据并运行处理代码，再按[方法对接](docs/configuration/method_integration.md)连接目标文献。

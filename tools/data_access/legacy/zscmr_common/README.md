@@ -13,11 +13,11 @@
 | `validation/`                 | 本轮部署与验证脚本，属于审计材料；部分入口会创建输出，不应重复无条件执行        | 三种方法                                    |
 | `_sources/`                   | 本次下载的 ZSDH 原始源码包                            | ZSDH-ACC                                |
 
-公共 Python 工具使用 `zscmr_torch221`。`prepare_common.py` 只接受新输出目录；成功后写 `report.json`
+公共 Python 工具使用 `torch221`（Python 3.12.16、PyTorch 2.2.1+cu121、NumPy 1.26.4）。`prepare_common.py` 只接受新输出目录；成功后写 `report.json`
 ，失败目录不视为完整材料。类别语义提取同样只写新目录。
 
 ```bash
-conda activate zscmr_torch221
+conda activate torch221
 cd /home/gmn/codes/dataset_extra/zscmr_common
 python -B extract_class_semantics.py \
   --splits ~/datasets/processed/coco2017_splits \

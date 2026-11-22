@@ -67,7 +67,7 @@ stage1-results默认是manifest所在目录，按“方法_数据集_foldN/resul
 
 ## 运行方式
 
-从仓库根目录执行。依赖现有NumPy和PyTorch，无新增包；服务器可用mdvae_torch221环境。物理GPU1为允许设备，也支持CPU；禁止CUDA_VISIBLE_DEVICES重映射。
+从仓库根目录执行。使用 `torch221`：Python 3.12.16、NumPy 1.26.4、PyTorch 2.2.1+cu121（CUDA 运行库 12.1），先执行 `conda activate torch221`。通过 `--device` 选择 GPU 0、GPU 1 或 CPU；设备编号按当前进程可见设备解释。
 
 下面先生成2方法×2候选×1折×1码长的少量验证计划，不启动拟合：
 

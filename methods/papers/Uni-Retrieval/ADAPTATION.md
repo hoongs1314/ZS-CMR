@@ -48,8 +48,7 @@ R@1 当作项目完整库结果。
 
 ## 环境与检查
 
-可优先评估现有 torch221 环境；准备目标 Python 3.10、torch 2.2.1、torchvision 0.17.1。这是待验证组合，未安装或证明兼容。不得运行原
-environment.yml 的 --prune 去改动既有环境。
+当前基础环境为 `torch221`：Python 3.12.16、PyTorch 2.2.1+cu121、torchvision 0.17.1+cu121、torchaudio 2.2.1+cu121、NumPy 1.26.4。基础 GPU 运算和双卡通信已验收，本方法附加依赖及训练兼容性尚待验证。版本和安装入口见[公共初始化](../../../docs/configuration/runtime_setup.md)。作者原始环境文件保留作来源记录，不对当前环境执行 `--prune`。
 `python -B prepare_check.py` 为纯标准库静态检查，不导入模型、不下载权重、不训练、不写缓存。完整准备存在阻塞时返回退出码
 2；它不是训练入口。
 源码 `.git` 保留原始提交供 diff 核对，未执行 commit/push，也未添加为父仓库子模块。SOURCE.json 记录来源和版本；根方法索引链接到本说明。

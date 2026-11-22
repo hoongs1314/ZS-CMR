@@ -10,19 +10,13 @@ TMM，2026。
 
 ## 1. 环境
 
-已有环境：`conda activate torch221`。新环境：
+当前使用 `torch221`：Python 3.12.16、PyTorch 2.2.1+cu121、torchvision 0.17.1+cu121、torchaudio 2.2.1+cu121、NumPy 1.26.4。基础环境重建见[公共初始化](../../../docs/configuration/runtime_setup.md)，方法附加依赖见 [ENVIRONMENT.md](ENVIRONMENT.md)。
 
 ```bash
-conda create -n msih --override-channels -c conda-forge -y \
-  python=3.10 pip numpy=1.26.4 scipy=1.12.0 scikit-learn=1.4.2 \
-  matplotlib=3.8.4 tqdm=4.66.5 pyyaml=6.0.2 six=1.16.0 joblib=1.4.2
-conda activate msih
-python -m pip install torch==2.2.1 torchvision==0.17.1 --index-url https://download.pytorch.org/whl/cu118
-python -m pip install transformers==4.40.2 torch-kmeans==0.2.0 Pillow==11.3.0 ftfy==6.3.1 regex==2026.8.31 --index-url https://pypi.org/simple
-python -m pip check
+conda activate torch221
 ```
 
-使用物理 `cuda:1`，不设置 `CUDA_VISIBLE_DEVICES`；无需另装 CUDA Toolkit。
+CUDA 运行库为 12.1，系统 `nvcc` 为 11.5；普通 PyTorch 运算无需另装 Toolkit，编译 CUDA 扩展时另配匹配的 12.1 工具链。设备通过 `--device` 或 `ZS_CMR_DEVICE` 选择 GPU 0 或 GPU 1。
 
 ## 2. 数据与划分
 

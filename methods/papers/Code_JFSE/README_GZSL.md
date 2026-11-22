@@ -7,8 +7,8 @@
 
 ## 环境与入口
 
-训练使用现有 jfse_tf215_gpu（Python3.10、TensorFlow2.15.1、tf_slim1.1.0、NumPy1.26.4）；tf_compat.py 保留TF1图模式。版本清单见
-environment.gpu.explicit.txt、requirements.gpu.lock.txt。评价使用 mdvae_torch221 的PyTorch环境。当前固定实验入口使用物理GPU1，不设置设备重映射；旧
+训练沿用独立 TensorFlow 环境方案 jfse_tf215_gpu（新服务器需另行准备）（Python3.10、TensorFlow2.15.1、tf_slim1.1.0、NumPy1.26.4）；tf_compat.py 保留TF1图模式。版本清单见
+environment.gpu.explicit.txt、requirements.gpu.lock.txt。评价使用 `torch221`（Python 3.12.16、PyTorch 2.2.1+cu121、CUDA 运行库 12.1），通过 `--eval-python ~/miniconda3/envs/torch221/bin/python` 指定。当前固定实验入口使用物理GPU1，不设置设备重映射；旧
 GPU_SETUP.md 是日期环境核验记录。
 
 从仓库根目录预览，不创建输出或训练：

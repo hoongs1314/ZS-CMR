@@ -10,8 +10,8 @@ models.py/config.py/main_sketch.py/dataloader.py/utils.py/readme.md，按论文�
 ## 环境
 
 服务器当前源码：~/codes/ZS-CMR/methods/papers/MDVAE。
-使用现有 mdvae_torch221：Python3.10、PyTorch2.2.1+cu118、NumPy1.26.4、SciPy1.12.0；锁定清单为 environment.explicit.txt 与
-requirements.freeze.txt。固定实验设备由配置选择，CPU仅用于相应小规模检查。历史日期报告中的GPU0和旧路径只描述当时运行。
+当前使用 `torch221`：Python 3.12.16、PyTorch 2.2.1+cu121、NumPy 1.26.4；SciPy 等附加依赖按 [ENVIRONMENT.md](ENVIRONMENT.md) 安装。`environment.explicit.txt` 与
+`requirements.freeze.txt` 保留旧环境快照，当前安装入口以公共初始化和 ENVIRONMENT.md 为准。固定实验设备由配置选择，CPU仅用于相应小规模检查。历史日期报告中的GPU0和旧路径只描述当时运行。
 
 ## 数据、权重及约定
 

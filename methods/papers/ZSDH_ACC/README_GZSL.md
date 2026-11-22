@@ -48,7 +48,7 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 octave-cli --quiet --eval "run_gzsl('~/
 NUS-WIDE 把路径中的 `coco2017` 换成 `nuswide`。三折分别传 1、2、3。运行结束后使用公共评价器：
 
 ```bash
-conda activate zscmr_torch221
+conda activate torch221
 python -B ~/codes/ZS-CMR/evaluation/legacy/evaluate_codes_legacy.py \
   --codes ~/codes/ZS-CMR/methods/papers/ZSDH_ACC/outputs/my_smoke.mat \
   --splits ~/datasets/processed/coco2017_splits --fold 1 --smoke \

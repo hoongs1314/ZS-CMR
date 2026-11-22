@@ -11,9 +11,9 @@
 python methods/papers/Code_JFSE/run_full_experiments.py --plan --datasets mirflickr --folds 1 --output /home/gmn/codes/ZS-CMR/runs/JFSE_continuous_NEW
 ~~~
 
-确认属于已授权实验后，添加 --launch 执行。可用 --epochs、--batch-size、--seed 显式记录预算。训练解释器默认
-jfse_tf215_gpu/bin/python，评价解释器默认 mdvae_torch221/bin/python，均位于服务器现有Conda目录；可通过
---train-python、--eval-python 指定。
+确认属于已授权实验后，添加 --launch 执行。可用 --epochs、--batch-size、--seed 显式记录预算。原 TensorFlow 训练解释器为
+`jfse_tf215_gpu/bin/python`；当前公共评价环境为 `torch221`，使用 `--eval-python ~/miniconda3/envs/torch221/bin/python` 显式指定。TensorFlow 训练环境在新服务器需另行准备，通过
+`--train-python` 指定。
 
 ## 数据和输出
 

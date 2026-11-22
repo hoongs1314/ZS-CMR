@@ -14,7 +14,7 @@ export ZS_CMR_DEVICE="cuda:0"
 export ZS_CMR_SEED="2024"
 export ZS_CMR_THREADS="2"
 # 可选：JFSE 的 TensorFlow 环境与评价所用 PyTorch 环境不同。
-# export ZS_CMR_EVAL_PYTHON="$HOME/miniconda3/envs/evaluation/bin/python"
+# export ZS_CMR_EVAL_PYTHON="$HOME/miniconda3/envs/torch221/bin/python"
 # export ZS_CMR_OCTAVE="octave"
 # TZSHML 属性生成：使用实际取得的 GloVe 文本和明确的类别别名。
 # export ZS_CMR_GLOVE_VECTORS="$ZS_CMR_DATA_ROOT/weights/glove.840B.300d.txt"

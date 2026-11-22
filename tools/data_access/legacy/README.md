@@ -33,7 +33,7 @@
 已有特征与划分已经完整，日常实验直接使用，不需要重新生成：
 
 ```bash
-conda activate zscmr_torch221
+conda activate torch221
 cd ~/codes/ZS-CMR/MSIH
 python -B main_gzsl.py --mode check --fold 1 \
   --features ~/datasets/features/coco2017_clip_heads \
@@ -51,7 +51,7 @@ JFSE 所需真实全局特征和类别名称语义均已备好。新增零样本
 个类别名称向量）。类别映射、完整标签及三折数组与本地冻结基准逐项一致；没有重抽样。导出入口 `zscmr_common/prepare_common.py`
 已支持 `--dataset mirflickr`。JFSE 三数据集的一键训练与日志说明见 `../ZS-CMR/Code_JFSE/FULL_TRAINING.md`，脚本已生成但未启动。
 
-`torch221` 在本次检查时存在 NumPy 2.2.6 与 SciPy 1.12.0 依赖冲突，因此复制为 `zscmr_torch221` 并在隔离环境中使用 NumPy
+历史记录（2026-11-06，旧服务器）：`torch221` 在当时检查时存在 NumPy 2.2.6 与 SciPy 1.12.0 依赖冲突，因此复制为 `zscmr_torch221` 并在隔离环境中使用 NumPy
 1.26.4；共享环境未改动。2026-11-06 本任务已获准使用物理 GPU 0，当前小规模 GPU 验证显式使用 `cuda:0`，不设置
 `CUDA_VISIBLE_DEVICES` 重映射。
 
@@ -64,7 +64,7 @@ JFSE 所需真实全局特征和类别名称语义均已备好。新增零样本
 若以后确需导出新版本，应使用新的空输出目录。例如：
 
 ```bash
-conda activate zscmr_torch221
+conda activate torch221
 cd /home/gmn/codes/dataset_extra/zscmr_common
 python -B prepare_common.py --dataset coco2017 \
   --expected expected_server_splits.json \
