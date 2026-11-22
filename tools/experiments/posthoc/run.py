@@ -172,6 +172,17 @@ def run_one(job, labels, split, features, fit, encoder, bits, args, signatures):
 		result['directions'][direction] = metrics
 		np.savez_compressed(out / (direction + '_per_query.npz'), query_rows = split['query'], **arrays)
 		write_json(out / 'results.json', result)
+	result['main_complete'] = True
+	write_json(out / 'results.json', result)
+	if bits == 32:
+		from evaluation.supplement import load_checks, evaluate_supplement
+		checks, check_file = load_checks(job['dataset'], job['fold'], labels, split)
+		signatures[str(check_file)] = sha(check_file)
+		signatures[str(ROOT / 'evaluation/supplement.py')] = sha(ROOT / 'evaluation/supplement.py')
+		evaluate_supplement(codes, labels, split, checks, evaluate_direction_v11, args.device, out / 'supplement')
+		result['supplementary'] = dict(status='complete', results='supplement/results.json')
+	else:
+		result['supplementary'] = dict(status='not_required_at_this_code_length')
 	result['evaluation_wall_seconds'] = time.perf_counter() - started  # 含相关性与指标计算，不冒充纯检索耗时。
 	verify(signatures)
 	result.update(
@@ -190,7 +201,7 @@ def main():
 	p.add_argument('--methods', nargs = '+');
 	p.add_argument('--datasets', nargs = '+')
 	p.add_argument('--folds', type = int, nargs = '+', choices = [1, 2, 3], default = [1, 2, 3])
-	p.add_argument('--encoders', nargs = '+', choices = ENCODERS, default = ['bihalf', 'sh'])
+	p.add_argument('--encoders', nargs = '+', choices = ENCODERS, default = ['itq'])
 	p.add_argument('--bits', type = int, nargs = '+', choices = [8, 16, 32, 64, 128], default = [32])
 	p.add_argument('--device', default = 'cuda:0')
 	p.add_argument('--seed', type = int, default = 2024)
@@ -249,6 +260,9 @@ def main():
 			signatures = job['training_sha256'] | job['feature_sha256']
 			verify(signatures)
 			labels, split = fixed_split(job['splits'], job['dataset'], job['fold'])
+			if 32 in args.bits:
+				from evaluation.supplement import load_checks
+				load_checks(job['dataset'], job['fold'], labels, split)
 			features, files = load_features(job['source'], split)
 			if features['query_image'].shape[1] != job['feature_dimension']:
 				raise ValueError('阶段1特征维度改变')

@@ -12,6 +12,7 @@ from evaluation.api import ROOT, evaluate_run, write_json
 from methods.papers.PuXIM.training import batch, sample_rows, clip
 from methods.papers._shared.paired_training import encode_all, seed_all
 from tools.data_access.fixed_splits import validate_directory
+from tools.data_access.checks import validate_checks
 from tools.experiments.depro_puxim.data import Corpus, digest
 from tools.runtime.config import DATASETS, settings
 from .model import PuXIMH
@@ -57,7 +58,7 @@ def run_fold(dataset, fold, args, weights):
     c = Corpus(dataset, fold)
     validate_directory(dataset, c.splits)
     check_file = settings()["checks"] / dataset / f"fold_{fold}.npz"
-    inner = dict(np.load(check_file))
+    inner = validate_checks(dataset, fold, c.labels, c.split, check_file)
     train, query, gallery, seen, held = [inner[k] for k in
         ("inner_train", "inner_query", "inner_gallery", "inner_seen_columns", "heldout_columns")]
     check = inner["check"]
@@ -89,7 +90,7 @@ def run_fold(dataset, fold, args, weights):
     fit(small, weights, args.device, 2024, max(CHECKPOINTS), inner_out, validate)
     chosen = max(choices, key=lambda v: (v[0], v[1], -v[2]))[2]
     write_json(out / "selection.json", {"candidates": choices, "selected_epoch": chosen})
-    for seed in SEEDS:
+    for seed in args.seeds:
         dest = out / f"seed{seed}"
         dest.mkdir()
 
@@ -111,7 +112,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--device", default=settings()["device"])
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--datasets", nargs="+", choices=DATASETS, default=list(DATASETS))
+    p.add_argument("--folds", nargs="+", type=int, choices=(1, 2, 3), default=[1, 2, 3])
+    p.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     args = p.parse_args()
+    for name in ("datasets", "folds", "seeds"):
+        values = getattr(args, name)
+        if len(values) != len(set(values)): p.error(name + " 有重复项")
+    if any(seed < 0 for seed in args.seeds): p.error("训练种子不得为负")
     weights = settings()["clip"]
     if digest(weights) != "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f":
         raise ValueError("CLIP ViT-B/16 权重签名不符")
@@ -120,17 +128,19 @@ def main():
         raise ValueError("实验需要支持 bf16 的 CUDA 环境")
     here = Path(__file__).resolve().parent
     args.output.mkdir(parents=True, exist_ok=False)
-    write_json(args.output / "config.json", {"method": "PuXIMH", "seeds": SEEDS, "bits": BITS,
+    write_json(args.output / "config.json", {"method": "PuXIMH", "seeds": args.seeds, "datasets": args.datasets, "folds": args.folds, "bits": BITS,
+        "retrieval_protocol": "pq_adc", "comparison_group": "PQ-ADC",
+        "hamming_main_table_eligible": False,
         "epochs": CHECKPOINTS, "inner_selection_bits": 32, "device": args.device, "torch": str(torch.__version__),
         "guide": digest(ROOT / "零样本跨模态检索固定实验指导方案.md"), "weights": digest(weights),
         "code": {str(f.relative_to(ROOT)): digest(f) for folder in (here, ROOT / "evaluation", ROOT / "tools/quantization",
             ROOT / "tools/experiments/pq", ROOT / "methods/papers/PuXIM", ROOT / "methods/papers/_shared",
             ROOT / "tools/experiments/depro_puxim", ROOT / "tools/data_access") for f in folder.rglob("*.py")}})
-    for dataset in DATASETS:
-        for fold in (1, 2, 3):
+    for dataset in args.datasets:
+        for fold in args.folds:
             run_fold(dataset, fold, args, weights)
     from .summary import summarize
-    summarize(args.output)
+    summarize(args.output, args.datasets, args.folds, args.seeds)
 
 
 if __name__ == "__main__":

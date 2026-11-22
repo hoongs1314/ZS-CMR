@@ -17,7 +17,7 @@
 | itq.py          | 共享PCA-ITQ，沿用CLIP基线的旋转初始化与优化；有效秩检查               |
 | agh.py          | 一层AGH，训练集K-means锚点、归一化锚图、样本外谱映射                 |
 | run.py          | 单个/多个模型、数据集、折、码长编排；来源检查、编码及公共评价                 |
-| summarize.py    | 按指定模型、数据集、候选及码长核验逐查询产物并生成三折均值；默认保留旧360组范围       |
+| summarize.py    | 按指定模型、数据集、候选及码长核验逐查询产物并生成三折均值；默认ITQ；兼容新旧目录与显式结果清单，先种子后折汇总       |
 | test_summary.py | 汇总均值、缺失/重复实验和空指标语义检查                            |
 | test_itq_agh.py | 旧ITQ数值对照、AGH稠密图参考、保存重载、公共评分及新候选汇总               |
 | SOURCES.json    | 上游源码固定提交、URL、SHA-256与验证边界                       |
@@ -90,7 +90,7 @@ python -B -m tools.experiments.posthoc.run \
 
 ### ITQ与AGH的后续比较
 
-当前默认候选仍为bihalf/sh，以免已有命令扩大执行范围；新增候选须显式指定`--encoders itq agh`
+当前运行和汇总默认采用 `itq`。历史 Bi-half/SH/AGH 候选保留，使用时显式指定 `--encoders` 并另存结果。
 。下面是新批次的计划示例（路径沿用既有阶段1约定，实际运行前仍需核对服务器输入）：
 
 ~~~bash
@@ -164,3 +164,16 @@ python -B -m tools.experiments.posthoc.summarize \
 ~~~
 
 Bi-half/SH合成检查覆盖64/512/1024维输入生成128bit；新增ITQ/AGH检查覆盖量化目标、稠密图谱参考、确定性、参数重载、有效秩限制、公共评分器接入及自定义候选三折汇总。2026-11-17三个posthoc测试模块共19项通过，均为本地CPU合成检查；未启动新候选的真实模型实验。
+
+
+## 当前单实验与批量结果的汇总
+
+`--batch` 可指向旧的按模型分组目录，也可指向 `batch_rerun` 的输出根目录；汇总器递归识别阶段2叶子结果，不把阶段1、PQ/ADC 或汇总容器当作一次实验。也可提供 `--manifest`，其 JSON 为 `{"results": ["单实验/itq", "另一个实验/itq"]}`，相对路径相对于清单文件。
+
+```bash
+python -m tools.experiments.posthoc.summarize \
+  --batch /path/to/experiment-results --methods MDVAE --datasets mirflickr \
+  --encoders itq --bits 8 16 32 64 --seeds 2024 --output /path/to/new-summary
+```
+
+`--seeds` 指阶段1训练种子；量化拟合种子仍在逐次结果中保存。默认要求指定范围的每个码长具备三折和全部预定种子，先在折内对种子等权平均，再对三折等权平均。`--allow-partial` 仅输出已经齐全组合的三折均值；缺折、缺种子的组合保留逐次结果，不生成伪三折均值。单种子标准差为 null。MDVAE 的64维输出需显式选择适用码长；原批量脚本的码长过滤保持不变。

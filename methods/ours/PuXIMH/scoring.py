@@ -48,5 +48,12 @@ def score(head, features, rows, query, gallery, labels, seen, unseen, device, ou
                 extra["per_unseen_class"][str(c)] = (measure(mask, full, seen, [c])[0]["unseen_semantics"]
                                                      if mask.any() else {"queries": 0, "map_all": None})
             write_json(out / (direction + "_supplement.json"), extra)
+    write_json(out / "representation.json", {
+        "complete": True, "representation": "pq_adc", "comparison_group": "PQ-ADC",
+        "ranking": "squared_euclidean_adc_float64", "ties": "exact_score_tie_expectation",
+        "hamming_main_table_eligible": False, "bits": bits,
+        "gallery_bytes_per_item": bits // 8, "query_dtype": "float32",
+        "query_bytes_per_item": bits * 4, "codebook_bytes": pq.codebooks.nbytes,
+    })
     write_json(out / "directions.json", metrics)
     return metrics
