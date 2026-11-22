@@ -8,9 +8,8 @@ import torch.nn.functional as F
 from torch import nn
 from torch.utils.checkpoint import checkpoint
 
-# 当前复用 DePro 目录内的 CLIP 实现；这是代码依赖，不表示 PuXIM 调用 DePro 网络。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "DePro" / "author"))
-from clip import clip
+# 图文学生和冻结教师使用相同版本的 CLIP。
+from methods.papers._shared.training_clip import clip
 
 
 # CLIP B/16：224×224 图像对应 196 个 patch，另有 1 个 CLS；局部宽度为 768。

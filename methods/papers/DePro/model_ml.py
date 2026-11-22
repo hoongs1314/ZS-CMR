@@ -8,10 +8,10 @@ import torch.nn.functional as F
 from torch import nn
 
 sys.path.insert(0, str(Path(__file__).parent / 'author'))
-from clip import clip
-from clip.model import Transformer
-from src.algos.depro.DePro_visual import PromptedViT, VisualUDPGenerator
-from src.algos.depro.DePro_textual import DomainPromptLearner, TextEncoder
+from methods.papers._shared.training_clip import clip
+from methods.papers._shared.training_clip.model import Transformer
+from methods.papers.DePro.author.src.algos.depro.DePro_visual import PromptedViT, VisualUDPGenerator
+from methods.papers.DePro.author.src.algos.depro.DePro_textual import DomainPromptLearner, TextEncoder
 
 
 def multilabel_ce(features, prototypes, labels):

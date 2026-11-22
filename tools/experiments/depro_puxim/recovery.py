@@ -21,7 +21,8 @@ def save_recovery(path, model, optimizer, scheduler, rng, next_epoch, identity, 
 
 
 def restore_recovery(path, model, optimizer, scheduler, rng, identity, device):
-	state = torch.load(path, map_location = 'cpu')
+	# 本次运行自行保存的恢复文件包含 NumPy 随机状态。
+	state = torch.load(path, map_location='cpu', weights_only=False)
 	assert state['identity'] == identity, 'Recovery identity mismatch'
 	names = { n for n, p in model.named_parameters() if p.requires_grad }
 	assert names == set(state['parameters']), 'Trainable parameter mismatch'
