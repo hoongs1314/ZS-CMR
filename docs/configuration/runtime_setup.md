@@ -47,7 +47,7 @@ python -m pip install torch==2.2.1 torchvision==0.17.1 torchaudio==2.2.1 --index
 
 两张 GPU 的矩阵运算、反向传播、torchvision CUDA NMS、双卡 NCCL 通信、NumPy 互操作及 `pip check` 已通过。普通 PyTorch 运算使用配套 CUDA 12.1 运行库；需要编译 CUDA 扩展时，另配 CUDA Toolkit 12.1 并设置对应的 `CUDA_HOME`、`PATH`。系统 `nvcc` 11.5 保持原状。
 
-数据工具需要 SciPy 时执行 `python -m pip install scipy==1.12.0`；CLIP 特征工具按需补充 `pillow ftfy regex`。方法附加依赖见各自 `ENVIRONMENT.md`，尚未在新环境逐方法安装或验收。JFSE 的 TensorFlow 训练环境单独维护，公共 PyTorch 评价使用 `torch221`。
+数据工具需要 SciPy 时执行 `python -m pip install scipy==1.12.0`；CLIP 特征工具按需补充 `pillow ftfy regex`。方法附加依赖见各自 `ENVIRONMENT.md`，尚未在新环境逐方法安装或验收。JFSE、ZSDH_ACC、TZSHML 的当前单实验入口已改用 PyTorch，并复用 `torch221`；不安装 TensorFlow 或 Octave。旧框架源码和环境锁文件保留为历史参考，当前依赖以各方法 `ENVIRONMENT.md` 为准。
 
 ## 3. 配置并加载环境变量
 

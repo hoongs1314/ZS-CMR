@@ -1,0 +1,68 @@
+"""ZSDH_ACC 固定三折 PyTorch 入口；MATLAB 原码保留作公式对照。"""
+import argparse,json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+import numpy as np
+import torch
+from scipy.io import loadmat,savemat
+from torch_solver import fit,KernelMap
+from evaluation.api import sha
+
+
+def run(a):
+    d=loadmat(a.data);sem=loadmat(a.semantics)['class_semantics']
+    take=lambda key:np.asarray(d[f'fold{a.fold}_{key}']).ravel().astype(np.int64)-1
+    tr,qu,ga,seen,unseen=[take(k) for k in ('train','query','gallery','seen_columns','unseen_columns')]
+    labels=np.asarray(d['labels'])
+    assert len(tr)==5000 and len(qu)==4000
+    assert not np.intersect1d(tr,qu).size and not np.intersect1d(qu,ga).size
+    assert np.isin(tr,ga).all() and not labels[tr][:,unseen].any()
+    assert sem.shape[0]==labels.shape[1]
+    if a.mode=='check':return
+    a.output.mkdir(parents=True,exist_ok=False)
+    torch.set_num_threads(2)
+    tensor=lambda x:torch.as_tensor(np.asarray(x),dtype=torch.float64,device=a.device)
+    if a.mode=='smoke':tr,qu,ga=tr[:320],qu[:8],ga[:64]
+    views=[tensor(d[k][tr]) for k in ('image','text')]
+    kernels=[KernelMap.fit(x,a.seed+i) for i,x in enumerate(views)]
+    state,history=fit(*(k.transform(x) for k,x in zip(kernels,views)),tensor(labels[tr][:,seen]),tensor(sem[seen]),a.bits,1 if a.mode=='smoke' else a.epochs,a.seed)
+    torch.save(dict(state=state,kernels=[k.state() for k in kernels],seed=a.seed,bits=a.bits),a.output/'model.pt')
+    loaded=torch.load(a.output/'model.pt',map_location=a.device)
+    assert all(torch.equal(v,loaded['state'][key]) for key,v in state.items())
+    result={}
+    rows=np.asarray(d['row_indices']).ravel()
+    for subset,indices in [('query',qu),('gallery',ga)]:
+        result[subset+'_rows']=rows[indices]
+        for i,mod in enumerate(('image','text')):
+            chunks=[]
+            for start in range(0,len(indices),a.batch_size):
+                ix=indices[start:start+a.batch_size]
+                x=kernels[i].transform(tensor(d[mod][ix]))
+                raw=state['P']@state['Z']@(state['W'+str(i+1)].T@x.T+state['t'+str(i+1)])
+                chunks.append((2*(raw.T>0).to(torch.int8)-1).cpu().numpy())
+            codes=np.concatenate(chunks)
+            if subset=='gallery':
+                # 保留作者检索库中训练样本使用优化 B 的非对称编码规则。
+                lookup={int(row):j for j,row in enumerate(tr)}
+                for j,row in enumerate(indices):
+                    if int(row) in lookup:codes[j]=(2*(state['B'][:,lookup[int(row)]]>0).to(torch.int8)-1).cpu().numpy()
+            result[subset+'_'+mod+'_codes']=codes
+    savemat(a.output/'codes.mat',result|dict(train_rows=rows[tr],obj=np.asarray(history),bits=a.bits,fold=a.fold,seed=a.seed))
+    files=[a.data,a.semantics,Path(__file__),Path(__file__).with_name('torch_solver.py'),Path(__file__).with_name('utils')/'ZSDH_ACC.m']
+    record=dict(method='ZSDH_ACC PyTorch',backend='pytorch',mode=a.mode,complete=a.mode=='train',fold=a.fold,bits=a.bits,seed=a.seed,device=a.device,iterations=len(history),objective=history,checkpoint_reload_exact=True,input_sha256={str(p):sha(p) for p in files},migration='float64 author alternating updates; RNG differs from MATLAB',training_samples=len(tr))
+    (a.output/'run.json').write_text(json.dumps(record,indent=2))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for key in ('data','semantics','output'):p.add_argument('--'+key,type=Path,required=True)
+    p.add_argument('--fold',type=int,choices=(1,2,3),required=True)
+    p.add_argument('--bits',type=int,choices=(8,16,32,64,128),default=32)
+    p.add_argument('--epochs',type=int,default=10)
+    p.add_argument('--seed',type=int,default=2024)
+    p.add_argument('--batch-size',type=int,default=1024)
+    p.add_argument('--device',default='cpu')
+    p.add_argument('--mode',choices=('check','smoke','train'),default='check')
+    a=p.parse_args()
+    if a.epochs<1 or a.batch_size<1:p.error('epochs and batch-size must be positive')
+    run(a)

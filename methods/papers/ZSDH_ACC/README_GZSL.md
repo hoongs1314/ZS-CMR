@@ -1,5 +1,8 @@
 # ZSDH-ACC：固定三折 COCO/NUS-WIDE 适配
 
+> 当前执行路径：单实验 `run_experiment.py` 已切换到 PyTorch，环境与当前命令见 [ENVIRONMENT.md](ENVIRONMENT.md)。本文下方旧 TensorFlow/Octave/NumPy 运行说明保留为迁移前参考，不作为当前安装或启动步骤。原作者源码保持可审计。
+> 迁移保留数学目标及更新顺序；框架随机数、SVD/eigendecomposition 与浮点舍入存在差异，JFSE 的 PyTorch Adam 与 TF1 Adam epsilon/bias correction 实现也存在细节差异。数学小样本对照通过后仍须进行正式训练有效性检查。TZSHML 非默认缺标签恢复使用谱分解解 Sylvester 方程并检查残差；当前固定 missing_rate=0。
+
 作者仓库：<https://github.com/Kailingyong/ZSDH_ACC>，提交 `13b6d6c6df562226f422f82226d3b620670aae8e`。`utils/ZSDH_ACC.m`
 及作者原有文件保持原样；新增 `run_gzsl.m`。
 

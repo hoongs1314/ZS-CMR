@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from tools.data_access.fixed_splits import validate_split
 from preprocessing import KernelMap, make_missing
-from tzshml import Parameters, TZSHML
+from torch_solver import Parameters, TZSHML
 
 
 def sha(path):
@@ -35,6 +35,7 @@ def main():
 	parser.add_argument("--active-bits", type = int, default = 2)
 	parser.add_argument("--sparsity", type = float, default = .05)
 	parser.add_argument("--missing-rate", type = float, default = 0.)
+	parser.add_argument("--device", default = "cpu")
 	parser.add_argument("--seed", type = int, default = 2024)
 	parser.add_argument("--output", type = Path, required = True)
 	parser.add_argument("--batch-size", type = int, default = 1024)
@@ -73,7 +74,7 @@ def main():
 	yl = labels[train][:, seen]
 	complete, missing, masked = make_missing(yl, args.missing_rate, args.seed)
 	print("Training TZSHML", asdict(p), flush = True)
-	model = TZSHML(p).fit(
+	model = TZSHML(p, device = args.device).fit(
 		x1[complete], x2[complete], yl[complete], attributes[seen],
 		x1[missing], x2[missing], masked
 		)
@@ -102,11 +103,11 @@ def main():
 	files = [
 		args.guide, split_path, args.splits / "labels_task.npy", args.splits / "classes.json", args.attributes,
 		args.features / "manifest.json", args.features / "row_index.npy",
-		Path(__file__), Path(__file__).with_name("tzshml.py"), Path(__file__).with_name("preprocessing.py")
+		Path(__file__), Path(__file__).with_name("torch_solver.py"), Path(__file__).with_name("tzshml.py"), Path(__file__).with_name("preprocessing.py")
 	]
 	record = dict(
-		method = "TZSHML-Python-author-code", protocol = "fixed-zero-shot-retrieval", guide_sha256 = sha(args.guide),
-		parameters = asdict(p),
+		method = "TZSHML-PyTorch-author-code", protocol = "fixed-zero-shot-retrieval", guide_sha256 = sha(args.guide),
+		parameters = asdict(p), backend = "pytorch", device = args.device,
 		dataset = args.splits.name, fold = args.fold, code_dimension = p.code_dimension,
 		active_bits = p.active_bits, missing_rate = args.missing_rate,
 		splits = str(args.splits.resolve()), features = str(args.features.resolve()),

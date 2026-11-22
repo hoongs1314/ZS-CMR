@@ -10,15 +10,13 @@ def make_plan(a, context):
 	evaluator = context.evaluator
 	cmd = context.cmd
 	required = context.required
-	if a.device != 'cpu':
-		raise ValueError(method + ' 的求解器使用 CPU，请指定 --device cpu')
 	required += [d["attributes"]] + [d["tzshml"] / n for n in
 																	 ("image.npy", "text.npy", "row_index.npy", "manifest.json")]
 	commands = [
 		cmd(
 			spec["folder"] + "/run_fixed_fold.py", "--splits", d["splits"], "--features", d["tzshml"],
 			"--attributes", d["attributes"], "--fold", a.fold, "--seed", a.seed, "--output", trainout,
-			"--active-bits", a.active_bits or 2, "--batch-size", a.batch_size or 1024
+			"--device", a.device, "--active-bits", a.active_bits or 2, "--batch-size", a.batch_size or 1024
 			)
 	]
 	commands.append(

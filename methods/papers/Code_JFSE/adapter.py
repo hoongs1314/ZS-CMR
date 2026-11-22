@@ -12,9 +12,9 @@ def make_plan(a, context):
 	required += [d["semantics"] / "class_semantics.npy"]
 	commands = [
 		cmd(
-			spec["folder"] + "/run_gzsl.py", "--mode", "train", "--data", d["global_features"],
+			spec["folder"] + "/run_gzsl_torch.py", "--mode", "train", "--data", d["global_features"],
 			"--semantics", d["semantics"], "--output", trainout, "--fold", a.fold,
-			"--seed", a.seed, "--device", a.device.replace("cuda:", "gpu:"),
+			"--seed", a.seed, "--device", a.device,
 			"--epochs", a.epochs or 500, "--batch-size", a.batch_size or 64
 			),
 		evaluate(trainout / "embeddings.npz", method)

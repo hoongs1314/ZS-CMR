@@ -1,4 +1,4 @@
-# TZSHML Python 移植
+# TZSHML PyTorch 移植
 
 对应论文：Kailing Yong 等，Two-stage zero-shot sparse hashing with missing labels for cross-modal retrieval，Pattern
 Recognition 155 (2024), 110717。
@@ -10,7 +10,9 @@ Recognition 155 (2024), 110717。
 
 ## 当前完成范围
 
-已实现 NumPy/SciPy 核心、缺失标签恢复、核映射、固定三折加载与编码、共同评价接口、特征打包和类别向量构造。
+当前单实验入口使用 `torch_solver.py`：PyTorch 双精度交替求解、聚类、缺失标签恢复及编码；核预处理与文件 IO 继续复用 NumPy/SciPy。`tzshml.py` 保留原 NumPy 数值参考及参数/文件 IO。当前环境见 [ENVIRONMENT.md](ENVIRONMENT.md)。
+
+`python tools/validation/validate_pytorch_ports.py` 验证相同初值下三轮求解状态、缺标签恢复、编码及保存加载；真实训练与指标需另行运行。缺标签恢复使用带残差检查的谱分解 Sylvester 求解器，当前固定方案 `missing_rate=0`。以下 2026-11-09 验证为迁移前历史记录。
 2026-11-09 本地 13 项测试通过，包括独立密集矩阵公式对照、恢复标签目标的优化器对照、两阶段合成数据流程、模型保存加载、真实九折索引检查、共同评价的
 CPU 执行与候选顺序不变性。
 
@@ -31,7 +33,7 @@ D=8/16/32/64/128，r=1/1/2/3/6，sf=r/D。
 
 ## 与作者实现的对应关系
 
-- tzshml.py：标签预测与恢复、样本/簇相似度、B/V/W/P/t 交替更新、单模态推理。
+- torch_solver.py：当前 PyTorch 标签预测与恢复、样本/簇相似度、B/V/W/P/t 交替更新、单模态推理；tzshml.py 保留数值参考。
 - preprocessing.py：作者式 RBF 核化；缺失标签同时遮蔽正负项，缺失值为 -1。
 - author_matlab/：只读对照副本；SOURCE.json 记录原路径、Git blob 标识与本地签名。
 - run_fixed_fold.py：只允许固定 train 拟合模型、锚点和带宽；query/gallery 只用于编码。
