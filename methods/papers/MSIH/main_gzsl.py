@@ -239,6 +239,7 @@ def run(cli):
 	result = {
 		"epoch": (state["epoch"] if cli.mode == "eval" else config.EPOCHS_SELECT),
 		"topk": 50, "tie_break": "ascending global row_index",
+		"evaluation_role": "legacy_diagnostic_only; official results are produced by run_experiment.py in evaluation/results.json",
 		"fingerprint": fingerprint, "fold": cli.fold, "bits": cli.bits
 	}
 	for name, qi, gi in (("I2T", 0, 1), ("T2I", 1, 0)):

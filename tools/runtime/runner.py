@@ -73,6 +73,12 @@ def make_plan(method, a):
 		py=py, evaluator=evaluator, cmd=cmd, evaluate=evaluate, required=required, result=result,
 	)
 	commands = adapter(method).make_plan(a, context)
+	# 连续表示和默认 32 bit 的完整评价需要公共检查名单；训练前发现缺项。
+	needs_checks = spec['kind'] == 'continuous' or (method != 'TZSHML' and (a.bits or 32) == 32)
+	if needs_checks:
+		required.append(c['checks'] / a.dataset / f'fold_{a.fold}.npz')
+	result['supplementary'] = 'required' if needs_checks else 'not_required_at_this_code_length'
+
 	result.update(commands = commands, required = list(map(str, required)), kind = spec["kind"])
 	return result
 

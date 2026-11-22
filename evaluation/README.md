@@ -38,7 +38,7 @@ from evaluation.metrics.continuous import evaluate_cosine
 
 ## 与方法内评价代码的关系
 
-JFSE、MDVAE、DePro / PuXIM 的当前阶段1入口调用本目录的连续评分。原生哈希方法及历史重评脚本保留各自的评分接口和源码快照，用于对应方法或历史结果追溯。
+JFSE、MDVAE、DePro / PuXIM 的当前阶段1入口调用本目录的连续评分。MSIH、TZSHML、ZSDH_ACC 的单实验适配入口调用 `tools.runtime.evaluate_hash` 生成正式汉明评分。MSIH 训练目录内的旧 `metrics.json` 只作历史诊断，正式结果读取单实验输出的 `evaluation/results.json`。
 
 新增自研方法优先接入这里的公共接口。替换已有方法的评分实现前，需要用相同输出验证数值一致性，并记录评分版本；目录移动本身不改变实验口径。
 
@@ -47,3 +47,14 @@ JFSE、MDVAE、DePro / PuXIM 的当前阶段1入口调用本目录的连续评�
 `evaluate_features.py`
 负责读取原始浮点特征、核对固定样本编号、逐向量L2归一化并调用连续评分；不运行投影或量化。批量核验与重评入口见 [连续实验说明](../tools/experiments/continuous/README.md)
 。每次评价使用新目录，记录指南和评分程序签名；旧结果不覆盖。
+
+
+## 指南 4.2 补充评价
+
+连续表示的 `evaluate_run` 默认同时生成补充评价；原生哈希统一入口与后置 ITQ 在 32 bit 下执行同样流程，其他码长明确标记 `not_required_at_this_code_length`。`supplement.py` 复用冻结表示与公共评分器，分别计算纯未见候选库、排除训练及检查样本的候选库、逐个未见类别，不重新训练或拟合。
+
+运行前必须已通过 `python -m tools.runtime.prepare checks --execute` 恢复公共检查名单；默认从 `ZS_CMR_CHECKS_ROOT/{dataset}/fold_N.npz` 读取，并核对冻结内容签名及样本隔离。共同名单存在不表示基线使用检查标签选参。
+
+结果保存为 `supplement/results.json`，并保存各方向、各场景的逐查询指标及实际候选行号。无查询类别记为 `no_queries` 和缺失指标。主评价完成后先记录 `main_complete=true`；要求的补充评价完成且输入签名保持一致后才写 `complete=true`。缺少名单会在单实验资源检查阶段阻止启动，独立评价也会明确报错。
+
+最小回归验证：`python -m unittest evaluation.test_protocol_evaluation`。测试覆盖 MSIH 有符号码接入、变更候选库后相关数重算、混合查询语义、空类别及完整状态写入。

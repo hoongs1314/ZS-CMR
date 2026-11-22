@@ -16,3 +16,8 @@ python -m pip install transformers==4.40.2 torch-kmeans==0.2.0 Pillow==11.3.0 ft
 source config/env.sh
 python methods/papers/MSIH/run_experiment.py --mode train --dataset mirflickr --fold 1
 ```
+
+
+`run_experiment.py --mode train` 先训练并保存模型和二值码，再调用公共评价入口。正式结果位于本次输出的 `evaluation/results.json`，包括双向 mAP@ALL、P@50、mAP@50、四种语义口径及精确并列期望。32 bit 另生成 `evaluation/supplement/` 的指南 4.2 补充评价，需要提前准备公共检查名单。
+
+底层 `main_gzsl.py` 保存的 `training/metrics.json` 保留旧 top-50 行号并列诊断，不用于正式汇总；如直接调用底层训练脚本，须单独用 `python -m tools.runtime.evaluate_hash --method MSIH ...` 对 `hash_codes.npz` 生成正式结果。标准单实验入口已经自动串联此步骤。

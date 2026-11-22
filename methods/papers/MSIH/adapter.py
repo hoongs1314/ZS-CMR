@@ -17,6 +17,12 @@ def make_plan(a, context):
 			"--batch-size", a.batch_size or 128
 			)
 	]
+	commands.append(context.evaluator + [
+		"-m", "tools.runtime.evaluate_hash", "--source", str(trainout / "hash_codes.npz"),
+		"--splits", str(d["splits"]), "--dataset", a.dataset, "--fold", str(a.fold),
+		"--method", method, "--seed", str(a.seed), "--device", a.device,
+		"--output", str(context.out / "evaluation")
+	])
 	return commands
 
 

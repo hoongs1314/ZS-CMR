@@ -2,6 +2,7 @@ import time
 from pathlib import Path
 import numpy as np
 from evaluation.metrics.continuous import evaluate_cosine
+from evaluation.supplement import load_checks, evaluate_supplement
 from evaluation.feature_io import ROOT, DATASETS, fixed_split, load_features, normalize, positions, sha, write_json
 
 def evaluate_run(source, splits, dataset, fold, method, output, device = 'cuda:0', seed = 2024, provenance = None):
@@ -16,9 +17,10 @@ def evaluate_run(source, splits, dataset, fold, method, output, device = 'cuda:0
 	guide = ROOT / '零样本跨模态检索固定实验指导方案.md'
 	labels, split = fixed_split(splits, dataset, fold);
 	features, files = load_features(source, split)
+	checks, checks_file = load_checks(dataset, fold, labels, split)
 	files += [
 		Path(splits) / f'fold_{fold}.npz', Path(splits) / 'labels_task.npy', Path(splits) / 'classes.json', guide,
-		Path(__file__), ROOT / "evaluation/feature_io.py", ROOT / 'evaluation/metrics/continuous.py', ROOT / 'evaluation/metrics/hashing.py'
+		checks_file, ROOT / "evaluation/supplement.py", Path(__file__), ROOT / "evaluation/feature_io.py", ROOT / 'evaluation/metrics/continuous.py', ROOT / 'evaluation/metrics/hashing.py'
 	]
 	started = time.time();
 	output.mkdir(parents = True)
@@ -42,6 +44,11 @@ def evaluate_run(source, splits, dataset, fold, method, output, device = 'cuda:0
 			)
 		write_json(output / 'results.json', result)
 		print('EVALUATED', method, dataset, fold, direction, round(time.time() - started, 1), flush = True)
-	result.update(complete = True, elapsed_seconds = time.time() - started)
+	result['main_complete'] = True
+	write_json(output / 'results.json', result)
+	evaluate_supplement(features, labels, split, checks, evaluate_cosine, device, output / 'supplement')
+	if any(sha(p) != h for p, h in result['input_sha256'].items()):
+		raise ValueError('评价期间输入变化')
+	result.update(complete = True, supplementary = dict(status='complete', results='supplement/results.json'), elapsed_seconds = time.time() - started)
 	write_json(output / 'results.json', result)
 	return result
