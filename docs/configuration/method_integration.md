@@ -7,7 +7,7 @@
 每个方法独立维护 run_experiment.py，作为本项目入口，可以调用原作者模型与训练模块。ENVIRONMENT.md 维护方法依赖；ADAPTATION.md
 说明当前适配和输入要求。原作者 README 保留上游材料，不承担公共初始化。
 
-已有统一适配器登记在 tools/runtime/registry.py，参数和命令构造在 tools/runtime/runner.py。不适用现有适配器的新方法自行实现入口，遵守共同契约。
+已有统一适配器登记在 tools/runtime/registry.py，方法参数和命令构造在各方法目录的 adapter.py，公共执行在 tools/runtime/runner.py。不适用现有适配器的新方法自行实现入口，遵守共同契约。
 
 ## 读取配置
 

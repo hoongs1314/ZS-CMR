@@ -1,3 +1,5 @@
+from importlib import import_module
+
 """只注册本项目适配入口；未完成接入的文献显式保留阻断原因。"""
 METHODS = {
 	"MSIH": { "folder": "methods/papers/MSIH", "kind": "hash" },
@@ -17,3 +19,9 @@ for name in ("IDGH", "DPBE", "DDSPH", "KDPH"):
 		"folder": "methods/hash/" + name, "blocked":
 			"采用作者原始训练+固定三折迁移测试；作者数据包及迁移编码尚未接入，不能改为纯已见训练。"
 	}
+
+
+PREPARATION = {"features": "MSIH", "attributes": "TZSHML"}
+
+def adapter(method):
+	return import_module(METHODS[method]["folder"].replace("/", ".") + ".adapter")

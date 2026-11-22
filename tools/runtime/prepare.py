@@ -9,6 +9,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from .registry import PREPARATION, adapter
 from .config import DATASETS, dataset_paths, path, settings
 
 
@@ -86,25 +87,8 @@ def commands(stage, dataset, models):
 				"coco" if dataset == "coco2017" else dataset, "--input", str(d["raw"]), "--output", str(d["base"])
 			]
 		]
-	if stage == "features":
-		return [
-			py + [
-				str(c["root"] / "methods/papers/MSIH/feature_prep/extract_msih_features.py"),
-				"--input", str(d["base"]), "--splits", str(d["splits"]), "--image-root", str(d["images"]),
-				"--checkpoint", str(c["clip"]), "--output", str(d["heads"]), "--device", c["device"]
-			]
-		]
-	if stage == "attributes":
-		command = py + [
-			str(c["root"] / "methods/papers/TZSHML/build_attributes.py"),
-			"--classes", str(d["splits"] / "classes.json"),
-			"--vectors", str(path("GLOVE_VECTORS", c["weights"] / "glove.840B.300d.txt")),
-			"--output", str(d["attributes"])
-		]
-		alias_key = "ATTRIBUTE_ALIASES_" + dataset.upper()
-		if os.environ.get("ZS_CMR_" + alias_key):
-			command += ["--aliases", str(path(alias_key, ""))]
-		return [command]
+	if stage in PREPARATION:
+		return adapter(PREPARATION[stage]).prepare(dataset, c, d, py)
 	if stage == "formats":
 		return [
 			py + [
