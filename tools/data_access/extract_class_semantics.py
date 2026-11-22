@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from scipy.io import savemat
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'methods/papers/MSIH/feature_prep'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 p = argparse.ArgumentParser()
 p.add_argument('--splits', type = Path, required = True)
@@ -17,8 +17,8 @@ p.add_argument('--output', type = Path, required = True)
 p.add_argument('--device', default = 'cuda:0')
 a = p.parse_args()
 # 仅在实际提取时加载CLIP依赖，帮助信息不要求安装全部模型环境。
-from extract_msih_features import load_encoder, tokenize, sha256, WEIGHT_SHA
-from vendor_clip.simple_tokenizer import SimpleTokenizer
+from methods.papers._shared.clip_inputs import load_encoder, tokenize, sha256, WEIGHT_SHA
+from methods.papers._shared.vendor_clip.simple_tokenizer import SimpleTokenizer
 
 assert sha256(a.checkpoint) == WEIGHT_SHA
 classes = json.loads((a.splits / 'classes.json').read_text())

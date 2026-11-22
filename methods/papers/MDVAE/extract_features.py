@@ -21,12 +21,11 @@ MODELS = {
 def run(args):
 	import numpy as np
 	import torch
-	from tools.data_access.cli import validate_splits
-	feature_prep = ROOT / 'methods/papers/MSIH/feature_prep'
-	sys.path.insert(0, str(feature_prep))
-	from extract_msih_features import prepare_inputs, preprocess_image, tokenize, sha256
-	from vendor_clip.model import build_model
-	from vendor_clip.simple_tokenizer import SimpleTokenizer
+	from tools.data_access.fixed_splits import validate_splits
+	feature_prep = ROOT / 'methods/papers/_shared'
+	from methods.papers._shared.clip_inputs import prepare_inputs, preprocess_image, tokenize, sha256
+	from methods.papers._shared.vendor_clip.model import build_model
+	from methods.papers._shared.vendor_clip.simple_tokenizer import SimpleTokenizer
 
 	if args.batch_size < 1 or args.limit < 0:
 		raise ValueError('batch-size 必须为正，limit 不能为负')
@@ -68,7 +67,7 @@ def run(args):
 		extractor_sha256 = sha256(__file__), guide_sha256 = sha256(ROOT / '零样本跨模态检索固定实验指导方案.md'),
 		source_sha256 = { str(p.relative_to(ROOT)): sha256(p) for p in
 											[
-												feature_prep / 'extract_msih_features.py', *sorted((feature_prep / 'vendor_clip').glob('*.py')),
+												feature_prep / 'clip_inputs.py', *sorted((feature_prep / 'vendor_clip').glob('*.py')),
 												feature_prep / 'vendor_clip/bpe_simple_vocab_16e6.txt.gz'
 											] }
 		)
