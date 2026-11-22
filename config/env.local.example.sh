@@ -11,7 +11,7 @@ export ZS_CMR_IMAGES_NUSWIDE="$ZS_CMR_RAW_NUSWIDE/Flickr"
 export ZS_CMR_IMAGES_COCO2017="$ZS_CMR_RAW_COCO2017"
 export ZS_CMR_IMAGES_MIRFLICKR="$ZS_CMR_RAW_MIRFLICKR/mirflickr"
 export ZS_CMR_DEVICE="cuda:0"
-export ZS_CMR_SEED="2024"
+export ZS_CMR_SEED="42"
 export ZS_CMR_THREADS="2"
 # 可选：JFSE 的 TensorFlow 环境与评价所用 PyTorch 环境不同。
 # export ZS_CMR_EVAL_PYTHON="$HOME/miniconda3/envs/torch221/bin/python"
