@@ -13,7 +13,7 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
-from evaluation.evaluate_features import ROOT, DATASETS, sha, write_json, fixed_split, load_features, evaluate_run
+from evaluation.api import ROOT, DATASETS, sha, write_json, fixed_split, load_features, evaluate_run
 
 METHODS = ['JFSE', 'MDVAE', 'DePro-ML', 'PuXIM-ML']
 GROUPS = ['seen_semantics', 'unseen_semantics', 'pure_unseen', 'mixed_unseen_semantics']

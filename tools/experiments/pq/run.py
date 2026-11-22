@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from evaluation.evaluate_features import ROOT, sha, write_json, fixed_split, load_features, positions
+from evaluation.api import ROOT, sha, write_json, fixed_split, load_features, positions
 from tools.quantization import ProductQuantizer
 from tools.quantization.itq_adapter import ITQProjection
 from .evaluate import evaluate_adc

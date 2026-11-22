@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evaluation.evaluate_features import ROOT, sha, write_json
+from evaluation.api import ROOT, sha, write_json
 from .summarize import summarize
 
 BITS = [8, 16, 32, 64, 128]

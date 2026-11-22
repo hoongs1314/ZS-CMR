@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evaluation.evaluate_features import fixed_split, sha, write_json
+from evaluation.api import fixed_split, sha, write_json
 from .features import unpack
 
 METHODS = ['JFSE', 'MDVAE', 'DePro-ML', 'PuXIM-ML']

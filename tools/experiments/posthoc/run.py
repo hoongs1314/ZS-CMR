@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from evaluation.evaluate_features import ROOT, sha, write_json, fixed_split, load_features
+from evaluation.api import ROOT, sha, write_json, fixed_split, load_features
 from evaluation.metrics.hashing import evaluate_direction_v11
 from .agh import AnchorGraphHash
 from .bihalf import BiHalfHash

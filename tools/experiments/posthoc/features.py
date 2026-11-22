@@ -3,7 +3,7 @@ import numpy as np
 
 
 def training_pairs(features, split, limit = None, seed = 2024):
-	from evaluation.evaluate_features import positions
+	from evaluation.api import positions
 	rows = np.asarray(split['train'])
 	if limit is not None:
 		if not 2 <= limit <= len(rows):

@@ -11,7 +11,7 @@ from tools.runtime.config import settings
 import argparse
 import json
 from pathlib import Path
-from evaluation.evaluate_features import evaluate_run, sha
+from evaluation.api import evaluate_run, sha
 
 
 def main():

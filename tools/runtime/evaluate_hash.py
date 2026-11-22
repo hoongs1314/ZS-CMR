@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evaluation.evaluate_features import fixed_split, sha, positions
+from evaluation.api import fixed_split, sha, positions
 from evaluation.metrics.hashing import evaluate_direction_v11
 
 
