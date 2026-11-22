@@ -7,6 +7,9 @@ from pathlib import Path
 
 import numpy as np
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools.data_access.fixed_splits import validate_split
 from preprocessing import KernelMap, make_missing
 from tzshml import Parameters, TZSHML
 
@@ -16,30 +19,6 @@ def sha(path):
 	with open(path, "rb") as f:
 		for block in iter(lambda: f.read(1024 * 1024), b""): h.update(block)
 	return h.hexdigest()
-
-
-def validate_split(split, labels):
-	train, query, gallery = [split[k] for k in ("train", "query", "gallery")]
-	seen, unseen = split["seen_columns"], split["unseen_columns"]
-	if len(train) != 5000 or len(query) != 4000:
-		raise ValueError("当前入口只接受固定 5000/4000 三折协议")
-	if len(np.unique(train)) != len(train) or len(np.unique(query)) != len(query) or len(np.unique(gallery)) != len(
-			gallery
-			):
-		raise ValueError("索引含重复样本")
-	if np.intersect1d(train, query).size or np.intersect1d(query, gallery).size:
-		raise ValueError("训练/查询/候选隔离失败")
-	if not np.isin(train, gallery).all() or not np.array_equal(
-			np.sort(np.r_[query, gallery]), np.sort(split["eligible"])
-			):
-		raise ValueError("候选库须为全部样本去掉查询，且包含训练样本")
-	if labels[train][:, unseen].any() or not labels[train][:, seen].any(0).all():
-		raise ValueError("训练包含未见标签，或未覆盖全部已见类别")
-	if not np.isin(labels, [0, 1]).all() or not labels[split["eligible"]].any(1).all():
-		raise ValueError("完整任务标签必须是非空多标签 0/1")
-	if not np.array_equal(np.sort(np.r_[seen, unseen]), np.arange(labels.shape[1])):
-		raise ValueError("已见/未见类别列不构成完整划分")
-	return train, query, gallery, seen, unseen
 
 
 def main():

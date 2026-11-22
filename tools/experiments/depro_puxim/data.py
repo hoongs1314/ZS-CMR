@@ -7,7 +7,8 @@ sys.path.insert(
 		next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())
 		)
 	)
-from tools.runtime.config import settings, dataset_paths
+from tools.runtime.config import dataset_paths
+from tools.data_access.fixed_splits import validate_split
 import json, hashlib
 from pathlib import Path
 import numpy as np
@@ -38,15 +39,11 @@ class Corpus:
 	def __init__(self, dataset, fold, data_root = None):
 		self.dataset = dataset;
 		self.fold = fold;
-		root = Path(data_root).expanduser() / 'processed' if data_root is not None else settings()['processed'];
-		self.base = root / (dataset + '_base');
-		self.splits = root / (dataset + '_splits')
+		paths = dataset_paths(dataset, data_root)
+		self.base = paths["base"]
+		self.splits = paths["splits"]
 		self.labels = np.load(self.splits / 'labels_task.npy');
 		self.split = dict(np.load(self.splits / f'fold_{fold}.npz'))
-		import sys
-		sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'methods/papers/TZSHML'))
-		# 当前复用 TZSHML 的固定划分检查；它只验证名单，不运行 TZSHML 的训练。
-		from run_fixed_fold import validate_split
 		self.train, self.query, self.gallery, self.seen, self.unseen = validate_split(self.split, self.labels)
 		self.classes = [x['name'] for x in json.loads((self.splits / 'classes.json').read_text())['columns']]
 		self.rows = np.sort(self.split['eligible']);
@@ -54,7 +51,7 @@ class Corpus:
 		self.samples = { s['row_index']: s for s in map(json.loads, (self.base / 'samples.jsonl').open()) if
 										 s['row_index'] in needed }
 		assert set(self.samples) == needed
-		self.image_root = dataset_paths(dataset)['images'];
+		self.image_root = paths['images'];
 		self.texts = { }
 		if dataset == 'nuswide':
 			tags = np.load(self.base / 'tags_1k.npy', mmap_mode = 'r');

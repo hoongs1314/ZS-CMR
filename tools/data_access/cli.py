@@ -21,12 +21,7 @@ import numpy as np
 from .catalog import DATASETS, MODELS, ORDER
 
 
-def sha(path):
-	h = hashlib.sha256()
-	with Path(path).open('rb') as f:
-		for b in iter(lambda: f.read(8 * 1024 * 1024), b''):
-			h.update(b)
-	return h.hexdigest()
+from .fixed_splits import sha, validate_splits
 
 
 def paths(root, ds):
@@ -36,37 +31,6 @@ def paths(root, ds):
 		('semantics', 'processed', '_class_semantics'),
 		('tzshml', 'features', '_tzshml')
 	] }
-
-
-def validate_splits(p, ds):
-	from .fixed_splits import validate_directory
-	validate_directory(ds, p)
-	full, count, classes = DATASETS[ds]
-	y = np.load(p / 'labels_task.npy', mmap_mode = 'r', allow_pickle = False)
-	if y.shape != (full, classes):
-		raise ValueError(f'{ds}: labels shape {y.shape}')
-	records = { }
-	for f in (1, 2, 3):
-		with np.load(p / f'fold_{f}.npz', allow_pickle = False) as z:
-			t, q, g, e, s, u = [z[k] for k in ('train', 'query', 'gallery', 'eligible', 'seen_columns', 'unseen_columns')]
-		for a in (t, q, g, e):
-			if a.ndim != 1 or not np.issubdtype(a.dtype, np.integer) or len(np.unique(a)) != len(a) or np.any(
-					a < 0
-					) or np.any(a >= full):
-				raise ValueError('Invalid or duplicate global row IDs')
-		if (len(t), len(q), len(e)) != (5000, 4000, count):
-			raise ValueError('Fixed split size mismatch')
-		if np.intersect1d(t, q).size or np.intersect1d(q, g).size or not np.isin(t, g).all() or not np.array_equal(
-				np.union1d(q, g), np.sort(e)
-				):
-			raise ValueError('Train/query/gallery overlap or coverage mismatch')
-		if np.intersect1d(s, u).size or not np.array_equal(np.union1d(s, u), np.arange(classes)):
-			raise ValueError('Class partition mismatch')
-		if y[t][:, u].any() or not y[t][:, s].any(1).all() or y[q][:, u].any(1).sum() != 2000:
-			raise ValueError('Seen/unseen split mismatch')
-		records[f'fold_{f}.npz'] = sha(p / f'fold_{f}.npz')
-	records.update({ n: sha(p / n) for n in ('classes.json', 'labels_task.npy') })
-	return y, np.sort(e), records
 
 
 def check_globals(p, y, rows):

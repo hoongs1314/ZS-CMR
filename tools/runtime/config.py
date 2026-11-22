@@ -27,10 +27,14 @@ def settings():
 		)
 
 
-def dataset_paths(dataset):
+def dataset_paths(dataset, data_root=None):
 	if dataset not in DATASETS:
 		raise ValueError("未知数据集: " + dataset)
 	c = settings()
+	if data_root is not None:
+		c["data"] = Path(data_root).expanduser().resolve()
+		c["processed"] = c["data"] / "processed"
+		c["features"] = c["data"] / "features"
 	raw = path("RAW_" + dataset.upper(), c["data"] / "raw" / dataset)
 	images = path(
 		"IMAGES_" + dataset.upper(), raw / { "nuswide": "Flickr", "mirflickr": "mirflickr", "coco2017": "" }[dataset]
