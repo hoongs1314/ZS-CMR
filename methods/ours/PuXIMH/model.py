@@ -1,9 +1,14 @@
+"""完整 PuXIMH 图文模型。两种紧凑检索方式共享一次骨干前向。"""
 import torch
 import torch.nn.functional as F
 from torch import nn
 
 from methods.papers.PuXIM.model_ml import PuXIMML, visual_tokens
-from .quantization import BITS, DeepITQPQ, rank
+from .quantization import BITS, DeepITQPQ, bidirectional_rank
+
+# 量化项先对五个码长取均值。ADC 为主检索，汉明排序为辅助监督。
+LOSS_WEIGHTS = dict(triplet=1., reconstruction=.05, interaction=.1, semantic=1.,
+                    adc=1., hamming=.25, vertex=.05, pq_mse=.1)
 
 
 class PuXIMH(PuXIMML):
@@ -16,9 +21,9 @@ class PuXIMH(PuXIMML):
         return torch.optim.Adam([
             {"params": self.student.parameters(), "lr": 1e-5},
             {"params": new, "lr": 1e-4},
-        ], weight_decay=0.001)
+        ], weight_decay=.001)
 
-    def loss(self, image, tokens, labels, rows):
+    def loss(self, image, tokens, labels, rows, joint=True):
         iv, layers = visual_tokens(self.student, image, True)
         tv, text, padding = self.text_tokens(tokens)
         targets = self.purified_targets(image, labels)
@@ -39,17 +44,25 @@ class PuXIMH(PuXIMML):
         inter = F.cross_entropy(self.match(pooled), truth)
         with torch.autocast(iv.device.type, enabled=False):
             sim = F.normalize(iv.float()) @ F.normalize(tv.float()).T
-            semantic = (rank(sim, overlap, same) + rank(sim.T, overlap, same)) / 2
-            quant = []
-            for head in self.heads.values():
-                z = head(torch.cat((iv, tv)))
-                q = head.quantize(z)
-                zi, zt = z.chunk(2)
-                qi, qt = q.chunk(2)
-                # 训练中使用硬索引对应的重建向量，两个方向分别模拟正式 ADC。
-                i2t = -torch.cdist(zi, qt).square() / z.size(1)
-                t2i = -torch.cdist(zt, qi).square() / z.size(1)
-                adc = (rank(i2t, overlap, same) + rank(t2i, overlap, same)) / 2
-                quant.append(adc + 0.05 * (z.abs() - 1).square().mean()
-                             + 0.1 * F.mse_loss(q, z))
-        return tri + 0.05 * rec + 0.1 * inter + semantic + torch.stack(quant).mean()
+            terms = dict(triplet=tri, reconstruction=rec, interaction=inter,
+                         semantic=bidirectional_rank(sim, sim.T, overlap, same))
+            if joint:
+                features = torch.cat((iv, tv))
+                losses = {name: [] for name in ("adc", "hamming", "vertex", "pq_mse")}
+                for head in self.heads.values():
+                    z = head(features)
+                    q = head.quantize(z)
+                    zi, zt = z.chunk(2)
+                    qi, qt = q.chunk(2)
+                    bi, bt = head.binary(z).chunk(2)
+                    # 查询使用连续坐标，库使用硬码对应的重建；两个方向的 ADC 不互为转置。
+                    i2t = -torch.cdist(zi, qt).square() / head.bits
+                    t2i = -torch.cdist(zt, qi).square() / head.bits
+                    ham = (bi @ bt.T) / head.bits
+                    losses["adc"].append(bidirectional_rank(i2t, t2i, overlap, same))
+                    losses["hamming"].append(bidirectional_rank(ham, ham.T, overlap, same))
+                    losses["vertex"].append((z.abs() - 1).square().mean())
+                    losses["pq_mse"].append(F.mse_loss(q, z))
+                terms.update({k: torch.stack(v).mean() for k, v in losses.items()})
+            loss = sum(LOSS_WEIGHTS[k] * v for k, v in terms.items())
+        return loss, {k: v.detach() for k, v in terms.items()}
