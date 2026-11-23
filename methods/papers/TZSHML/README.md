@@ -42,6 +42,18 @@ D=8/16/32/64/128，r=1/1/2/3/6，sf=r/D。
 - build_attributes.py：从已提供的文本词向量构造类别向量，核对原始类别顺序，缺词报错。
 - tests/test_port.py：实现与协议检查。
 
+## 冻结漂移校准对照
+
+`calibrate_frozen_drift.py` 单独处理完整标签训练得到的权重。它保持各模态核映射、投影和训练潜表示 V，按推理形式 `XP - t` 在本折 5000 个正式训练样本上求解漂移 `t = mean(XP - V)`。该方案同时最小化两模态对 V 的平方误差及图文预测间平方差关于漂移的部分。它是本项目新增的编码校准变体，原始训练、评价入口及结果继续使用作者公式。
+
+从项目根目录运行，`--training` 指向原折的 training 目录，`--output` 指向独立的新文件；父目录需已存在。
+
+```bash
+python methods/papers/TZSHML/calibrate_frozen_drift.py --training "$RUN/training" --output "$CALIBRATION/fold1_calibrated.npz"
+```
+
+工具仅用 CPU。每折按固定的 1000 个独立纯已见检查样本统计校准前后的不同码数和最大桶占比；检查名单与训练、最终查询各自隔离。新 NPZ 与原模型载入格式兼容，内嵌 `drift_calibration_report` 记录诊断、输入签名，以及所用训练目录。该步骤不执行最终检索评价。
+
 ## 必须保留的移植说明
 
 1. 标签恢复采用公开代码中无约束二次目标的精确逐元素最小解，再按源码 >0.5 阈值离散化；替代 Manopt 限时迭代，目标不变，数值轨迹不同。
