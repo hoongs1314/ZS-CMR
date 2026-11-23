@@ -11,7 +11,16 @@ LOSS_WEIGHTS = dict(triplet=1., reconstruction=.05, interaction=.1, semantic=1.,
                     adc=1., hamming=.25, vertex=.05, pq_mse=.1)
 
 
+BASELINE = "PuXIM-ML-hash-pq-paired"
+
+def paired_rank(scores, neg):
+    # 原配对须优于同一批中抽到的一个标签无交集负例，使用原配对间隔。
+    negative = scores.gather(1, neg[:, None]).flatten()
+    return F.relu(.2 + negative - scores.diag()).mean()
+
+
 class PuXIMH(PuXIMML):
+    paired_only = False
     def __init__(self, weights, classes, device):
         super().__init__(weights, classes, device)
         self.heads = nn.ModuleDict({str(b): DeepITQPQ(b) for b in BITS})
@@ -30,8 +39,9 @@ class PuXIMH(PuXIMML):
         overlap = labels @ labels.T > 0
         same = rows[:, None] == rows
         neg = torch.multinomial((~overlap).float(), 1).flatten()
-        tri = (F.triplet_margin_loss(tv, iv, iv[neg], margin=2)
-               + F.triplet_margin_loss(iv, tv, tv[neg], margin=2)) / 2
+        tri = F.triplet_margin_loss(tv, iv, iv[neg], margin=2)
+        if not self.paired_only:
+            tri = (tri + F.triplet_margin_loss(iv, tv, tv[neg], margin=2)) / 2
         rec = sum(F.mse_loss(layer[:, 1:].float(), target.float())
                   for layer, target in zip(layers, targets))
         order = torch.randperm(text.size(1), device=text.device)
@@ -43,9 +53,10 @@ class PuXIMH(PuXIMML):
         truth = torch.arange(len(decoded), device=text.device).lt(len(iv)).long()
         inter = F.cross_entropy(self.match(pooled), truth)
         with torch.autocast(iv.device.type, enabled=False):
-            sim = F.normalize(iv.float()) @ F.normalize(tv.float()).T
-            terms = dict(triplet=tri, reconstruction=rec, interaction=inter,
-                         semantic=bidirectional_rank(sim, sim.T, overlap, same))
+            terms = dict(triplet=tri, reconstruction=rec, interaction=inter)
+            if not self.paired_only:
+                sim = F.normalize(iv.float()) @ F.normalize(tv.float()).T
+                terms["semantic"] = bidirectional_rank(sim, sim.T, overlap, same)
             if joint:
                 features = torch.cat((iv, tv))
                 losses = {name: [] for name in ("adc", "hamming", "vertex", "pq_mse")}
@@ -56,11 +67,15 @@ class PuXIMH(PuXIMML):
                     qi, qt = q.chunk(2)
                     bi, bt = head.binary(z).chunk(2)
                     # 查询使用连续坐标，库使用硬码对应的重建；两个方向的 ADC 不互为转置。
-                    i2t = -torch.cdist(zi, qt).square() / head.bits
                     t2i = -torch.cdist(zt, qi).square() / head.bits
                     ham = (bi @ bt.T) / head.bits
-                    losses["adc"].append(bidirectional_rank(i2t, t2i, overlap, same))
-                    losses["hamming"].append(bidirectional_rank(ham, ham.T, overlap, same))
+                    if self.paired_only:
+                        losses["adc"].append(paired_rank(t2i, neg))
+                        losses["hamming"].append(paired_rank(ham.T, neg))
+                    else:
+                        i2t = -torch.cdist(zi, qt).square() / head.bits
+                        losses["adc"].append(bidirectional_rank(i2t, t2i, overlap, same))
+                        losses["hamming"].append(bidirectional_rank(ham, ham.T, overlap, same))
                     losses["vertex"].append((z.abs() - 1).square().mean())
                     losses["pq_mse"].append(F.mse_loss(q, z))
                 terms.update({k: torch.stack(v).mean() for k, v in losses.items()})

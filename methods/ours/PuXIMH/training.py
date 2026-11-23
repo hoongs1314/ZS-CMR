@@ -14,7 +14,7 @@ from evaluation.feature_io import normalize, sha, write_json
 from methods.papers.PuXIM.training import batch, clip, sample_rows
 from methods.papers._shared.paired_training import encode_all, seed_all
 from tools.experiments.depro_puxim.recovery import restore_recovery, save_recovery
-from .model import PuXIMH
+from .model import BASELINE, PuXIMH
 
 WARMUP_EPOCHS = 1
 RECOVERY_INTERVAL = 5
@@ -58,6 +58,7 @@ def fit(c, weights, device, seed, epochs, output, on_epoch, identity):
     seed_all(seed)
     rng = np.random.default_rng(seed)
     model = PuXIMH(weights, [c.classes[j] for j in c.seen], device).to(device)
+    model.paired_only = identity.get("method") == BASELINE
     opt = model.optimizer()
     recovery = output / "recovery.pt"
     first_epoch = 1
