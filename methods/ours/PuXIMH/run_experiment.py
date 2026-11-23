@@ -1,146 +1,236 @@
-"""从仓库根目录运行 python -m methods.ours.PuXIMH.run_experiment。"""
+"""从仓库根目录执行 python -m methods.ours.PuXIMH.run_experiment。"""
 import argparse
 import copy
 import json
-import math
+import multiprocessing as mp
+import os
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
+from filelock import FileLock
 
 from evaluation.api import ROOT, evaluate_run, write_json
-from methods.papers.PuXIM.training import batch, sample_rows, clip
-from methods.papers._shared.paired_training import encode_all, seed_all
-from tools.data_access.fixed_splits import validate_directory
+from methods.papers.PuXIM.training import batch, clip
+from methods.papers._shared.paired_training import encode_all
 from tools.data_access.checks import validate_checks
+from tools.data_access.fixed_splits import validate_directory
 from tools.experiments.depro_puxim.data import Corpus, digest
 from tools.runtime.config import DATASETS, settings
-from .model import PuXIMH
-from .quantization import BITS
+from .model import LOSS_WEIGHTS
+from .quantization import BITS, ITQ_STEPS, KMEANS_STEPS
 from .scoring import score
+from .summary import summarize
+from .training import WARMUP_EPOCHS, fit, save_model
 
-SEEDS = (2024, 2025, 2026)
+SEEDS = (2024,)
 CHECKPOINTS = (10, 20, 40)
+VERSION = "PuXIMH-full-v2"
+CLIP_SHA = "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f"
 
 
-def fit(c, weights, device, seed, epochs, output, on_epoch):
-    seed_all(seed)
-    rng = np.random.default_rng(seed)
-    model = PuXIMH(weights, [c.classes[j] for j in c.seen], device).to(device)
-    opt = model.optimizer()
-    with (output / "training.jsonl").open("x") as log:
-        for epoch in range(1, epochs + 1):
-            model.train()
-            total = 0.
-            for step in range(math.ceil(len(c.train) / batch)):
-                rows = sample_rows(c, rng)
-                image, tokens, y = c.batch(rows, clip.tokenize, device, train=True, rng=rng)
-                opt.zero_grad(set_to_none=True)
-                with torch.autocast("cuda", dtype=torch.bfloat16):
-                    loss = model.loss(image, tokens, y, torch.as_tensor(rows, device=device))
-                if not torch.isfinite(loss):
-                    raise FloatingPointError("nonfinite loss")
-                loss.backward()
-                if epoch == 1 and step == 0:
-                    for p in (model.student.visual.proj, model.text_to_patch.weight,
-                              *(p for h in model.heads.values() for p in (h.books, h.rotation, h.project.weight))):
-                        if p.grad is None or not torch.isfinite(p.grad).all() or not p.grad.abs().any():
-                            raise ValueError("missing or invalid first-step gradient")
-                opt.step()
-                total += loss.item()
-            print(json.dumps({"epoch": epoch, "mean_loss": total / (step + 1)}), file=log, flush=True)
-            on_epoch(epoch, model)
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def run_fold(dataset, fold, args, weights):
-    out = args.output / dataset / f"fold{fold}"
-    out.mkdir(parents=True)
+def commit_json(path, value):
+    temp = path.with_suffix(".partial")
+    write_json(temp, value)
+    os.replace(temp, path)
+
+
+@contextmanager
+def result_directory(path, create=True):
+    # 同一目录内一次提交完整输出；读取者或恢复任务只会看到已经完成的结果。
+    with TemporaryDirectory(dir=path.parent, prefix="." + path.name + "_") as tmp:
+        result = Path(tmp) / path.name
+        if create:
+            result.mkdir()
+        yield result
+        os.replace(result, path)
+
+
+def feature_arrays(path):
+    return {m: np.load(path / (m + ".npy"), mmap_mode="r") for m in ("image", "text")}
+
+
+def inner_selection(c, inner, output, weights, device, identity):
+    choice = output / "selection.json"
+    if choice.exists():
+        return read(choice)["selected_epoch"]
+    small = copy.copy(c)
+    check, gallery = inner["check"], inner["inner_gallery"]
+    small.train = inner["inner_train"]
+    small.seen = inner["inner_seen_columns"]
+    held = inner["heldout_columns"]
+    small.rows = np.union1d(check, gallery)
+    folder = output / "inner"
+    folder.mkdir(exist_ok=True)
+
+    def validate(epoch, model):
+        path = folder / str(epoch)
+        if epoch not in CHECKPOINTS or path.exists():
+            return
+        with result_directory(path) as temp:
+            encode_all(model, small, clip.tokenize, temp, device)
+            metrics = score(model.heads["32"], feature_arrays(temp), small.rows, check, gallery, c.labels,
+                            small.seen, held, device, temp / "adc")
+            # 主指标只统计带暂留标签的 inner_query；完整 check 同时提供已见语义并列决胜。
+            if any(v["unseen_semantics"]["queries"] != len(inner["inner_query"]) for v in metrics.values()):
+                raise ValueError("选轮查询数与固定名单不符")
+
+    state = fit(small, weights, device, 2024, max(CHECKPOINTS), folder, validate, dict(identity, stage="inner"))
+    candidates = []
+    for epoch in CHECKPOINTS:
+        scores = read(folder / str(epoch) / "adc" / "directions.json")
+        candidates.append(dict(epoch=epoch, unseen_map=np.mean([v["unseen_semantics"]["map_all"] for v in scores.values()]).item(),
+                               seen_map=np.mean([v["seen_semantics"]["map_all"] for v in scores.values()]).item()))
+    best = max(candidates, key=lambda x: (x["unseen_map"], x["seen_map"], -x["epoch"]))
+    commit_json(choice, dict(primary="32-bit PQ-ADC", candidates=candidates, selected_epoch=best["epoch"]))
+    state.unlink(missing_ok=True)
+    return best["epoch"]
+
+
+def formal(c, check, output, weights, device, epochs, seed, identity):
+    if (output / "complete.json").is_file():
+        return
+
+    def final(epoch, model):
+        if epoch != epochs:
+            return
+        model.eval()
+        if not (output / "model.pt").exists():
+            save_model(model, output / "model.pt")
+        encoded = output / "embeddings"
+        if not encoded.exists():
+            with result_directory(encoded) as temp:
+                encode_all(model, c, clip.tokenize, temp, device)
+        features = feature_arrays(encoded)
+        if not np.array_equal(np.load(encoded / "rows.npy"), c.rows):
+            raise ValueError("正式编码行号与固定名单不符")
+        continuous = output / "continuous"
+        if not continuous.exists():
+            with result_directory(continuous, create=False) as temp:
+                evaluate_run(encoded, c.splits, c.dataset, c.fold, VERSION, temp, device, seed, identity)
+        for bits in BITS:
+            path = output / f"bits{bits}"
+            if path.exists():
+                continue
+            with result_directory(path) as temp:
+                score(model.heads[str(bits)], features, c.rows, c.query, c.gallery, c.labels, c.seen, c.unseen,
+                      device, temp / "adc", check, c.train, temp / "hamming")
+
+    state = fit(c, weights, device, seed, epochs, output, final, identity)
+    commit_json(output / "complete.json", dict(identity, epochs=epochs, model_sha256=digest(output / "model.pt")))
+    state.unlink(missing_ok=True)
+
+
+def run_fold(dataset, fold, seeds, root, weights):
+    device = f"cuda:{torch.cuda.current_device()}"
+    output = root / dataset / f"fold{fold}"
+    output.mkdir(parents=True, exist_ok=True)
+    print("FOLD", dataset, fold, device, flush=True)
     c = Corpus(dataset, fold)
     validate_directory(dataset, c.splits)
     check_file = settings()["checks"] / dataset / f"fold_{fold}.npz"
     inner = validate_checks(dataset, fold, c.labels, c.split, check_file)
-    train, query, gallery, seen, held = [inner[k] for k in
-        ("inner_train", "inner_query", "inner_gallery", "inner_seen_columns", "heldout_columns")]
-    check = inner["check"]
-    assert len(check) == len(np.unique(check)) == 1000 and np.isin(check, c.gallery).all()
-    assert not np.intersect1d(check, c.train).size and not c.labels[check][:, c.unseen].any()
-    assert np.array_equal(np.sort(c.train), np.sort(gallery))
-    assert np.array_equal(np.sort(train), np.sort(gallery[~c.labels[gallery][:, held].any(1)]))
-    assert np.array_equal(np.sort(query), np.sort(check[c.labels[check][:, held].any(1)]))
-    assert np.array_equal(np.union1d(seen, held), np.sort(c.seen)) and not np.intersect1d(seen, held).size
-    write_json(out / "inputs.json", {"outer": c.provenance(), "inner_sha256": digest(check_file)})
-    small = copy.copy(c)
-    small.train, small.seen, small.rows = train, seen, np.union1d(check, gallery)
-    inner_out = out / "inner"
-    inner_out.mkdir()
-    choices = []
+    inputs = {"outer": c.provenance(), "inner_sha256": digest(check_file)}
+    input_file = output / "inputs.json"
+    if input_file.exists() and read(input_file) != inputs:
+        raise ValueError("恢复时数据签名发生变化")
+    commit_json(input_file, inputs)
+    identity = dict(config=digest(root / "config.json"), inputs=digest(input_file), dataset=dataset, fold=fold)
+    epochs = inner_selection(c, inner, output, weights, device, identity)
+    for seed in seeds:
+        formal(c, inner["check"], output / f"seed{seed}", weights, device, epochs, seed,
+               dict(identity, stage="formal", seed=seed))
 
-    def validate(epoch, model):
-        if epoch not in CHECKPOINTS:
-            return
-        path = inner_out / str(epoch)
-        path.mkdir()
-        encode_all(model, small, clip.tokenize, path, args.device)
-        f = {m: np.load(path / (m + ".npy"), mmap_mode="r") for m in ("image", "text")}
-        result = score(model.heads["32"], f, small.rows, check, gallery, c.labels, seen, held, args.device, path / "adc")
-        unseen_map = sum(v["unseen_semantics"]["map_all"] for v in result.values()) / 2
-        seen_map = sum(v["seen_semantics"]["map_all"] for v in result.values()) / 2
-        choices.append((unseen_map, seen_map, epoch))
 
-    fit(small, weights, args.device, 2024, max(CHECKPOINTS), inner_out, validate)
-    chosen = max(choices, key=lambda v: (v[0], v[1], -v[2]))[2]
-    write_json(out / "selection.json", {"candidates": choices, "selected_epoch": chosen})
-    for seed in args.seeds:
-        dest = out / f"seed{seed}"
-        dest.mkdir()
+def use_device(device):
+    torch.cuda.set_device(device)
+    torch.set_num_threads(settings()["threads"])
+    if not torch.cuda.is_bf16_supported():
+        raise ValueError("实验需要支持 bf16 的 CUDA 设备")
 
-        def final(epoch, model):
-            if epoch != chosen:
-                return
-            state = {k: v.detach().cpu() for k, v in model.state_dict().items() if not k.startswith("teacher.")}
-            torch.save(state, dest / "model.pt")
-            encode_all(model, c, clip.tokenize, dest, args.device)
-            evaluate_run(dest, c.splits, dataset, fold, "PuXIMH", dest / "continuous", args.device, seed)
-            f = {m: np.load(dest / (m + ".npy"), mmap_mode="r") for m in ("image", "text")}
-            for bits in BITS:
-                score(model.heads[str(bits)], f, c.rows, c.query, c.gallery, c.labels, c.seen, c.unseen,
-                      args.device, dest / f"adc{bits}", check, c.train)
-        fit(c, weights, args.device, seed, chosen, dest, final)
+
+def initialize_worker(devices):
+    use_device(devices.get())
+
+
+def configuration(args):
+    folders = ("methods/ours/PuXIMH", "evaluation", "tools/quantization", "tools/experiments/pq",
+               "tools/experiments/posthoc", "methods/papers/PuXIM", "methods/papers/_shared",
+               "tools/experiments/depro_puxim", "tools/data_access", "tools/runtime")
+    return dict(method=VERSION, datasets=args.datasets, folds=args.folds, seeds=args.seeds, bits=list(BITS),
+                inner_checkpoints=list(CHECKPOINTS), inner_seed=2024, inner_selection="32-bit PQ-ADC",
+                warmup_epochs=WARMUP_EPOCHS, itq_init_steps=ITQ_STEPS, kmeans_init_steps=KMEANS_STEPS,
+                batch_pairs=batch, student_lr=1e-5, new_modules_lr=1e-4, weight_decay=.001, losses=LOSS_WEIGHTS,
+                pq_centroids=256, pq_block_width=8, pq_temperature=2., primary="PQ-ADC",
+                comparisons=["PQ-ADC", "pure_hamming", "continuous_cosine"], torch=str(torch.__version__),
+                guide=digest(ROOT / "零样本跨模态检索固定实验指导方案.md"), weights=CLIP_SHA,
+                code={str(p.relative_to(ROOT).as_posix()): digest(p)
+                      for folder in folders for p in sorted((ROOT / folder).rglob("*.py"))})
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--device", default=settings()["device"])
+    p = argparse.ArgumentParser(description=__doc__)
+    gpu = p.add_mutually_exclusive_group()
+    gpu.add_argument("--device", help="单进程 CUDA 设备")
+    gpu.add_argument("--devices", nargs="+", help="每个设备独立训练一折，例如 cuda:0 cuda:1")
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--datasets", nargs="+", choices=DATASETS, default=list(DATASETS))
+    p.add_argument("--datasets", nargs="+", choices=DATASETS, default=["mirflickr", "coco2017", "nuswide"])
     p.add_argument("--folds", nargs="+", type=int, choices=(1, 2, 3), default=[1, 2, 3])
     p.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
+    p.add_argument("--resume", action="store_true", help="按同一配置、数据和代码签名续跑")
     args = p.parse_args()
-    for name in ("datasets", "folds", "seeds"):
-        values = getattr(args, name)
-        if len(values) != len(set(values)): p.error(name + " 有重复项")
-    if any(seed < 0 for seed in args.seeds): p.error("训练种子不得为负")
+    selected = args.devices or [args.device or settings()["device"]]
+    devices = [torch.device(d) for d in selected]
+    if any(d.type != "cuda" for d in devices):
+        p.error("指定 cuda:N 设备")
+    if not torch.cuda.is_available():
+        p.error("PyTorch 未检测到 CUDA")
+    devices = [f"cuda:{d.index if d.index is not None else torch.cuda.current_device()}" for d in devices]
+    for values in (args.datasets, args.folds, args.seeds, devices):
+        if len(values) != len(set(values)):
+            p.error("数据集、折、种子和设备各自应唯一")
+    if any(seed < 0 or seed >= 2**32 for seed in args.seeds):
+        p.error("训练种子须在 uint32 范围内")
+    if any(torch.device(d).index >= torch.cuda.device_count() for d in devices):
+        p.error("所选 GPU 不可用")
     weights = settings()["clip"]
-    if digest(weights) != "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f":
+    if digest(weights) != CLIP_SHA:
         raise ValueError("CLIP ViT-B/16 权重签名不符")
-    torch.cuda.set_device(args.device)
-    if not torch.cuda.is_bf16_supported():
-        raise ValueError("实验需要支持 bf16 的 CUDA 环境")
-    here = Path(__file__).resolve().parent
-    args.output.mkdir(parents=True, exist_ok=False)
-    write_json(args.output / "config.json", {"method": "PuXIMH", "seeds": args.seeds, "datasets": args.datasets, "folds": args.folds, "bits": BITS,
-        "retrieval_protocol": "pq_adc", "comparison_group": "PQ-ADC",
-        "hamming_main_table_eligible": False,
-        "epochs": CHECKPOINTS, "inner_selection_bits": 32, "device": args.device, "torch": str(torch.__version__),
-        "guide": digest(ROOT / "零样本跨模态检索固定实验指导方案.md"), "weights": digest(weights),
-        "code": {str(f.relative_to(ROOT)): digest(f) for folder in (here, ROOT / "evaluation", ROOT / "tools/quantization",
-            ROOT / "tools/experiments/pq", ROOT / "methods/papers/PuXIM", ROOT / "methods/papers/_shared",
-            ROOT / "tools/experiments/depro_puxim", ROOT / "tools/data_access") for f in folder.rglob("*.py")}})
-    for dataset in args.datasets:
-        for fold in args.folds:
-            run_fold(dataset, fold, args, weights)
-    from .summary import summarize
-    summarize(args.output, args.datasets, args.folds, args.seeds)
+    root = args.output.resolve()
+    root.mkdir(parents=True, exist_ok=args.resume)
+    with FileLock(str(root / ".run.lock"), timeout=0):
+        config = configuration(args)
+        path = root / "config.json"
+        if args.resume:
+            if not path.exists() or read(path) != config:
+                raise ValueError("恢复时实验配置、代码或指南签名不符")
+        else:
+            commit_json(path, config)
+        if len(devices) == 1:
+            use_device(devices[0])
+            for dataset in args.datasets:
+                for fold in args.folds:
+                    run_fold(dataset, fold, args.seeds, root, weights)
+        else:
+            ctx = mp.get_context("spawn")
+            names = ctx.Queue()
+            for device in devices:
+                names.put(device)
+            with ProcessPoolExecutor(len(devices), mp_context=ctx, initializer=initialize_worker, initargs=(names,)) as pool:
+                for dataset in args.datasets:
+                    jobs = [pool.submit(run_fold, dataset, fold, args.seeds, root, weights) for fold in args.folds]
+                    for job in jobs:
+                        job.result()
+                    summarize(root, [dataset], args.folds, args.seeds, target=root / dataset / "summary.json")
+        summarize(root, args.datasets, args.folds, args.seeds)
+    print("COMPLETE", root, flush=True)
 
 
 if __name__ == "__main__":
