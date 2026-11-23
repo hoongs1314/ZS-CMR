@@ -1,4 +1,4 @@
-"""完整8/16/32/64/128 bit评价：验证并复用32bit，仅追加其余码长。"""
+"""完整8/16/32/64/128 bit评价：按码长升序执行，可选复用已有32位结果。"""
 import argparse
 import json
 import subprocess
@@ -47,31 +47,35 @@ def verify_reuse(folder):
 def main():
 	p = argparse.ArgumentParser(description = __doc__)
 	p.add_argument('--itq-root', type = Path, required = True)
-	p.add_argument('--reuse32', type = Path, required = True)
+	p.add_argument('--reuse32', type = Path)
 	p.add_argument('--output', type = Path, required = True)
+	p.add_argument('--device', default = 'cuda:0')
 	a = p.parse_args()
-	reused = verify_reuse(a.reuse32)
+	reused = verify_reuse(a.reuse32) if a.reuse32 else None
+	reused_runs = len(reused['runs']) if reused else 0
 	a.output.mkdir(parents = True, exist_ok = False)
 	version = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd = ROOT, text = True).strip()
 	write_json(
 		a.output / 'config.json', dict(
 			bits = BITS, datasets = DATASETS, folds = [1, 2, 3],
-			itq_root = str(a.itq_root), reuse32 = str(a.reuse32), seed = 2024, iterations = 50,
+			itq_root = str(a.itq_root), reuse32 = str(a.reuse32) if reused else None, seed = 2024, iterations = 50,
 			shared_codebook = True, centroids = 256, subspaces = 'bits/8', itq_dimension = 'bits',
 			query = 'unquantized ITQ projection', distance = 'float64 squared-L2 ADC, exhaustive',
 			protocol = '1.1.3 with user-authorized PQ ADC extension',
 			guide_sha256 = sha(ROOT / '零样本跨模态检索固定实验指导方案.md'),
-			git_commit = version, device = 'cuda:1', expected = 45, new_runs = 36, reused_runs = 9
+			git_commit = version, device = a.device, expected = 45, new_runs = 45 - reused_runs, reused_runs = reused_runs
 			)
 		)
-	batches = { 32: (a.reuse32, reused) }
-	write_json(a.output / 'results.json', dict(complete = False, expected = 45, completed = 9, runs = reused['runs']))
-	for bits in [8, 16, 64, 128]:
+	batches = {32: (a.reuse32, reused)} if reused else {}
+	write_json(a.output / 'results.json', dict(complete = False, expected = 45, completed = reused_runs, runs = reused['runs'] if reused else []))
+	for bits in BITS:
+		if bits in batches:
+			continue
 		out = a.output / f'{bits}bit'
 		command = [
 			sys.executable, '-B', '-u', '-m', 'tools.experiments.pq.run', '--itq-root', str(a.itq_root),
 			'--output', str(out), '--datasets', *DATASETS, '--folds', '1', '2', '3', '--itq-dimension', str(bits),
-			'--subspaces', str(bits // 8), '--iterations', '50', '--seed', '2024', '--device', 'cuda:1'
+			'--subspaces', str(bits // 8), '--iterations', '50', '--seed', '2024', '--device', a.device
 		]
 		print('START_BITS', bits, flush = True)
 		subprocess.run(command, cwd = ROOT, check = True)
@@ -92,12 +96,12 @@ def main():
 			dict(
 				dataset = r['dataset'], fold = r['fold'], bits = bits,
 				directory = str(folder / f"PuXIM-ML_{r['dataset']}_fold{r['fold']}_itq{bits}d_pq{bits}bit"),
-				reused = bits == 32
+				reused = reused is not None and bits == 32
 				) for r in batch['runs']
 			)
 	write_json(
 		a.output / 'comparison.json', dict(
-			complete = True, expected = 45, runs = 45, reused_runs = 9, new_runs = 36,
+			complete = True, expected = 45, runs = 45, reused_runs = reused_runs, new_runs = 45 - reused_runs,
 			means = records, run_paths = run_paths, git_commit = version
 			)
 		)
@@ -107,7 +111,7 @@ def main():
 			runs = [r for b in BITS for r in batches[b][1]['runs']]
 			)
 		)
-	print('COMPLETE_ALL_BITS 45 runs; reused 9; new 36', flush = True)
+	print(f'COMPLETE_ALL_BITS 45 runs; reused {reused_runs}; new {45 - reused_runs}', flush = True)
 
 
 if __name__ == '__main__': main()
