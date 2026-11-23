@@ -10,19 +10,7 @@
 
 ## 环境与入口
 
-训练沿用独立 TensorFlow 环境方案 jfse_tf215_gpu（新服务器需另行准备）（Python3.10、TensorFlow2.15.1、tf_slim1.1.0、NumPy1.26.4）；tf_compat.py 保留TF1图模式。版本清单见
-environment.gpu.explicit.txt、requirements.gpu.lock.txt。评价使用 `torch221`（Python 3.12.16、PyTorch 2.2.1+cu121、CUDA 运行库 12.1），通过 `--eval-python ~/miniconda3/envs/torch221/bin/python` 指定。当前固定实验入口使用物理GPU1，不设置设备重映射；旧
-GPU_SETUP.md 是日期环境核验记录。
-
-从仓库根目录预览，不创建输出或训练：
-
-~~~bash
-python methods/papers/Code_JFSE/run_full_experiments.py --plan --datasets mirflickr --folds 1
-~~~
-
-实际训练需添加 --launch 并指定新的 --output；完整命令和产物见 [训练说明](FULL_TRAINING.md)
-，复用已有模型见 [连续实验入口](../../../tools/experiments/continuous/README.md)
-。阶段2设计见 [后置哈希方案](../../../docs/records/posthoc_hashing_proposal.md)。
+当前使用 torch221，在三个数据集上完成固定三折。正式命令见[连续训练说明](FULL_TRAINING.md)，已有模型重评见[连续实验入口](../../../tools/experiments/continuous/README.md)，冻结特征后的量化见[后置哈希入口](../../../tools/experiments/posthoc/README.md)。
 
 ## 数据与改动
 

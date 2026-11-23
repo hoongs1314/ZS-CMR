@@ -1,4 +1,4 @@
-"""串行运行，有错误即停止；默认仅三数据集各第1折1轮验证。"""
+"""串行运行，有错误即停止；默认执行三数据集固定三折，每折 50 轮。"""
 import argparse
 import csv
 import datetime
@@ -13,21 +13,20 @@ from data_gzsl import preflight, sha
 
 def main():
 	p = argparse.ArgumentParser()
-	p.add_argument('--mode', choices = ['verify', 'full'], default = 'verify')
+	p.add_argument('--mode', choices = ['verify', 'full'], default = 'full')
 	p.add_argument('--epochs', type = int)
 	p.add_argument('--device', default = 'cuda:0')
 	p.add_argument('--features', help = '特征目录；多数据集用包含 {dataset} 的路径模板')
 	p.add_argument(
 		'--datasets', nargs = '+', choices = ['nuswide', 'coco2017', 'mirflickr'],
-		default = ['mirflickr', 'nuswide', 'coco2017']
+		default = ['mirflickr', 'coco2017', 'nuswide']
 		)
 	p.add_argument('--folds', type = int, nargs = '+', choices = [1, 2, 3]);
 	p.add_argument('--plan', action = 'store_true')
 	args = p.parse_args()
-	if args.mode == 'full' and args.epochs is None: p.error('full 必须显式给 --epochs，避免把默认预算误认为论文设置')
 	if args.features and len(args.datasets) > 1 and '{dataset}' not in args.features:
 		p.error('多数据集自定义特征路径必须包含 {dataset}')
-	epochs = args.epochs if args.epochs is not None else 1
+	epochs = args.epochs if args.epochs is not None else (50 if args.mode == 'full' else 1)
 	folds = args.folds if args.folds is not None else ([1] if args.mode == 'verify' else [1, 2, 3])
 	assert epochs > 0 and len(set(folds)) == len(folds) and len(set(args.datasets)) == len(args.datasets)
 	plan = vars(args) | dict(

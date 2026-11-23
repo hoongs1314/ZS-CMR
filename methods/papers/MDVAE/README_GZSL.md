@@ -44,15 +44,11 @@ CICR。分类仍使用交叉熵：以每个真实训练图像作锚点，从其�
 
 ## 当前命令
 
-先预览一个数据集的一折，不训练：
+从仓库根目录启动三数据集九折正式训练。每折使用适配方案的 50 轮，来源见 PAPER_MAPPING.md。
 
 ~~~bash
-cd ~/codes/ZS-CMR/methods/papers/MDVAE
-python -B run_experiments.py --mode full --epochs 50 --datasets mirflickr --folds 1 --device cuda:1 --plan
+python -B methods/papers/MDVAE/run_experiments.py --mode full --epochs 50 --datasets mirflickr coco2017 nuswide --folds 1 2 3 --device cuda:0
 ~~~
-
-去掉 --plan 会真实训练并评价，只在对应范围已获授权时执行。50轮为现有适配预算，配置来源和原文差异按 PAPER_MAPPING.md
-记录。--mode verify 默认各数据集第1折、完整5000训练样本1轮，也会更新网络参数。
 
 已有连续特征直接用 evaluate_gzsl.py --run /path/to/run --device cuda:1 评价，输出新的
 continuous_v113/；批量重评见 [连续实验入口](../../../tools/experiments/continuous/README.md)。
@@ -62,7 +58,7 @@ continuous_v113/；批量重评见 [连续实验入口](../../../tools/experimen
 新运行在本目录 outputs/ 下创建独立批次，日志保存在批次 logs/。每折保存 model.pt、embeddings.npz、训练报告和配置；共同评分器产生四口径
 mAP@ALL、P@50、mAP@50与逐查询数组，按精确同分的排列期望处理并列。
 
-阶段1不区分bit数；阶段2复用相同模型及连续特征，见 [后置哈希接入方案](../../../docs/records/posthoc_hashing_proposal.md)
+阶段1不区分bit数；阶段2复用相同模型及连续特征，见 [后置哈希接入方案](../../../tools/experiments/posthoc/README.md)
 。历史日志、模型、连续特征、RH结果及日期验证报告继续保留。
 
 ## 切换图文特征模型
@@ -83,13 +79,6 @@ B/16 训练权重。
 python -B methods/papers/MDVAE/extract_features.py --dataset mirflickr --model ViT-L/14 --checkpoint ~/datasets/weights/ViT-L-14.pt --output ~/datasets/features/mirflickr_clip_l14_global --device cuda:1 --batch-size 16
 ```
 
-先预览切换后的训练计划（不训练）：
-
-```bash
-python -B methods/papers/MDVAE/run_experiment.py --mode plan --dataset mirflickr --fold 1 --features ~/datasets/features/mirflickr_clip_l14_global --device cuda:1
-```
-
-确定运行预算后使用同一命令的 `--mode train`。批量入口也接收 `--features`；多数据集使用带 `{dataset}` 的路径模板，例如
-`--features '~/datasets/features/{dataset}_clip_l14_global'`。直接 `train_gzsl.py` 也支持此参数。
+切换特征时，沿用上面的完整训练命令并追加 `--features "$HOME/datasets/features/{dataset}_clip_l14_global"`。各数据集按模板加载对应特征，结果按输入条件分别保存。
 
 本次为代码接入：未下载权重，未执行真实特征提取或正式训练，不预判性能提升。新模型结果以不同输入条件的适配复现单独记录。

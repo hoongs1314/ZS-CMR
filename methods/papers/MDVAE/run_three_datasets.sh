@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 默认 verify：三数据集第1折各1轮，随后全量评价。正式三折需显式 --mode full --epochs N。
+# 默认按三个数据集的固定三折执行正式训练，每折 50 轮。
 set -euo pipefail
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
