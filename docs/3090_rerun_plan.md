@@ -16,46 +16,32 @@
 | 3 | DePro | 9 | 8/16/32/64/128 bit，共 45 次 |
 | 4 | PuXIM | 9 | 8/16/32/64/128 bit，共 45 次 |
 
-合计 72 次网络训练、126 次 ITQ 拟合评价。均沿用 seed=2024，不做额外选参。网络轮数、batch size 等沿用当前适配入口；不因更换 GPU 调整超参数。实际执行按模型、按数据集分批：MIRFlickr → COCO2017 → NUS-WIDE，码长优先 32 bit。每次显式限定一个模型和一个数据集，不依赖批量脚本默认数据集顺序。
+合计 72 次网络训练、126 次 ITQ 拟合评价。均沿用 seed=2024，不做额外选参。网络轮数、batch size 等沿用当前适配入口；不因更换 GPU 调整超参数。实际执行按模型、按数据集分批：MIRFlickr → COCO2017 → NUS-WIDE，按各方法支持的码长从小到大执行。每次显式限定一个模型和一个数据集，不依赖批量脚本默认数据集顺序。
 
 同一模型最多并行两个独立实验，每张物理卡一个进程；单个实验不使用 DDP。各进程 CUDA_VISIBLE_DEVICES 分别设为物理 0/1，进程内部使用 cuda:0。当前模型全部训练和评价完成后，才开始下一模型。
 
-JFSE、ZSDH_ACC、TZSHML 的单实验入口已迁移为 PyTorch；当前四模型批量队列不自动扩展，先补齐这些方法所需的类别语义、MAT 格式或类别属性资源，并完成真实数据检查，再单独安排其重跑预算。不安装 TensorFlow/Octave。CSD、Uni-Retrieval、STNET、PZSH、IDGH、DPBE、DDSPH、KDPH 仍依赖各自缺失的适配或数据。自研 PuXIMH 的关键实现已与服务器逐文件核对一致；它使用 PQ+ADC，作为独立表示与评分设置，不混入纯汉明主表；内层选参和多种子预算单独记录。AG-MIH 已退出当前对比计划。
+TZSHML 通过独立 PyTorch 入口完成五档实际码长（8、16、32、64、128 bit）的训练与评价，覆盖三个数据集的固定三折，共 45 组。各档参数与验收条件见 [TZSHML 实验方案](../methods/papers/TZSHML/EXPERIMENT_PLAN.md#tzshml-的公平比较安排)。JFSE、ZSDH_ACC 的单实验入口已迁移为 PyTorch；当前四模型批量队列不自动扩展，先补齐这些方法所需的类别语义、MAT 格式或类别属性资源，并完成真实数据检查，再单独安排其重跑预算。不安装 TensorFlow/Octave。CSD、Uni-Retrieval、STNET、PZSH、IDGH、DPBE、DDSPH、KDPH 仍依赖各自缺失的适配或数据。自研 PuXIMH 的关键实现已与服务器逐文件核对一致；它使用 PQ+ADC，作为独立表示与评分设置，不混入纯汉明主表；内层选参和多种子预算单独记录。AG-MIH 已退出当前对比计划。
 
 ## 执行顺序
 
 1. 复用指南指定的固定三折索引及类别映射，准备 base 数据；仅在使用仓库固定清单验证一致性的前提下恢复索引，不重新随机划分。
 2. 提取/恢复 CLIP 注意力头和全局特征，检查提取报告、行号、标签及完整性；评估磁盘空间足够后再执行。
-3. 先完成各方法所需的训练有效性检查（梯度、参数更新、检查点重载、输入和评价一致性），保留检查记录。当前脚本的资源检查不能替代这些检查。
-4. 优先调用方法目录内的 run_experiment.py 单实验入口；使用批量工具时显式限制一个模型、一个数据集。先 check，再 run。正式运行中任一任务失败，停止派发新任务；已在另一张卡运行的任务完成后退出。修复后用新的输出目录和筛选参数补跑，脚本不覆盖旧目录、不自动恢复残缺任务。
+3. 复用已就绪的输入，按上表启动正式训练；在各折正式输出中核对训练日志、模型及评价结果。
+4. 优先调用方法目录内的 run_experiment.py 单实验入口；使用批量工具时显式限制一个模型、一个数据集。正式运行中任一任务失败，停止派发新任务；已在另一张卡运行的任务完成后退出。修复后用新的输出目录和筛选参数补跑，脚本不覆盖旧目录、不自动恢复残缺任务。
 5. 连续方法先保存连续特征和阶段1评价，再冻结这些文件拟合 ITQ；每个阶段保留签名及输出。MSIH 当前重跑采用公共 tie-aware 全库指标；历史 top-50 报告只用于追溯，不能作为本批正式结果。
 6. 所有任务完成后核对三折及各口径结果，再按固定指南汇总；脚本不自动修改 Excel。换设备后的结果独立归档，旧服务器结果保留。
 
 ## 服务器命令
 
-先恢复公共检查名单并预检目标单实验，不自动启动训练：
-
-```bash
-cd ~/codes/ZS-CMR
-source ~/miniconda3/etc/profile.d/conda.sh
-conda activate torch221
-python -B -m tools.runtime.prepare checks --datasets mirflickr coco2017 nuswide --execute
-python -B methods/papers/MSIH/run_experiment.py --mode check \
-  --dataset mirflickr --fold 1 --bits 32 --seed 2024 --device cuda:0 \
-  --output /home/gmn/ZS-CMR-runs/MSIH-mirflickr-f1-b32
-```
+公共检查名单供固定协议评价使用。首次准备时，从仓库根目录执行 `python -m tools.runtime.prepare checks --datasets mirflickr coco2017 nuswide --execute`。MSIH 的完整运行命令见下文。
 
 同一数据集的三折和五个码长全部完成后，核对最终模型、二值码、正式评价、逐查询产物及三折汇总；记录验收结果后，才清理对应注意力头缓存。清理仅针对后续方法不再依赖、能由原图和冻结权重重新生成的文件。保留原始图片、文本、固定索引、全局矩阵、最终模型与可重评的表示、评价和日志。原 batch_rerun 不删除缓存。专用 msih_rerun 编排在 --execute --cleanup-heads 同时给出时，逐数据集完成十五次正式实验并验收后，仅删除该数据集 *_clip_heads/features 内的固定行号文件；拒绝额外文件、链接或越界路径，保留 metadata.json、report.json、splits 等契约。不得把单折完成或进程退出当作清理条件。
 
 连续方法的阶段1和阶段2分别保留关联；完成 ITQ 后仍保留最终连续表示，以支持独立连续评价和后续重评。需要临时/冗余文件清理时，按实际依赖另列目标，不按文件大小笼统删除。
 
-## 验证边界
-
-此前真实检查：三数据集固定索引和全局特征签名通过；DePro/PuXIM 三数据集 GPU 单步参数更新、独立编码及检查点恢复通过；MDVAE 三数据集 CPU 单步检查通过；MSIH 特征抽查通过。此次评价、公共检查和框架迁移改动的验证另行记录，不以此前检查替代新实现验证。完整正式训练尚未完成。
-
 ## MSIH 顺序运行与完成后清理
 
-原有单实验入口继续由 batch_rerun 调用。以下专用编排默认只输出计划；实际执行必须添加 --execute。默认依次完成 MIRFlickr、COCO2017、NUS-WIDE，每数据集三折 × 五码长（32/8/16/64/128），每折 seed=2024，每张卡一个独立任务。
+原有单实验入口继续由 batch_rerun 调用。以下专用编排默认只输出计划；实际执行必须添加 --execute。默认依次完成 MIRFlickr、COCO2017、NUS-WIDE，每数据集三折 × 五码长（8/16/32/64/128），每折 seed=2024，每张卡一个独立任务。
 
 ~~~bash
 python -B -u -m tools.experiments.msih_rerun \

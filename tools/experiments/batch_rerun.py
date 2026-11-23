@@ -70,9 +70,9 @@ def main():
     p.add_argument('--mode', choices=['plan', 'check', 'run'], default='plan')
     p.add_argument('--output', type=Path)
     p.add_argument('--methods', nargs='+', choices=METHODS, default=list(METHODS))
-    p.add_argument('--datasets', nargs='+', choices=DATASETS, default=['mirflickr', 'nuswide', 'coco2017'])
+    p.add_argument('--datasets', nargs='+', choices=DATASETS, default=['mirflickr', 'coco2017', 'nuswide'])
     p.add_argument('--folds', nargs='+', type=int, choices=[1, 2, 3], default=[1, 2, 3])
-    p.add_argument('--bits', nargs='+', type=int, choices=[8, 16, 32, 64, 128], default=[32, 8, 16, 64, 128])
+    p.add_argument('--bits', nargs='+', type=int, choices=[8, 16, 32, 64, 128], default=[8, 16, 32, 64, 128])
     p.add_argument('--gpus', nargs='+', type=int, choices=[0, 1], default=[0, 1])
     a = p.parse_args()
     if a.worker:

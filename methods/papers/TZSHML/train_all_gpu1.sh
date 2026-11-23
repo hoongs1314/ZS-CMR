@@ -6,7 +6,7 @@ export OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
 batch="${1:-$(date +%Y%m%d_%H%M%S)}"
 mkdir -p "logs/$batch" "runs/$batch"
 "$PYTHON_BIN" -u prepare_existing_globals.py
-for bits in 32 8 16 64 128; do
+for bits in 8 16 32 64 128; do
  case "$bits" in 8|16) active=1;;32) active=2;;64) active=3;;128) active=6;;esac
  sparsity=$("$PYTHON_BIN" -c "print($active/$bits)")
  for ds in mirflickr coco2017 nuswide; do

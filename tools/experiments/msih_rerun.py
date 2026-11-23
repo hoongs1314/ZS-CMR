@@ -13,7 +13,7 @@ from tools.runtime.config import dataset_paths, settings
 from tools.runtime.evaluate_hash import load_codes
 
 DATASETS = ('mirflickr', 'coco2017', 'nuswide')
-BITS = (32, 8, 16, 64, 128)
+BITS = (8, 16, 32, 64, 128)
 
 
 def read(path):
