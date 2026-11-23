@@ -17,5 +17,5 @@ python -m tools.experiments.depro_puxim.resume_evaluation   --output /path/to/tr
 旧 ITQ 拟合器和混合连续／二值评价入口已移除。阶段1统一调用 evaluation.evaluate_features，结果写入新的 continuous_v113/
 目录。supplement.py 同时服务 TZSHML，保留其通用补充评价与二值检索计时功能。
 
-日期标记的执行报告和历史运行产物保留；阶段2候选见 [后置哈希接入方案](../../../docs/records/posthoc_hashing_proposal.md)。
+日期标记的执行报告和历史运行产物保留；阶段2正式运行见 [公共后置哈希入口](../posthoc/README.md)。
 

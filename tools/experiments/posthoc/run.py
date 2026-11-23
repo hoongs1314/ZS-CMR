@@ -202,7 +202,7 @@ def main():
 	p.add_argument('--datasets', nargs = '+')
 	p.add_argument('--folds', type = int, nargs = '+', choices = [1, 2, 3], default = [1, 2, 3])
 	p.add_argument('--encoders', nargs = '+', choices = ENCODERS, default = ['itq'])
-	p.add_argument('--bits', type = int, nargs = '+', choices = [8, 16, 32, 64, 128], default = [32])
+	p.add_argument('--bits', type = int, nargs = '+', choices = [8, 16, 32, 64, 128], default = None)
 	p.add_argument('--device', default = 'cuda:0')
 	p.add_argument('--seed', type = int, default = 2024)
 	p.add_argument('--epochs', type = int, default = 100);
@@ -226,8 +226,13 @@ def main():
 		args.stage1_results = args.manifest.parent
 	manifest = json.loads(args.manifest.read_text(encoding = 'utf-8'))
 	jobs = select_jobs(manifest, args.methods, args.datasets, args.folds)
+	explicit_bits = args.bits is not None
+	if not explicit_bits:
+		args.bits = [8, 16, 32, 64, 128]
 	expected = len(jobs) * len(args.encoders) * len(args.bits)
 	unsupported = unsupported_jobs(jobs, args.encoders, args.bits)
+	if not explicit_bits:
+		expected -= len(unsupported)
 	# 先验证构造参数，避免正式拟合一部分后才发现参数无效。
 	for encoder in args.encoders:
 		for bits in args.bits:
@@ -242,7 +247,7 @@ def main():
 	if not args.execute:
 		print('PLAN ONLY', expected, args.output);
 		return
-	if unsupported:
+	if explicit_bits and unsupported:
 		raise ValueError('请求含ITQ不支持的码长，详见plan.json的unsupported；请拆分码长后运行')
 	torch.set_num_threads(2)
 	torch.backends.cuda.matmul.allow_tf32 = False;
@@ -276,6 +281,8 @@ def main():
 			fit = training_pairs(features, split, args.fit_limit, args.seed)
 			for encoder in args.encoders:
 				for bits in args.bits:
+					if encoder == 'itq' and bits > job['feature_dimension']:
+						continue
 					results.append(run_one(job, labels, split, features, fit, encoder, bits, args, signatures))
 					summary(args.output, results, expected, args.pilot)
 			del features, fit

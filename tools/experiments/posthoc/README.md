@@ -69,41 +69,13 @@ stage1-results默认是manifest所在目录，按“方法_数据集_foldN/resul
 
 从仓库根目录执行。使用 `torch221`：Python 3.12.16、NumPy 1.26.4、PyTorch 2.2.1+cu121（CUDA 运行库 12.1），先执行 `conda activate torch221`。通过 `--device` 选择 GPU 0、GPU 1 或 CPU；设备编号按当前进程可见设备解释。
 
-下面先生成2方法×2候选×1折×1码长的少量验证计划，不启动拟合：
+正式运行按三个数据集、三折和各方法支持的全部码长拟合 ITQ。每折使用全部 5000 对训练图文。默认按 8、16、32、64、128 bit 升序；MDVAE 的 64 维表示对应四档 ITQ。指定码长时会检查与输入维度的兼容性。
 
 ~~~bash
-python -B -m tools.experiments.posthoc.run \
-  --manifest ~/codes/ZS-CMR/runs/continuous_stage1_20261116/results_gpu/manifest.json \
-  --methods JFSE MDVAE --datasets mirflickr --folds 1 \
-  --encoders bihalf sh --bits 32 \
-  --pilot --fit-limit 512 --epochs 5 --device cuda:1 \
-  --output runs/posthoc_plan_new
+python -B -m tools.experiments.posthoc.run --manifest "$STAGE1_MANIFEST" --output "$NEW_OUTPUT" --methods JFSE MDVAE DePro-ML PuXIM-ML --datasets mirflickr coco2017 nuswide --folds 1 2 3 --encoders itq --device cuda:0 --execute
 ~~~
 
-确认参数后，对另一个不存在的输出目录运行相同命令，并加--execute。输出目录必须新建；不覆盖已有结果，也不自动清理失败输出。
-
-- 单模型：--methods JFSE；多模型：--methods JFSE MDVAE DePro-ML PuXIM-ML。
-- 多折、多码长：--folds 1 2 3 --bits 8 16 32 64 128。
-- --fit-limit只能搭配--pilot；从固定train中按seed2024取子集，保存实际编号，不修改原三折文件。
-- 完整拟合去掉--fit-limit，默认读取5000训练对；Bi-half默认100轮。扩大实验规模前按项目授权和预算执行。
-- pilot结果用于运行与初步效果检查，独立标记，不作为三折正式结果或自动选型依据。
-
-### ITQ与AGH的后续比较
-
-当前运行和汇总默认采用 `itq`。历史 Bi-half/SH/AGH 候选保留，使用时显式指定 `--encoders` 并另存结果。
-。下面是新批次的计划示例（路径沿用既有阶段1约定，实际运行前仍需核对服务器输入）：
-
-~~~bash
-python -B -m tools.experiments.posthoc.run \
-  --manifest runs/continuous_stage1_20261116/results_gpu/manifest.json \
-  --methods MDVAE --datasets nuswide coco2017 mirflickr --folds 1 2 3 \
-  --encoders itq agh --bits 8 16 32 64 \
-  --itq-iterations 50 --agh-anchors 300 --agh-neighbors 2 --agh-iterations 20 \
-  --seed 2024 --device cuda:1 --output runs/posthoc_itq_agh_plan/MDVAE
-~~~
-
-此命令只生成计划。正式执行时使用新的输出路径并加`--execute`。JFSE、DePro-ML、PuXIM-ML可按各自特征维度请求至128 bit；MDVAE的AGH
-128 bit单独运行，避免与ITQ的不支持组合混在同一批次。不通过最终查询选择参数。正式拟合仍只用每折5000个纯已见训练对，图文堆叠成10000条向量；所有查询与候选只做编码和计分。
+`STAGE1_MANIFEST` 指向阶段 1 来源清单，`NEW_OUTPUT` 指向本批新目录。其他编码方法通过 `--encoders` 单独指定。
 
 也可直接导入公共类；输入须为同一对齐空间的等形状训练图文矩阵，调用方负责与阶段1一致的L2归一化及训练名单隔离：
 
