@@ -13,7 +13,7 @@ def summarize(root, datasets=DATASETS, folds=(1, 2, 3), seeds=None, target=None)
     root = Path(root)
     cfg = json.loads((root / "config.json").read_text(encoding="utf-8"))
     seeds = list(cfg["seeds"] if seeds is None else seeds)
-    current = cfg.get("method") == "PuXIMH-full-v2"
+    current = "pure_hamming" in cfg.get("comparisons", []) or cfg.get("method") == "PuXIMH-full-v2"
     formats = [("continuous", "continuous_cosine", "continuous")]
     for b in BITS:
         formats.append((f"adc{b}", "PQ-ADC", f"bits{b}/adc" if current else f"adc{b}"))

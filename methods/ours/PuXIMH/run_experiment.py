@@ -20,7 +20,7 @@ from tools.data_access.checks import validate_checks
 from tools.data_access.fixed_splits import validate_directory
 from tools.experiments.depro_puxim.data import Corpus, digest
 from tools.runtime.config import DATASETS, settings
-from .model import LOSS_WEIGHTS
+from .model import BASELINE, LOSS_WEIGHTS
 from .quantization import BITS, ITQ_STEPS, KMEANS_STEPS
 from .scoring import score
 from .summary import summarize
@@ -114,7 +114,7 @@ def formal(c, check, output, weights, device, epochs, seed, identity):
         continuous = output / "continuous"
         if not continuous.exists():
             with result_directory(continuous, create=False) as temp:
-                evaluate_run(encoded, c.splits, c.dataset, c.fold, VERSION, temp, device, seed, identity)
+                evaluate_run(encoded, c.splits, c.dataset, c.fold, identity.get("method", VERSION), temp, device, seed, identity)
         for bits in BITS:
             path = output / f"bits{bits}"
             if path.exists():
@@ -143,7 +143,17 @@ def run_fold(dataset, fold, seeds, root, weights):
         raise ValueError("恢复时数据签名发生变化")
     commit_json(input_file, inputs)
     identity = dict(config=digest(root / "config.json"), inputs=digest(input_file), dataset=dataset, fold=fold)
-    epochs = inner_selection(c, inner, output, weights, device, identity)
+    cfg = read(root / "config.json")
+    if cfg["method"] == BASELINE:
+        identity["method"] = BASELINE
+        reference = Path(cfg["epoch_reference"]) / dataset / f"fold{fold}"
+        if read(reference / "inputs.json") != inputs:
+            raise ValueError("参照运行与本折数据签名不符")
+        epochs = cfg["matched_epochs"][dataset][str(fold)]
+        commit_json(output / "selection.json", dict(selected_epoch=epochs, source="matched_full_model",
+                                                     reference=str(reference / "selection.json")))
+    else:
+        epochs = inner_selection(c, inner, output, weights, device, identity)
     for seed in seeds:
         formal(c, inner["check"], output / f"seed{seed}", weights, device, epochs, seed,
                dict(identity, stage="formal", seed=seed))
@@ -185,6 +195,8 @@ def main():
     p.add_argument("--folds", nargs="+", type=int, choices=(1, 2, 3), default=[1, 2, 3])
     p.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     p.add_argument("--resume", action="store_true", help="按同一配置、数据和代码签名续跑")
+    p.add_argument("--paired-baseline-reference", type=Path, metavar="FULL_RUN",
+                   help="基础 PuXIM + 哈希/PQ；沿用指定完整模型各折内层选定轮数")
     args = p.parse_args()
     selected = args.devices or [args.device or settings()["device"]]
     devices = [torch.device(d) for d in selected]
@@ -207,6 +219,24 @@ def main():
     root.mkdir(parents=True, exist_ok=args.resume)
     with FileLock(str(root / ".run.lock"), timeout=0):
         config = configuration(args)
+        if args.paired_baseline_reference:
+            ref = args.paired_baseline_reference.resolve()
+            original = read(ref / "config.json")
+            if original["method"] != VERSION or original["weights"] != config["weights"] or original["guide"] != config["guide"]:
+                raise ValueError("完整模型参照或指南不匹配")
+            epochs = {}
+            for ds in args.datasets:
+                epochs[ds] = {}
+                for fold in args.folds:
+                    folder = ref / ds / f"fold{fold}"
+                    epoch = read(folder / "selection.json")["selected_epoch"]
+                    if epoch not in CHECKPOINTS or any(read(folder / f"seed{s}" / "complete.json")["epochs"] != epoch for s in args.seeds):
+                        raise ValueError("参照模型训练轮数不匹配")
+                    epochs[ds][str(fold)] = epoch
+            config.update(method=BASELINE, epoch_reference=str(ref), matched_epochs=epochs,
+                          reference_config_sha256=digest(ref / "config.json"), inner_selection="reuse matched epochs",
+                          inner_checkpoints=[], inner_seed=None, training_supervision="T2I paired random disjoint negative",
+                          losses={k:v for k,v in LOSS_WEIGHTS.items() if k != "semantic"})
         path = root / "config.json"
         if args.resume:
             if not path.exists() or read(path) != config:
