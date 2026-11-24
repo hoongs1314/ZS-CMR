@@ -121,7 +121,7 @@ def formal(c, check, output, weights, device, epochs, seed, identity):
                 continue
             with result_directory(path) as temp:
                 score(model.heads[str(bits)], features, c.rows, c.query, c.gallery, c.labels, c.seen, c.unseen,
-                      device, temp / "adc", check, c.train, temp / "hamming")
+                      device, temp / "adc", check, c.train)
 
     state = fit(c, weights, device, seed, epochs, output, final, identity)
     commit_json(output / "complete.json", dict(identity, epochs=epochs, model_sha256=digest(output / "model.pt")))
@@ -179,7 +179,7 @@ def configuration(args):
                 warmup_epochs=WARMUP_EPOCHS, itq_init_steps=ITQ_STEPS, kmeans_init_steps=KMEANS_STEPS,
                 batch_pairs=batch, student_lr=1e-5, new_modules_lr=1e-4, weight_decay=.001, losses=LOSS_WEIGHTS,
                 pq_centroids=256, pq_block_width=8, pq_temperature=2., primary="PQ-ADC",
-                comparisons=["PQ-ADC", "pure_hamming", "continuous_cosine"], torch=str(torch.__version__),
+                comparisons=["PQ-ADC", "continuous_cosine"], representation_layout="bits_subdirs", torch=str(torch.__version__),
                 guide=digest(ROOT / "零样本跨模态检索固定实验指导方案.md"), weights=CLIP_SHA,
                 code={str(p.relative_to(ROOT).as_posix()): digest(p)
                       for folder in folders for p in sorted((ROOT / folder).rglob("*.py"))})

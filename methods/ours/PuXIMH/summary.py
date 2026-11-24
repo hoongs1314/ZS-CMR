@@ -13,11 +13,13 @@ def summarize(root, datasets=DATASETS, folds=(1, 2, 3), seeds=None, target=None)
     root = Path(root)
     cfg = json.loads((root / "config.json").read_text(encoding="utf-8"))
     seeds = list(cfg["seeds"] if seeds is None else seeds)
-    current = "pure_hamming" in cfg.get("comparisons", []) or cfg.get("method") == "PuXIMH-full-v2"
+    with_hamming = "pure_hamming" in cfg.get("comparisons", []) or (
+        "comparisons" not in cfg and cfg.get("method") == "PuXIMH-full-v2")
+    current = cfg.get("representation_layout") == "bits_subdirs" or with_hamming
     formats = [("continuous", "continuous_cosine", "continuous")]
     for b in BITS:
         formats.append((f"adc{b}", "PQ-ADC", f"bits{b}/adc" if current else f"adc{b}"))
-        if current:
+        if with_hamming:
             formats.append((f"hamming{b}", "pure_hamming", f"bits{b}/hamming"))
     report = []
     three_folds = sorted(folds) == [1, 2, 3]

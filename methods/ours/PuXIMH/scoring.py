@@ -16,15 +16,14 @@ from tools.quantization import ProductQuantizer
 DIRECTIONS = (("I2T", "image", "text"), ("T2I", "text", "image"))
 
 
-def search_timing(pq, queries, gallery, binary_q, binary_g):
+def search_timing(pq, queries, gallery, binary_q=None, binary_g=None):
     """同一批已编码查询，在同一 CPU 上计全库距离和完整排序，排除指标计算。"""
     indices = np.linspace(0, len(queries) - 1, min(32, len(queries)), dtype=int)
-    lut = np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1).sum(1).astype(np.uint8)
-    binary_q, binary_g = pack(binary_q), pack(binary_g)
-    distance = {
-        "adc": lambda j: pq.adc(queries[j:j + 1], gallery)[0],
-        "hamming": lambda j: lut[binary_g ^ binary_q[j]].sum(1),
-    }
+    distance = {"adc": lambda j: pq.adc(queries[j:j + 1], gallery)[0]}
+    if binary_q is not None:
+        lut = np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1).sum(1).astype(np.uint8)
+        binary_q, binary_g = pack(binary_q), pack(binary_g)
+        distance["hamming"] = lambda j: lut[binary_g ^ binary_q[j]].sum(1)
     seconds = {}
     for name, calc in distance.items():
         np.argsort(calc(indices[0]), kind="stable")
@@ -82,6 +81,8 @@ def score(head, features, rows, query, gallery, labels, seen, unseen, device, ou
                                  constant_bits=int(((p == 0) | (p == 1)).sum()))
             if bits == 32:
                 timing[direction] = search_timing(pq, q, codes, bq, bg)
+        elif bits == 32 and check is not None:
+            timing[direction] = search_timing(pq, q, codes)
 
     split = dict(query=query, gallery=gallery, train=train, seen_columns=seen, unseen_columns=unseen)
     adc_identity = dict(representation="pq_adc", comparison_group="PQ-ADC", hamming_main_table_eligible=False,
