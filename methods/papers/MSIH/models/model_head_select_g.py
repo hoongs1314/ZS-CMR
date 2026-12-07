@@ -133,6 +133,28 @@ class DynamicAttention(nn.Module):
 		return weights  # 返回权重
 
 
+def mix_selected_heads(heads, linear_heads, global_feat, partners, keep_probability, mode):
+	# 延用原版：每个模态在 D³ 筛选后，整个批次共用一组伯努利保留位置。
+	keep = (torch.rand(heads.shape[1]) < keep_probability).to(heads.device)
+	if partners is None:
+		return torch.where(keep[None, :, None], heads, linear_heads), None
+
+	# heads 已按最后一维归一化。比较相同头在各自样本上的响应，相等时保留自身。
+	scores = (heads * F.normalize(global_feat, dim=-1)[:, None, :]).sum(dim=-1)
+	donor = (scores[partners] > scores) & ~keep
+	# 两种整头模式共用随机数流，使相同种子下的配对和可替换位置逐批一致。
+	lottery = torch.rand_like(scores)
+	if mode == "random-head":
+		# 只打乱可替换位置；每个样本使用的搭档头数与响应选择严格相同。
+		ranks = lottery.masked_fill(keep, 2).argsort(dim=1).argsort(dim=1)
+		donor = ranks < donor.sum(dim=1, keepdim=True)
+
+	mixed = torch.where(donor[:, :, None], heads[partners], heads)
+	fraction = donor.to(global_feat.dtype).mean(dim=1, keepdim=True)
+	target = torch.lerp(global_feat, global_feat[partners], fraction)
+	return mixed, target
+
+
 class MaskModule(nn.Module):
 	def __init__(self, num_heads):
 		super(MaskModule, self).__init__()
@@ -304,16 +326,18 @@ class ImgNet(nn.Module):
 		for param in self.restore_hash[1].parameters():
 			param.requires_grad = True
 
-	def forward(self, image_attn = None, image_feat = None, text_bow = None):
+	def forward(self, image_attn = None, image_feat = None, text_bow = None, *, partners=None):
 		image_attn = F.normalize(image_attn, dim = -1)
-		if self.training:
+		image_attn_mixup = None
+		mixed_target = None
+		if self.training and partners is None:
 			image_attn_mixup = F.normalize(text_bow, dim = -1)
 
 		if self.args.HARD_MASK == 'True':
 			hard_mask_idx = torch.nonzero(self.hard_mask, as_tuple = False).flatten()
 			# image_attn = torch.cat((image_attn[:,hard_mask_idx,:], torch.mean(image_attn * (1 - self.hard_mask).unsqueeze(0).unsqueeze(-1), dim=1, keepdim=True)), dim=1)
 			image_attn = image_attn[:, hard_mask_idx, :]
-			if self.training:
+			if image_attn_mixup is not None:
 				image_attn_mixup = image_attn_mixup[:, hard_mask_idx, :]
 
 		# b, s, c = image_attn.shape
@@ -344,23 +368,10 @@ class ImgNet(nn.Module):
 		# tokens_image = torch.sum(image_attn * mask, dim=1)
 
 		if self.training:
-			# 随机mask指定比例的head
-			probability = self.args.MASK_PROB
-			# probability = 1
-			mask = (torch.rand(image_attn.shape[1]) < probability).float().to(self.device)
-			# mask = mask.unsqueeze(0).unsqueeze(-1)
-			# image_attn_mask = image_attn * mask
-
-			# 使用 (~mask.bool()) 来选择未被 mask 的位置
-			no_mask = ~mask.bool()  # 未被 mask 的位置为 True
-			mask = mask.unsqueeze(0).unsqueeze(-1)
-			no_mask = no_mask.unsqueeze(0).unsqueeze(-1)
-
-			# image_attn_nomask = image_attn * no_mask
-			# image_attn_nomask_mean = image_attn_nomask.sum(dim=1, keepdim=True) / no_mask.sum(dim=1, keepdim=True).clamp(min=1)  # 避免除以 0
-			# image_attn_nomask_mixup = self.mixup_data(image_attn_nomask)
-			image_attn_mask = image_attn * mask + image_attn_mixup * no_mask
-
+			image_attn_mask, mixed_target = mix_selected_heads(
+				image_attn, image_attn_mixup, image_feat, partners, self.args.MASK_PROB,
+				getattr(self.args, "token_mixup", "linear"),
+			)
 			image_attn_mask = self.mask(image_attn_mask)
 			tokens_image_mask = torch.sum(image_attn_mask, dim = 1)
 			image_attn = self.mask(image_attn)
@@ -433,7 +444,7 @@ class ImgNet(nn.Module):
 
 		# return img_hash_tokens, img_attn_restore, img_hash_tokens_mask, img_attn_restore_mask
 		# return img_hash_tokens, img_attn_restore, img_hash_tokens_mask, img_attn_restore_mask
-		return imgs_hash_tokens, imgs_attn_restore, None, None
+		return imgs_hash_tokens, imgs_attn_restore, mixed_target, None
 		# return imgs_hash_tokens[:image_attn.shape[0]], images_attn_restore[:image_attn.shape[0]], imgs_hash_tokens[image_attn.shape[0]:], images_attn_restore[image_attn.shape[0]:]
 		# return img_hash_tokens, None
 
@@ -554,7 +565,7 @@ class TxtNet(nn.Module):
 	def set_alpha(self, epoch):
 		self.alpha = math.pow((1.0 * epoch + 1.0), 0.5)
 
-	def forward(self, text_attn = None, text_feat = None, text_bow = None):
+	def forward(self, text_attn = None, text_feat = None, text_bow = None, *, partners=None):
 		# text_bow = text_bow.unsqueeze(-1)
 		# text_embedding = text_bow * self.word_embedding
 		# text_bow_nozero = text_bow.squeeze().sum(dim=-1, keepdim=True)
@@ -563,14 +574,16 @@ class TxtNet(nn.Module):
 		# text_embedding = text_embedding / text_bow_nozero
 
 		text_attn = F.normalize(text_attn, dim = -1)
-		if self.training:
+		text_attn_mixup = None
+		mixed_target = None
+		if self.training and partners is None:
 			text_attn_mixup = F.normalize(text_bow, dim = -1)
 
 		if self.args.HARD_MASK == 'True':
 			hard_mask_idx = torch.nonzero(self.hard_mask, as_tuple = False).flatten()
 			# image_attn = torch.cat((image_attn[:,hard_mask_idx,:], torch.mean(image_attn * (1 - self.hard_mask).unsqueeze(0).unsqueeze(-1), dim=1, keepdim=True)), dim=1)
 			text_attn = text_attn[:, hard_mask_idx, :]
-			if self.training:
+			if text_attn_mixup is not None:
 				text_attn_mixup = text_attn_mixup[:, hard_mask_idx, :]
 
 		# attn_weights = self.attn_feat(text_feat)
@@ -592,28 +605,10 @@ class TxtNet(nn.Module):
 		# tokens_text = torch.sum(text_attn * mask, dim=1)
 
 		if self.training:
-			# 随机mask指定比例的head
-			probability = self.args.MASK_PROB
-			# probability = 1
-			mask = (torch.rand(text_attn.shape[1]) < probability).float().to(self.device)
-			# mask = mask.unsqueeze(0).unsqueeze(-1)
-			# text_attn_mask = text_attn * mask
-
-			no_mask = ~mask.bool()  # 未被 mask 的位置为 True
-			mask = mask.unsqueeze(0).unsqueeze(-1)
-			no_mask = no_mask.unsqueeze(0).unsqueeze(-1)
-
-			# text_attn_nomask = text_attn * no_mask
-			# text_attn_nomask_mean = text_attn_nomask.sum(dim=1, keepdim=True) / no_mask.sum(dim=1, keepdim=True).clamp(min=1)  # 避免除以 0
-			# text_attn_nomask_mixup = self.mixup_data(text_attn_nomask)
-			text_attn_mask = text_attn * mask + text_attn_mixup * no_mask
-
-			# image_attn_mask = self.mask(image_attn_mask)
-			# tokens_image_mask = torch.sum(image_attn_mask, dim=1)
-			# image_attn = self.mask(image_attn)
-			# tokens_image = torch.sum(image_attn, dim=1)
-			# images = torch.cat([tokens_image, tokens_image_mask], dim=0)
-
+			text_attn_mask, mixed_target = mix_selected_heads(
+				text_attn, text_attn_mixup, text_feat, partners, self.args.MASK_PROB,
+				getattr(self.args, "token_mixup", "linear"),
+			)
 			text_attn_mask = self.mask(text_attn_mask)
 			tokens_text_mask = torch.sum(text_attn_mask, dim = 1)
 			text_attn = self.mask(text_attn)
@@ -694,7 +689,7 @@ class TxtNet(nn.Module):
 		# txts_attn_restore = self.restore_hash(txts_hash)
 
 		# return txt_hash_tokens, text_attn_restore, txt_hash_tokens_mask, text_attn_restore_mask
-		return txts_hash_tokens, txts_attn_restore, None, None
+		return txts_hash_tokens, txts_attn_restore, mixed_target, None
 		# return txts_hash_tokens[:text_attn.shape[0]], txts_attn_restore[:text_attn.shape[0]], txts_hash_tokens[text_attn.shape[0]:], txts_attn_restore[text_attn.shape[0]:]
 		# return txt_hash_tokens, None
 

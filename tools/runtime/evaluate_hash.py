@@ -9,6 +9,9 @@ from evaluation.metrics.hashing import evaluate_direction_v11
 from evaluation.supplement import load_checks, evaluate_supplement
 
 
+MSIH_METHODS = ("MSIH", "MSIH-random-head", "MSIH-response-head")
+
+
 def load_codes(source, split, method):
     if method == 'ZSDH_ACC':
         from scipy.io import loadmat
@@ -17,7 +20,7 @@ def load_codes(source, split, method):
         with np.load(source, allow_pickle=False) as z:
             data = dict(z)
     result = {}
-    signed = method in ('MSIH', 'ZSDH_ACC')
+    signed = method in (*MSIH_METHODS, 'ZSDH_ACC')
     for subset in ('query', 'gallery'):
         rows = np.asarray(data[subset + '_rows']).ravel()
         wanted = split[subset]
@@ -44,7 +47,7 @@ def main():
         p.add_argument('--' + k, type=Path, required=True)
     p.add_argument('--dataset', required=True)
     p.add_argument('--fold', type=int, required=True)
-    p.add_argument('--method', choices=('MSIH', 'TZSHML', 'ZSDH_ACC'), required=True)
+    p.add_argument('--method', choices=(*MSIH_METHODS, 'TZSHML', 'ZSDH_ACC'), required=True)
     p.add_argument('--seed', type=int, required=True)
     p.add_argument('--device', default='cpu')
     a = p.parse_args()

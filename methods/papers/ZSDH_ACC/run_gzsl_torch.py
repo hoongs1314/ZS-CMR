@@ -25,8 +25,8 @@ def run(a):
     if a.mode=='smoke':tr,qu,ga=tr[:320],qu[:8],ga[:64]
     views=[tensor(d[k][tr]) for k in ('image','text')]
     kernels=[KernelMap.fit(x,a.seed+i) for i,x in enumerate(views)]
-    state,history=fit(*(k.transform(x) for k,x in zip(kernels,views)),tensor(labels[tr][:,seen]),tensor(sem[seen]),a.bits,1 if a.mode=='smoke' else a.epochs,a.seed)
-    torch.save(dict(state=state,kernels=[k.state() for k in kernels],seed=a.seed,bits=a.bits),a.output/'model.pt')
+    state,history=fit(*(k.transform(x) for k,x in zip(kernels,views)),tensor(labels[tr][:,seen]),tensor(sem[seen]),a.bits,1 if a.mode=='smoke' else a.epochs,a.seed,gamma_w=a.gamma_w)
+    torch.save(dict(state=state,kernels=[k.state() for k in kernels],seed=a.seed,bits=a.bits,gamma_w=a.gamma_w,center_scores=a.center_scores),a.output/'model.pt')
     loaded=torch.load(a.output/'model.pt',map_location=a.device)
     assert all(torch.equal(v,loaded['state'][key]) for key,v in state.items())
     result={}
@@ -38,7 +38,8 @@ def run(a):
             for start in range(0,len(indices),a.batch_size):
                 ix=indices[start:start+a.batch_size]
                 x=kernels[i].transform(tensor(d[mod][ix]))
-                raw=state['P']@state['Z']@(state['W'+str(i+1)].T@x.T+state['t'+str(i+1)])
+                linear=state['W'+str(i+1)].T@x.T
+                raw=state['P']@state['Z']@(linear if a.center_scores else linear+state['t'+str(i+1)])
                 chunks.append((2*(raw.T>0).to(torch.int8)-1).cpu().numpy())
             codes=np.concatenate(chunks)
             if subset=='gallery':
@@ -49,7 +50,7 @@ def run(a):
             result[subset+'_'+mod+'_codes']=codes
     savemat(a.output/'codes.mat',result|dict(train_rows=rows[tr],obj=np.asarray(history),bits=a.bits,fold=a.fold,seed=a.seed))
     files=[a.data,a.semantics,Path(__file__),Path(__file__).with_name('torch_solver.py'),Path(__file__).with_name('utils')/'ZSDH_ACC.m']
-    record=dict(method='ZSDH_ACC PyTorch',backend='pytorch',mode=a.mode,complete=a.mode=='train',fold=a.fold,bits=a.bits,seed=a.seed,device=a.device,iterations=len(history),objective=history,checkpoint_reload_exact=True,input_sha256={str(p):sha(p) for p in files},migration='float64 author alternating updates; RNG differs from MATLAB',training_samples=len(tr))
+    record=dict(method='ZSDH_ACC PyTorch',backend='pytorch',mode=a.mode,complete=a.mode=='train',fold=a.fold,bits=a.bits,seed=a.seed,device=a.device,iterations=len(history),objective=history,checkpoint_reload_exact=True,input_sha256={str(p):sha(p) for p in files},migration='float64 author alternating updates; RNG differs from MATLAB',training_samples=len(tr),gamma_w=a.gamma_w,gamma_p=10000,center_scores=a.center_scores)
     (a.output/'run.json').write_text(json.dumps(record,indent=2))
 
 
@@ -58,6 +59,8 @@ if __name__=='__main__':
     for key in ('data','semantics','output'):p.add_argument('--'+key,type=Path,required=True)
     p.add_argument('--fold',type=int,choices=(1,2,3),required=True)
     p.add_argument('--bits',type=int,choices=(8,16,32,64,128),default=32)
+    p.add_argument('--gamma-w',type=float,default=1e4)
+    p.add_argument('--center-scores',action='store_true')
     p.add_argument('--epochs',type=int,default=10)
     p.add_argument('--seed',type=int,default=2024)
     p.add_argument('--batch-size',type=int,default=1024)

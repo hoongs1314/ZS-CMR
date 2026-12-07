@@ -82,6 +82,25 @@ tags、NUS 1k 标签、COCO 全部 caption 的编码均值。
 `report.json` 为 `complete` 才可训练。提取中断后重跑原命令；保持输入、划分、代码和 PyTorch 版本一致。图片迁移用
 `--image-root`；试提取用 `--limit 16`。
 
+### token mixup 对照
+
+单次统一入口 `run_experiment.py` 支持 `--token-mixup linear|random-head|response-head`。
+默认 `linear` 沿用原训练方式。`response-head` 使用同一批内图文搭档，在 D³ 和伯努利门允许替换的位置，
+比较同一头与各自同模态全局 CLIP 向量的余弦相似度，保留得分较高的整头，平分时保留原样本。
+`random-head` 在同样的可替换位置中随机选择，逐样本、逐模态匹配响应方案的替换头数。
+两个整头方案分别按图像和文本实际替换头数占该模态 D³ 保留头数的比例混合全局重构目标。
+这是受 M³R++ 的 RTM 启发的头级适配。训练记录和统一评价使用对应变体身份，推理沿用原始单模态编码。
+在项目根目录查看 32 bit 实验计划：
+
+```bash
+python methods/papers/MSIH/run_experiment.py --mode plan --dataset coco2017 --fold 1 --bits 32 --token-mixup response-head
+```
+
+### M3R++:RTM（按论文重建）
+
+`rtm.py` 中的 `cls_patch_scores` 复用冻结 CLIP 对应视觉层的 Q/K 投影，取 CLS 对所有 key 的原生 softmax 注意力，再跨头平均、取 patch 列。`full_rtm` 同步打乱搭档的 patch 与分数，逐位置保留高分项，按式（4）累加获选注意力质量、归一化得到两侧权重，并将 CLS 相加。原样本以 0.5 概率打乱 patch。
+本次检索接口用同一权重混合配对文本头和两模态的全局重构目标，保持 MSIH 训练损失。合成样本在拼接层以前的逐头残差取两来源之和，与混合 CLS 对应；拼接层及以后重新前向提取。测试走原单模态编码。单卡训练入口、注意力数值检查和两份配对对照在本次实验目录 `MSIH_M3Rpp_RTM_32bit_20261129`，旧版的头级实验名为 `response-head`。
+
 ## 4. 一次运行完整实验
 
 共 45 组：3 个数据集 × 3 折 × 8/16/32/64/128 位，串行使用物理 GPU 1。MIR/NUS 训练 10 轮，COCO 100 轮，训练种子 2024。

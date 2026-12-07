@@ -18,7 +18,7 @@ def model_config(dataset, cli):
 	# NUS/COCO 来自作者对应脚本；MIR 是新增数据集，使用 NUS 配置作为固定起点。
 	name = { "nuswide": "NUSWIDE", "coco": "MSCOCO", "mirflickr": "MIRFlickr" }[dataset]
 	coco = dataset == "coco"
-	return SimpleNamespace(
+	config = SimpleNamespace(
 		GZSL = True, DATASET_NAME = name, CODE_LEN = cli.bits, NUM_LAYER = 1, NHEAD = 1,
 		DROPOUT = 0.5, ACT = "gelu", HARD_MASK = "True", GLOBAL_CONCAT = "False",
 		GLOBAL_CONCAT_Learned = "False", LR = 0.001, WD = 1e-5,
@@ -29,6 +29,10 @@ def model_config(dataset, cli):
 		EPOCHS_SELECT = cli.epochs if cli.epochs is not None else (100 if coco else 10),
 		device = cli.device,
 	)
+	# 旧基线检查点没有此字段，保持默认配置可直接恢复。
+	if getattr(cli, "token_mixup", "linear") != "linear":
+		config.token_mixup = cli.token_mixup
+	return config
 
 
 def make_models(config, masks = None):
@@ -51,9 +55,15 @@ def train_epoch(trainer, models, loader, optimizers):
 	total, count = 0.0, 0
 	for ia, ta, ig, tg, _, _ in loader:
 		ia, ta, ig, tg = (value.to(trainer.args.device) for value in (ia, ta, ig, tg))
-		im, tm, igm, tgm, _ = trainer.mixup_data(ia, ta, ig, tg)
-		ih, ir, _, _ = image(ia, ig, im)
-		th, tr, _, _ = text(ta, tg, tm)
+		if getattr(trainer.args, "token_mixup", "linear") == "linear":
+			im, tm, igm, tgm, _ = trainer.mixup_data(ia, ta, ig, tg)
+			ih, ir, _, _ = image(ia, ig, im)
+			th, tr, _, _ = text(ta, tg, tm)
+		else:
+			# 两个模态使用相同的批内搭档，重构目标按各自实际替换的头数生成。
+			partners = torch.randperm(len(ia), device=ia.device)
+			ih, ir, igm, _ = image(ia, ig, partners=partners)
+			th, tr, tgm, _ = text(ta, tg, partners=partners)
 		entropy = torch.zeros((), device = ia.device)
 		for model in models:
 			for parameter in model.mask.parameters():
@@ -266,6 +276,7 @@ def parse_args():
 	parser.add_argument("--fold", type = int, choices = (1, 2, 3), default = 1)
 	parser.add_argument("--bits", type = int, choices = (8, 16, 32, 64, 128), default = 32)
 	parser.add_argument("--device", default = "cuda:0")
+	parser.add_argument("--token-mixup", choices=("linear", "random-head", "response-head"), default="linear")
 	parser.add_argument("--epochs", type = int)
 	parser.add_argument("--seed", type = int, default = 2024)
 	parser.add_argument("--batch-size", type = int, default = 128)
