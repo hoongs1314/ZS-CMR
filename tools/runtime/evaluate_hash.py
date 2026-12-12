@@ -9,7 +9,10 @@ from evaluation.metrics.hashing import evaluate_direction_v11
 from evaluation.supplement import load_checks, evaluate_supplement
 
 
-MSIH_METHODS = ("MSIH", "MSIH-random-head", "MSIH-response-head")
+MSIH_METHODS = (
+    "MSIH", "MSIH-random-head", "MSIH-response-head",
+    "MSIH-no-cross-mse", "MSIH-gan-add", "MSIH-gan-replace",
+)
 
 
 def load_codes(source, split, method):

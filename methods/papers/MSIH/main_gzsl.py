@@ -10,6 +10,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
+from adapter import add_reconstruction_arguments, reconstruction_options
 from gzsl_data import FeatureDataset, check_features, load_bundle, require
 from gzsl_metrics import evaluate_direction
 
@@ -32,6 +33,13 @@ def model_config(dataset, cli):
 	# 旧基线检查点没有此字段，保持默认配置可直接恢复。
 	if getattr(cli, "token_mixup", "linear") != "linear":
 		config.token_mixup = cli.token_mixup
+	reconstruction_mode, gan_weight = reconstruction_options(cli)
+	# 仅记录变体配置以兼容原版检查点
+	if reconstruction_mode != "original":
+		config.reconstruction_mode = reconstruction_mode
+	if gan_weight is not None:
+		config.gan_weight = gan_weight
+		config.gan_lr = 1e-4
 	return config
 
 
@@ -48,8 +56,10 @@ def make_models(config, masks = None):
 	return image, text
 
 
-def train_epoch(trainer, models, loader, optimizers):
+def train_epoch(trainer, models, loader, optimizers, discriminator = None, d_optimizer = None):
 	image, text = models
+	cfg = trainer.args
+	keep_cross_restore = getattr(cfg, "reconstruction_mode", "original") in ("original", "gan-add")
 	for model in models:
 		model.train()
 	total, count = 0.0, 0
@@ -75,21 +85,37 @@ def train_epoch(trainer, models, loader, optimizers):
 		contrastive_restore = trainer.contrastiveLoss(ir, tr, trainer.args.TEMPERATURE)
 		ig, tg = torch.cat((ig, igm)), torch.cat((tg, tgm))
 		restore = F.mse_loss(ir, ig) + F.mse_loss(tr, tg)
-		cross_restore = F.mse_loss(ir, tg) + F.mse_loss(tr, ig)
-		cfg = trainer.args
-		loss = contrastive + cfg.lambda1 * contrastive_restore + cfg.lambda2 * restore + cfg.lambda3 * cross_restore + cfg.a1 * entropy
+		loss = contrastive + cfg.lambda1 * contrastive_restore + cfg.lambda2 * restore
+		if keep_cross_restore:
+			cross_restore = F.mse_loss(ir, tg) + F.mse_loss(tr, ig)
+			loss = loss + cfg.lambda3 * cross_restore
+		loss = loss + cfg.a1 * entropy
+		if discriminator is not None:
+			# 先用已分离的重构向量更新判别器
+			d_optimizer.zero_grad(set_to_none = True)
+			d_loss = discriminator.discriminator_loss(ir, tr, ig, tg)
+			require(bool(torch.isfinite(d_loss).item()), "Nonfinite discriminator loss")
+			d_loss.backward()
+			d_optimizer.step()
+
+			# 重新打分并保留对图文重构向量的梯度
+			discriminator.requires_grad_(False)
+			loss = loss + cfg.gan_weight * discriminator.generator_loss(ir, tr, ig, tg)
 		require(bool(torch.isfinite(loss).item()), "Nonfinite training loss")
 		for optimizer in optimizers:
 			optimizer.zero_grad()
 		loss.backward()
 		for optimizer in optimizers:
 			optimizer.step()
+		if discriminator is not None:
+			discriminator.requires_grad_(True)
 		total += float(loss.detach()) * len(ia)
 		count += len(ia)
 	return total / count
 
 
-def save_checkpoint(path, models, optimizers, epoch, config, fingerprint, cli):
+def save_checkpoint(path, models, optimizers, epoch, config, fingerprint, cli,
+		discriminator = None, d_optimizer = None):
 	state = {
 		"models": [model.state_dict() for model in models],
 		"masks": [model.hard_mask.detach().cpu() for model in models],
@@ -100,6 +126,9 @@ def save_checkpoint(path, models, optimizers, epoch, config, fingerprint, cli):
 		"torch_rng": torch.get_rng_state(),
 		"cuda_rng": torch.cuda.get_rng_state(config.device),
 	}
+	if discriminator is not None:
+		state["discriminator"] = discriminator.state_dict()
+		state["discriminator_optimizer"] = d_optimizer.state_dict()
 	temporary = path.with_suffix(".tmp")
 	torch.save(state, temporary)
 	temporary.replace(path)
@@ -200,6 +229,17 @@ def run(cli):
 			model.update_mask()
 		del trainer.I_tr_source, trainer.T_tr_source
 	optimizers = [torch.optim.Adam(model.parameters(), lr = config.LR, weight_decay = config.WD) for model in models]
+	discriminator = d_optimizer = None
+	if cli.mode == "train" and hasattr(config, "gan_weight"):
+		from models.pair_discriminator import PairDiscriminator
+		# 避免判别器初始化改变数据打乱和 mixup 的随机序列
+		with torch.random.fork_rng(devices = []):
+			discriminator = PairDiscriminator()
+		discriminator = discriminator.to(device)
+		d_optimizer = torch.optim.Adam(discriminator.parameters(), lr = config.gan_lr)
+		if state:
+			discriminator.load_state_dict(state["discriminator"])
+			d_optimizer.load_state_dict(state["discriminator_optimizer"])
 	if state:
 		for optimizer, saved in zip(optimizers, state["optimizers"]):
 			optimizer.load_state_dict(saved)
@@ -226,12 +266,14 @@ def run(cli):
 		for epoch in range(start, config.EPOCHS_SELECT):
 			for model in models:
 				model.set_alpha(epoch)
-			loss = train_epoch(trainer, models, loader, optimizers)
+			loss = train_epoch(trainer, models, loader, optimizers, discriminator, d_optimizer)
 			if (epoch + 1) % config.EVAL_INTERVAL == 0 or epoch == 0:
 				for model in models:
 					with torch.no_grad():
 						model.mask.mask.copy_(trainer.sparse_softmax(model.mask.mask))
-			save_checkpoint(checkpoint, models, optimizers, epoch + 1, config, fingerprint, cli)
+			save_checkpoint(
+				checkpoint, models, optimizers, epoch + 1, config, fingerprint, cli, discriminator, d_optimizer
+				)
 			with (output / "train.jsonl").open("a", encoding = "utf-8") as stream:
 				stream.write(json.dumps({ "epoch": epoch + 1, "loss": loss }) + "\n")
 			print(f"Epoch {epoch + 1}/{config.EPOCHS_SELECT} loss={loss:.6f}; checkpoint saved", flush = True)
@@ -284,7 +326,13 @@ def parse_args():
 	parser.add_argument("--workers", type = int, default = 0)
 	parser.add_argument("--full-check", action = "store_true", help = "Decode and validate every feature file")
 	parser.add_argument("--resume", action = "store_true", help = "Resume from output/last.pt at the last saved epoch")
-	return parser.parse_args()
+	add_reconstruction_arguments(parser)
+	args = parser.parse_args()
+	try:
+		reconstruction_options(args)
+	except ValueError as exc:
+		parser.error(str(exc))
+	return args
 
 
 if __name__ == "__main__":
