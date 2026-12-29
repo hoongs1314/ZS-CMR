@@ -1,4 +1,4 @@
-"""固定三折训练与编码入口。正式评价由 evaluate_codes.py 调用既有共同评分程序。"""
+"""固定协议全折训练与编码入口。正式评价由 evaluate_codes.py 调用既有共同评分程序。"""
 import argparse
 import hashlib
 import json
@@ -10,6 +10,7 @@ import numpy as np
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from tools.data_access.fixed_splits import validate_split
+from tools.runtime.config import PROTOCOL
 from preprocessing import KernelMap, make_missing
 from torch_solver import Parameters, TZSHML
 
@@ -31,20 +32,19 @@ def main():
 	parser.add_argument(
 		"--guide", type = Path, default = Path(__file__).resolve().parents[3] / "零样本跨模态检索固定实验指导方案.md"
 		)
-	parser.add_argument("--fold", type = int, choices = [1, 2, 3], required = True)
+	parser.add_argument("--fold", type = int, choices=(1,2,3,4), required = True)
 	parser.add_argument("--active-bits", type = int, default = 2)
-	parser.add_argument("--sparsity", type = float, default = .05)
+	parser.add_argument("--sparsity", type = float, default = .0625)
 	parser.add_argument("--missing-rate", type = float, default = 0.)
 	parser.add_argument("--device", default = "cpu")
-	parser.add_argument("--seed", type = int, default = 2024)
+	parser.add_argument("--seed", type = int, default = 2026)
 	parser.add_argument("--output", type = Path, required = True)
 	parser.add_argument("--batch-size", type = int, default = 1024)
 	args = parser.parse_args()
 	if args.output.exists(): raise FileExistsError("输出目录已经存在，避免覆盖已有结果")
-	labels = np.load(args.splits / "labels_task.npy", allow_pickle = False)
+	from tools.data_access.fixed_splits import fixed_split
 	split_path = args.splits / f"fold_{args.fold}.npz"
-	with np.load(split_path, allow_pickle = False) as f:
-		split = { k: f[k] for k in f.files }
+	labels,split = fixed_split(args.splits,args.splits.name,args.fold)
 	train, query, gallery, seen, unseen = validate_split(split, labels)
 	image = np.load(args.features / "image.npy", mmap_mode = "r", allow_pickle = False)
 	text = np.load(args.features / "text.npy", mmap_mode = "r", allow_pickle = False)
@@ -57,6 +57,9 @@ def main():
 	with np.load(args.attributes, allow_pickle = False) as f:
 		attributes = f["embeddings"];
 		attribute_names = f["class_names"].astype(str).tolist()
+	if attribute_names != names and len(set(attribute_names))==len(attribute_names) and set(names)<=set(attribute_names):
+		attributes = attributes[[attribute_names.index(n) for n in names]]
+		attribute_names = names
 	if names != attribute_names or attributes.shape[0] != labels.shape[1]:
 		raise ValueError("类别向量 class_names 必须严格匹配 classes.json")
 	provenance = json.loads((args.features / "manifest.json").read_text(encoding = "utf-8"))
@@ -67,7 +70,8 @@ def main():
 	row_to_offset = np.full(len(labels), -1, dtype = np.int64)
 	row_to_offset[rows] = np.arange(len(rows))
 	p = Parameters(active_bits = args.active_bits, sparsity = args.sparsity, seed = args.seed)
-	p.code_dimension
+	if p.code_dimension not in (16, 32, 64, 128):
+		raise ValueError("仅使用 16、32、64、128 bit")
 	print("Fitting train-only kernels", flush = True)
 	kernels = [KernelMap.fit(x[row_to_offset[train]], seed = args.seed) for x in (image, text)]
 	x1, x2 = [k.transform(x[row_to_offset[train]]) for k, x in zip(kernels, (image, text))]
@@ -86,8 +90,12 @@ def main():
 		args.output / "training_mask.npz", training_rows = train,
 		complete_rows = train[complete], missing_rows = train[missing], observed_labels = masked
 		)
-	codes = { "query_rows": query, "gallery_rows": gallery }
-	for scope, indices in (("query", query), ("gallery", gallery)):
+	codes = {}
+	for scope in ("query", "gallery", "excluded"):
+		if scope not in split:
+			continue
+		indices = split[scope]
+		codes[scope + "_rows"] = indices
 		print("Encoding", scope, len(indices), flush = True)
 		for modality, kernel, x in zip(("image", "text"), kernels, (image, text)):
 			parts = [model.encode(kernel.transform(x[row_to_offset[indices[s:s + args.batch_size]]]), modality)
@@ -99,15 +107,15 @@ def main():
 		"constant_coordinates": int(np.count_nonzero(value.min(0) == value.max(0))),
 		"ones_min": int(value.sum(1).min()), "ones_max": int(value.sum(1).max())
 	}
-									for name, value in codes.items() if name not in ("query_rows", "gallery_rows") }
+									for name, value in codes.items() if not name.endswith("_rows") }
 	files = [
 		args.guide, split_path, args.splits / "labels_task.npy", args.splits / "classes.json", args.attributes,
 		args.features / "manifest.json", args.features / "row_index.npy",
 		Path(__file__), Path(__file__).with_name("torch_solver.py"), Path(__file__).with_name("tzshml.py"), Path(__file__).with_name("preprocessing.py")
 	]
 	record = dict(
-		method = "TZSHML-PyTorch-author-code", protocol = "fixed-zero-shot-retrieval", guide_sha256 = sha(args.guide),
-		parameters = asdict(p), backend = "pytorch", device = args.device,
+		method = "TZSHML-PyTorch-author-code", guide_sha256 = sha(args.guide),
+		protocol = PROTOCOL, parameters = asdict(p), backend = "pytorch", device = args.device,
 		dataset = args.splits.name, fold = args.fold, code_dimension = p.code_dimension,
 		active_bits = p.active_bits, missing_rate = args.missing_rate,
 		splits = str(args.splits.resolve()), features = str(args.features.resolve()),

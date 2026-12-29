@@ -1,4 +1,4 @@
-"""JFSE阶段1三数据集三折编排：默认显示计划，--launch 执行连续训练与评价。"""
+"""JFSE阶段1三数据集全折编排：默认显示计划，--launch 执行连续训练与评价。"""
 import sys
 from pathlib import Path as _RuntimePath
 
@@ -25,7 +25,7 @@ def main():
 	p.add_argument('--output', type = Path)
 	p.add_argument('--epochs', type = int, default = 500);
 	p.add_argument('--batch-size', type = int, default = 64)
-	p.add_argument('--seed', type = int, default = 2024);
+	p.add_argument('--seed', type = int, default = 2026);
 	p.add_argument('--unseen-batch-size', type = int, default = 0)
 	for name, value in [('beta-da', .0001), ('gamma-adv', .01), ('lambda-cyc', .1)]: p.add_argument(
 		'--' + name, type = float, default = value
@@ -34,7 +34,7 @@ def main():
 		'--datasets', nargs = '+', choices = ['mirflickr', 'coco2017', 'nuswide'],
 		default = ['mirflickr', 'coco2017', 'nuswide']
 		)
-	p.add_argument('--folds', nargs = '+', type = int, choices = [1, 2, 3], default = [1, 2, 3])
+	p.add_argument('--folds', nargs = '+', type = int, choices=(1,2,3,4), default=None)
 	p.add_argument('--train-python', default = os.environ.get('ZS_CMR_TRAIN_PYTHON', sys.executable))
 	p.add_argument('--eval-python', default = os.environ.get('ZS_CMR_EVAL_PYTHON', sys.executable))
 	a = p.parse_args()
@@ -43,19 +43,20 @@ def main():
 	output = a.output or Path(__file__).parent / 'outputs' / ('continuous_' + stamp)
 	jobs = []
 	for ds in a.datasets:
-		for fold in a.folds:
+		from tools.runtime.config import folds_for,split_dir
+		for fold in folds_for(ds,a.folds):
 			out = output / f'{ds}_fold{fold}';
 			base = (settings()['processed'])
 			train = [
 				a.train_python, '-u', '-B', str(Path(__file__).with_name('run_gzsl.py')), '--mode', 'train',
-				'--device', settings()['device'].replace('cuda:', 'gpu:'), '--data', str(base / (ds + '_clip_global')),
-				'--semantics', str(base / (ds + '_class_semantics')), '--fold', str(fold), '--output', str(out)
+				'--device', settings()['device'].replace('cuda:', 'gpu:'), '--data', str(base / (ds + '_clip_global_v2')),
+				'--semantics', str(base / (ds + '_class_semantics_v2')), '--fold', str(fold), '--output', str(out)
 			]
 			for key in ['epochs', 'batch_size', 'seed', 'unseen_batch_size', 'beta_da', 'gamma_adv', 'lambda_cyc']:
 				train += ['--' + key.replace('_', '-'), str(getattr(a, key))]
 			evaluate = [
 				a.eval_python, '-u', '-B', '-m', 'evaluation.evaluate_features', '--source', str(out / 'embeddings.npz'),
-				'--splits', str(base / (ds + '_splits')), '--dataset', ds, '--fold', str(fold), '--method', 'JFSE',
+				'--splits', str(split_dir(ds)), '--dataset', ds, '--fold', str(fold), '--method', 'JFSE',
 				'--seed', str(a.seed), '--device', settings()['device'], '--output', str(out / 'continuous_v113')
 			]
 			jobs.append(dict(dataset = ds, fold = fold, train = train, evaluate = evaluate))

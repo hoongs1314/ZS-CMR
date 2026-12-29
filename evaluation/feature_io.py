@@ -1,10 +1,12 @@
 import hashlib
 import json
 from pathlib import Path
+from tools.data_access.fixed_splits import fixed_split
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASETS = { 'mirflickr': (22483, 24), 'coco2017': (122218, 80), 'nuswide': (190421, 21) }
+from tools.data_access.catalog import DATASETS as SHAPES
+DATASETS = {ds: shape[1:] for ds, shape in SHAPES.items()}
 
 
 def sha(path):
@@ -40,13 +42,13 @@ def normalize(values):
 def load_features(source, split):
 	"""支持原始NPZ及逐模态NPY；按实际row id重排，完全忽略历史码字段。"""
 	source = Path(source);
-	q, g = split['query'], split['gallery']
+	subsets = [(k, split[k]) for k in ('train','query','gallery','excluded') if k in split]
 	result = { };
 	files = []
 	if source.is_file():
 		files = [source]
 		with np.load(source, allow_pickle = False) as z:
-			for subset, wanted in [('query', q), ('gallery', g)]:
+			for subset, wanted in subsets:
 				rows = z[subset + '_rows']
 				if not np.array_equal(np.sort(rows), np.sort(wanted)): raise ValueError('特征样本集与固定划分不符')
 				at = positions(rows, wanted)
@@ -65,27 +67,8 @@ def load_features(source, split):
 			files.append(file);
 			value = np.load(file, mmap_mode = 'r', allow_pickle = False)
 			if len(value) != len(rows): raise ValueError('特征长度不符')
-			for subset, wanted in [('query', q), ('gallery', g)]: result[subset + '_' + mod] = normalize(
+			for subset, wanted in subsets: result[subset + '_' + mod] = normalize(
 				value[positions(rows, wanted)]
 				)
 	if len({ x.shape[1] for x in result.values() }) != 1: raise ValueError('图文连续空间维度不一致')
 	return result, files
-
-
-def fixed_split(splits, dataset, fold):
-	splits = Path(splits);
-	labels = np.load(splits / 'labels_task.npy', allow_pickle = False)
-	with np.load(splits / f'fold_{fold}.npz', allow_pickle = False) as z: split = dict(z)
-	n, c = DATASETS[dataset];
-	train, q, g = [split[k] for k in ['train', 'query', 'gallery']]
-	s, u = split['seen_columns'], split['unseen_columns']
-	assert labels.shape[1] == c and len(split['eligible']) == n
-	assert len(train) == 5000 and len(q) == 4000 and len(g) == n - 4000
-	assert all(len(np.unique(v)) == len(v) for v in [train, q, g, split['eligible']])
-	assert np.array_equal(np.sort(np.r_[s, u]), np.arange(c))
-	assert not np.intersect1d(train, q).size and not np.intersect1d(q, g).size
-	assert np.isin(train, g).all() and np.array_equal(np.sort(np.r_[q, g]), np.sort(split['eligible']))
-	assert np.isin(labels, [0, 1]).all() and labels[split['eligible']].any(1).all()
-	assert not labels[train][:, u].any() and labels[train][:, s].any(0).all()
-	assert labels[q][:, u].any(1).sum() == 2000
-	return labels, split

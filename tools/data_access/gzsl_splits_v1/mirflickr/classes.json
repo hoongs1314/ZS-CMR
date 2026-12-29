@@ -1,0 +1,156 @@
+{
+  "columns": [
+    {
+      "column": 0,
+      "source_column": 0,
+      "name": "animals"
+    },
+    {
+      "column": 1,
+      "source_column": 1,
+      "name": "baby"
+    },
+    {
+      "column": 2,
+      "source_column": 2,
+      "name": "bird"
+    },
+    {
+      "column": 3,
+      "source_column": 3,
+      "name": "car"
+    },
+    {
+      "column": 4,
+      "source_column": 4,
+      "name": "clouds"
+    },
+    {
+      "column": 5,
+      "source_column": 5,
+      "name": "dog"
+    },
+    {
+      "column": 6,
+      "source_column": 6,
+      "name": "female"
+    },
+    {
+      "column": 7,
+      "source_column": 7,
+      "name": "flower"
+    },
+    {
+      "column": 8,
+      "source_column": 8,
+      "name": "food"
+    },
+    {
+      "column": 9,
+      "source_column": 9,
+      "name": "indoor"
+    },
+    {
+      "column": 10,
+      "source_column": 10,
+      "name": "lake"
+    },
+    {
+      "column": 11,
+      "source_column": 11,
+      "name": "male"
+    },
+    {
+      "column": 12,
+      "source_column": 12,
+      "name": "night"
+    },
+    {
+      "column": 13,
+      "source_column": 13,
+      "name": "people"
+    },
+    {
+      "column": 14,
+      "source_column": 14,
+      "name": "plant_life"
+    },
+    {
+      "column": 15,
+      "source_column": 15,
+      "name": "portrait"
+    },
+    {
+      "column": 16,
+      "source_column": 16,
+      "name": "river"
+    },
+    {
+      "column": 17,
+      "source_column": 17,
+      "name": "sea"
+    },
+    {
+      "column": 18,
+      "source_column": 18,
+      "name": "sky"
+    },
+    {
+      "column": 19,
+      "source_column": 19,
+      "name": "structures"
+    },
+    {
+      "column": 20,
+      "source_column": 20,
+      "name": "sunset"
+    },
+    {
+      "column": 21,
+      "source_column": 21,
+      "name": "transport"
+    },
+    {
+      "column": 22,
+      "source_column": 22,
+      "name": "tree"
+    },
+    {
+      "column": 23,
+      "source_column": 23,
+      "name": "water"
+    }
+  ],
+  "groups": {
+    "A": [
+      "animals",
+      "bird",
+      "car",
+      "dog",
+      "flower",
+      "plant_life",
+      "transport",
+      "tree"
+    ],
+    "B": [
+      "baby",
+      "female",
+      "food",
+      "indoor",
+      "male",
+      "night",
+      "people",
+      "portrait"
+    ],
+    "C": [
+      "clouds",
+      "lake",
+      "river",
+      "sea",
+      "sky",
+      "structures",
+      "sunset",
+      "water"
+    ]
+  }
+}

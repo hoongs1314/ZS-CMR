@@ -9,7 +9,7 @@ from tools.runtime.config import DATASETS
 from .quantization import BITS
 
 
-def summarize(root, datasets=DATASETS, folds=(1, 2, 3), seeds=None, target=None):
+def summarize(root, datasets=DATASETS, folds=None, seeds=None, target=None):
     root = Path(root)
     cfg = json.loads((root / "config.json").read_text(encoding="utf-8"))
     seeds = list(cfg["seeds"] if seeds is None else seeds)
@@ -22,11 +22,15 @@ def summarize(root, datasets=DATASETS, folds=(1, 2, 3), seeds=None, target=None)
         if with_hamming:
             formats.append((f"hamming{b}", "pure_hamming", f"bits{b}/hamming"))
     report = []
-    three_folds = sorted(folds) == [1, 2, 3]
+    from tools.runtime.config import folds_for
+    selected = {ds: list(folds_for(ds,folds)) for ds in datasets}
+    all_folds = all(sorted(selected[ds]) == list(folds_for(ds)) for ds in datasets)
+    if cfg.get("protocol") != "v2":
+        raise ValueError("不能汇总旧协议产物")
     for ds in datasets:
         for name, group, subdir in formats:
             records = []
-            for fold in folds:
+            for fold in selected[ds]:
                 scores = []
                 for seed in seeds:
                     base = root / ds / f"fold{fold}" / f"seed{seed}" / subdir
@@ -55,15 +59,15 @@ def summarize(root, datasets=DATASETS, folds=(1, 2, 3), seeds=None, target=None)
                                 raise ValueError("非有限汇总指标")
                             means.append(float(np.mean(values)))
                             deviations.append(float(np.std(values, ddof=1)) if len(seeds) > 1 else None)
-                        ready = three_folds and None not in means
+                        ready = sorted(selected[ds])==list(folds_for(ds)) and None not in means
                         report.append(dict(dataset=ds, representation=name, comparison_group=group,
                             hamming_main_table_eligible=group == "pure_hamming", direction=direction,
                             group=scope, metric=metric, mean=float(np.mean(means)) if ready else None,
-                            folds=list(folds), fold_means=means, fold_sd=float(np.std(means, ddof=1)) if ready else None,
+                            folds=selected[ds], fold_means=means, fold_sd=float(np.std(means, ddof=1)) if ready else None,
                             fold_seed_scores=raw, seed_sd_per_fold=deviations))
     output = Path(target) if target else root / "summary.json"
     temp = output.with_suffix(".partial")
     write_json(temp, dict(complete=True, complete_scope="requested datasets/folds/seeds",
-        three_fold_summary_complete=three_folds, datasets=list(datasets), folds=list(folds), seeds=seeds,
+        all_fold_summary_complete=all_folds, datasets=list(datasets), folds=selected, seeds=seeds,
         comparison_groups=list(dict.fromkeys(x[1] for x in formats)), results=report))
     temp.replace(output)

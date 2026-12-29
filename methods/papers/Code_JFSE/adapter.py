@@ -8,7 +8,7 @@ def make_plan(a, context):
 	evaluate = context.evaluate
 	required = context.required
 	required += [d["global_features"] / n for n in
-							 ("image.npy", "text.npy", "labels.npy", "row_indices.npy", "report.json", f"fold_{a.fold}.npz")]
+							 ("image.npy", "text.npy", "labels.npy", "row_indices.npy", "report.json")]
 	required += [d["semantics"] / "class_semantics.npy"]
 	commands = [
 		cmd(

@@ -12,8 +12,11 @@ def feature_paths(root, fold, subset):
 	report = json.loads((root / "report.json").read_text(encoding = "utf-8"))
 	if report["status"] != "complete":
 		raise ValueError("特征尚未全部生成，不能用于完整实验")
-	with np.load(root / "splits" / f"fold_{fold}.npz", allow_pickle = False) as f:
-		rows = f[subset]
+	from tools.runtime.config import split_dir
+	from tools.data_access.fixed_splits import fixed_split
+	ds = json.loads((root/"metadata.json").read_text(encoding="utf-8"))["dataset"]
+	ds = "coco2017" if ds=="coco" else ds
+	rows = fixed_split(split_dir(ds),ds,fold)[1][subset]
 	return [root / "features" / f"{int(row):08d}.npy" for row in rows]
 
 
@@ -22,6 +25,10 @@ class MSIHFeatureDataset(Dataset):
 
 	def __init__(self, root, fold = 1, subset = "train"):
 		self.files = feature_paths(root, fold, subset)
+		from tools.data_access.fixed_splits import cache_columns
+		meta = json.loads((Path(root)/"metadata.json").read_text(encoding="utf8"))
+		ds = "coco2017" if meta["dataset"]=="coco" else meta["dataset"]
+		self.columns = cache_columns(ds,json.loads((Path(root)/"splits/classes.json").read_text(encoding="utf8")))
 
 	def __len__(self):
 		return len(self.files)
@@ -33,6 +40,6 @@ class MSIHFeatureDataset(Dataset):
 			torch.from_numpy(data["text_attn"]).view(-1, 512),
 			torch.from_numpy(data["image_feat"]).squeeze(0),
 			torch.from_numpy(data["text_feat"]).squeeze(0),
-			torch.from_numpy(data["label"]).squeeze(0),
+			torch.from_numpy(data["label"].reshape(-1)[self.columns]),
 			index,
 		)

@@ -1,4 +1,4 @@
-"""顺序运行 MSIH 的 3 数据集 × 3 折 × 5 位数实验。"""
+"""顺序运行 MSIH 的 v2 共 11 折 × 4 码长实验。"""
 import sys
 from pathlib import Path as _RuntimePath
 
@@ -27,12 +27,13 @@ from datetime import datetime, timezone
 
 PROJECT = Path(__file__).resolve().parent
 DATASETS = ("mirflickr", "nuswide", "coco2017")
-BITS = (8, 16, 32, 64, 128)
-METRICS = ("overall", "seen_semantics", "unseen_semantics", "pure_seen", "pure_unseen", "mixed")
+from tools.runtime.config import folds_for, MANIFEST_ID
+BITS = ( 16, 32, 64, 128)
+METRICS = ("overall_any_label", "seen_semantics", "unseen_semantics", "pure_seen_any_label", "pure_unseen", "mixed_unseen_semantics")
 
 
 def jobs():
-	return [(dataset, fold, bits) for dataset in DATASETS for fold in (1, 2, 3) for bits in BITS]
+	return [(dataset, fold, bits) for dataset in DATASETS for fold in folds_for(dataset) for bits in BITS]
 
 
 def job_name(job):
@@ -60,8 +61,9 @@ def sha(path):
 
 def fingerprint(args, job):
 	dataset, fold, _ = job
-	split = args.splits_root / f"{dataset}_splits"
+	split = args.splits_root / dataset
 	return {
+		"protocol": "v2", "manifest_id": MANIFEST_ID, "stage": "formal",
 		"metadata": sha(args.features_root / f"{dataset}_clip_heads" / "metadata.json"),
 		"fold": sha(split / f"fold_{fold}.npz"), "labels": sha(split / "labels_task.npy")
 	}
@@ -73,11 +75,11 @@ def command(args, job, mode = "train", resume = False):
 		sys.executable, "-B", "-u", str(PROJECT / "main_gzsl.py"),
 		"--mode", mode,
 		"--features", str(args.features_root / f"{dataset}_clip_heads"),
-		"--splits", str(args.splits_root / f"{dataset}_splits"),
+		"--splits", str(args.splits_root / dataset),
 		"--output", str(args.output / job_name(job)),
 		"--fold", str(fold), "--bits", str(bits),
 		"--device", settings()["device"], "--epochs", str(epochs(job)),
-		"--seed", "2024", "--batch-size", "128", "--eval-batch-size", "256", "--workers", "0"
+		"--seed", "2026", "--batch-size", "128", "--eval-batch-size", "256", "--workers", "0"
 	]
 	return cmd + (["--resume"] if resume else [])
 
@@ -96,14 +98,14 @@ def complete(directory, job, expected):
 				or result["fold"] != job[1] or run["fold"] != job[1]
 				or result["bits"] != job[2] or run["config"]["CODE_LEN"] != job[2]
 				or result["epoch"] != epochs(job) or run["config"]["EPOCHS_SELECT"] != epochs(job)
-				or run["seed"] != 2024 or result["topk"] != 50):
+				or run["seed"] != 2026 or result.get("protocol") != "v2"):
 			return False
 		for direction in ("I2T", "T2I"):
 			groups = result[direction]
 			for name in METRICS:
 				entry = groups[name]
-				count, value = entry["queries"], entry["map"]
-				if not isinstance(count, int) or not 0 <= entry["zero_positive_queries"] <= count <= 4000:
+				count, value = entry["queries"], entry["map_all"]
+				if not isinstance(count, int) or not 0 <= entry["zero_positive_queries"] <= count <= groups["overall_any_label"]["queries"]:
 					return False
 				if count == 0:
 					if value is not None:
@@ -111,9 +113,9 @@ def complete(directory, job, expected):
 				elif not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1:
 					return False
 			n = { name: groups[name]["queries"] for name in METRICS }
-			if (n["overall"] != 4000 or n["pure_seen"] != 2000 or n["unseen_semantics"] != 2000
-					or n["pure_unseen"] + n["mixed"] != 2000
-					or n["seen_semantics"] != 2000 + n["mixed"]):
+			if (n["pure_seen_any_label"]+n["unseen_semantics"] != n["overall_any_label"]
+					or n["pure_unseen"]+n["mixed_unseen_semantics"] != n["unseen_semantics"]
+					or n["seen_semantics"] != n["pure_seen_any_label"]+n["mixed_unseen_semantics"]):
 				return False
 		return True
 	except (OSError, ValueError, KeyError, TypeError):
@@ -143,7 +145,7 @@ def summarize(output, finished):
 						"direction": direction, "metric": metric, **entry
 					}
 					)
-				grouped.setdefault((dataset, bits, direction, metric), []).append(entry["map"])
+				grouped.setdefault((dataset, bits, direction, metric), []).append(entry["map_all"])
 	summaries = []
 	for (dataset, bits, direction, metric), values in grouped.items():
 		valid = [value for value in values if value is not None]
@@ -151,13 +153,13 @@ def summarize(output, finished):
 			{
 				"dataset": dataset, "bits": bits, "direction": direction, "metric": metric,
 				"completed_folds": len(values), "valid_folds": len(valid),
-				"mean": statistics.mean(valid) if valid else None,
-				"std": statistics.stdev(valid) if len(valid) > 1 else None
+				"mean": statistics.mean(valid) if len(valid)==len(folds_for(dataset)) else None,
+				"std": statistics.stdev(valid) if len(valid)==len(folds_for(dataset)) else None
 			}
 			)
 	write_csv(
 		output / "results.csv", rows,
-		["dataset", "fold", "bits", "epoch", "direction", "metric", "map", "queries", "zero_positive_queries"]
+		["dataset", "fold", "bits", "epoch", "direction", "metric", "map_all", "p50", "map50", "gallery_count", "queries", "zero_positive_queries"]
 		)
 	write_csv(
 		output / "summary.csv", summaries,
@@ -236,7 +238,7 @@ def manifest(args, expected):
 	]
 	return {
 		"version": 1, "features_root": str(args.features_root), "splits_root": str(args.splits_root),
-		"device": settings()["device"], "seed": 2024, "batch_size": 128,
+		"device": settings()["device"], "seed": 2026, "batch_size": 128,
 		"epochs": { "mirflickr": 10, "nuswide": 10, "coco2017": 100 },
 		"source_sha256": { name: sha(PROJECT / name) for name in source_names },
 		"inputs": expected, "python": platform.python_version(),
@@ -248,9 +250,9 @@ def manifest(args, expected):
 def parse_args():
 	parser = argparse.ArgumentParser(description = __doc__)
 	parser.add_argument("--features-root", type = Path, default = (settings()['features']))
-	parser.add_argument("--splits-root", type = Path, default = (settings()['processed']))
+	parser.add_argument("--splits-root", type = Path, default = settings()['split_source'])
 	parser.add_argument("--output", type = Path, default = PROJECT / "runs/full_experiment")
-	parser.add_argument("--dry-run", action = "store_true", help = "Only print the 45 commands; write nothing")
+	parser.add_argument("--dry-run", action = "store_true", help = "Only print the 44 commands; write nothing")
 	args = parser.parse_args()
 	args.features_root = args.features_root.resolve()
 	args.splits_root = args.splits_root.resolve()
@@ -287,10 +289,10 @@ def main():
 
 		signal.signal(signal.SIGTERM, interrupted)
 		signal.signal(signal.SIGINT, interrupted)
-		# 先检查全部九折，避免训练中途才发现后面的数据缺失。
+		# 先检查全部十一折，避免训练中途才发现后面的数据缺失。
 		for dataset in DATASETS:
-			for fold in (1, 2, 3):
-				job = (dataset, fold, 8)
+			for fold in folds_for(dataset):
+				job = (dataset, fold, 32)
 				log = args.output / f"check_{dataset}_fold{fold}.log"
 				print(f"CHECK {dataset} fold {fold}", flush = True)
 				code = run_command(command(args, job, mode = "check"), log)

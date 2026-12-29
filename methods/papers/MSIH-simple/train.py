@@ -1,7 +1,6 @@
 """在已有 CLIP 头特征上训练一折 MSIH。依赖 numpy、torch、torch-kmeans==0.2.0。"""
 
-import hashlib
-import json
+import sys
 import math
 import os
 from pathlib import Path
@@ -12,6 +11,10 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
 from model import HashBranch, select_heads
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from methods.papers.MSIH.gzsl_data import FeatureDataset, load_bundle
+from tools.runtime.config import split_dir
 
 
 # 按本地 ZS-CMR 的目录约定读取数据，修改这里即可切换数据集和折号
@@ -33,25 +36,9 @@ SETTINGS = {
 def load_train_data():
     """按固定训练行号读取配对的图文头特征和全局特征"""
     root = DATA_ROOT / "features" / f"{DATASET}_clip_heads"
-    splits = DATA_ROOT / "processed" / f"{DATASET}_splits"
-    fold = f"fold_{FOLD}.npz"
-    meta = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
-    report = json.loads((root / "report.json").read_text(encoding="utf-8"))
-    if report["status"] != "complete":
-        raise ValueError("CLIP 特征尚未提取完成")
-    for name in (fold, "classes.json", "labels_task.npy", "protocol.json"):
-        if hashlib.sha256((splits / name).read_bytes()).hexdigest() != meta["split_sha256"][name]:
-            raise ValueError(f"特征与划分不匹配 {name}")
-
-    # 标签只用于检查配对和训练范围，不作为模型输入
-    labels = np.load(splits / "labels_task.npy")
-    with np.load(splits / fold) as split:
-        rows = split["train"]
-        overlap = np.intersect1d(rows, split["query"])
-        if len(rows) != 5000 or len(np.unique(rows)) != 5000 or overlap.size:
-            raise ValueError("训练名单数量异常或包含查询样本")
-        if labels[rows][:, split["unseen_columns"]].any():
-            raise ValueError("训练样本含未见类别")
+    root, labels, split, _, _ = load_bundle(root, split_dir(DATASET), FOLD)
+    rows = split["train"]
+    source = FeatureDataset(root, rows, labels)
 
     # 一次读入本折，选头和后续每轮训练共用同一份特征
     tensors = {
@@ -60,15 +47,9 @@ def load_train_data():
         "image_feat": torch.empty(len(rows), 512),
         "text_feat": torch.empty(len(rows), 512),
     }
-    for index, row in enumerate(rows):
-        item = np.load(root / "features" / f"{row:08d}.npy", allow_pickle=True).item()
-        if item["row_index"] != row or not np.array_equal(item["label"].reshape(-1), labels[row]):
-            raise ValueError(f"样本编号或标签不符 {row}")
-        for key, tensor in tensors.items():
-            value = item[key]
-            if value.shape != (1, *tensor.shape[1:]) or value.dtype != np.float32 or not np.isfinite(value).all():
-                raise ValueError(f"特征异常 {row} {key}")
-            tensor[index] = torch.from_numpy(value[0])
+    for index in range(len(rows)):
+        for tensor, value in zip(tensors.values(), source[index][:4]):
+            tensor[index] = value
     return TensorDataset(*tensors.values())
 
 
@@ -119,8 +100,8 @@ def train():
     image_ids = select_heads(image_heads, clusters, ratio, DEVICE)
     text_ids = select_heads(text_heads, clusters, ratio, DEVICE)
 
-    torch.manual_seed(2024)
-    np.random.seed(2024)
+    torch.manual_seed(2026)
+    np.random.seed(2026)
     image_net = HashBranch(image_ids, BITS).to(DEVICE)
     text_net = HashBranch(text_ids, BITS).to(DEVICE)
     params = list(image_net.parameters()) + list(text_net.parameters())

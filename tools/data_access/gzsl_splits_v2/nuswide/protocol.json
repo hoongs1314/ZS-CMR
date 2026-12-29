@@ -1,0 +1,22 @@
+{
+  "version": "v2",
+  "dataset": "nuswide",
+  "title": "NUS-WIDE",
+  "index_space": "global row_index, zero based",
+  "text_kind": "tags_1k",
+  "source_sha256": {
+    "classes.json": "f852f797b8f91757031db45572cd9d7550992940252b596d693ee848986e7bcd",
+    "labels_task.npy": "09ab2f51a9240ef623b9b384ce5fd6bc2124a23fd37bda5ec330cc0055e91d88",
+    "eligible": "2d318e75ac44a42aa26f9915ab7efdce984227c3015bc4bc2b16630d6a87cb43"
+  },
+  "base_sha256": {
+    "samples.jsonl": "8d566b861db24637eddbe309233c66d804ff69b566ea45b75fdc6d4721e784e7",
+    "texts.jsonl": "6f0ae486b63f592cb44a4afae6b08dbd0af883734c9e13e4c87d5b695579c895",
+    "labels.npy": "145ef6225308424f6271ecf1c9665a02b9bc97c8c95fdf69490db26a6afe2c22"
+  },
+  "outer_seed": 2024,
+  "inner_seed": 2025,
+  "plan_sha256": "5e4bda1b2faa13eb13f1a12bedf89cb6cb7ee8cbeb47dcb6e8a5a27244ee87ac",
+  "partition": "rarest positive, column tie break, Q10/G30/D60, same-image exact-label swaps",
+  "scoring": "v2 scopes; no model scores generated"
+}

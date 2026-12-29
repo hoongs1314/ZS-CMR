@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.runtime.config import MANIFEST_ID, PROTOCOL
 from evaluation.api import ROOT, fixed_split, sha, positions, write_json
 from evaluation.metrics.hashing import evaluate_direction_v11
 from evaluation.supplement import load_checks, evaluate_supplement
@@ -24,7 +25,22 @@ def load_codes(source, split, method):
             data = dict(z)
     result = {}
     signed = method in (*MSIH_METHODS, 'ZSDH_ACC')
-    for subset in ('query', 'gallery'):
+    if method in MSIH_METHODS:
+        if "fold" not in data or "dataset" not in data:
+            raise ValueError("缺少正式折身份")
+        from tools.runtime.config import split_dir
+        ds = str(data["dataset"])
+        _, expected = fixed_split(split_dir(ds), ds, int(data["fold"]))
+        if not np.array_equal(expected["unseen_columns"],split["unseen_columns"]) or not np.array_equal(expected["train"],split["train"]):
+            raise ValueError("编码与正式折身份不一致")
+        if str(data.get("manifest_id")) != MANIFEST_ID or str(data.get("stage")) != "formal":
+            raise ValueError(f"仅接受 {PROTOCOL} 正式码")
+        if str(data.get("protocol", PROTOCOL)) != PROTOCOL or int(data.get("seed", 2026)) != 2026:
+            raise ValueError("编码协议或种子不符")
+    subsets = ["query", "gallery"]
+    if "excluded_rows" in data:
+        subsets.append("excluded")
+    for subset in subsets:
         rows = np.asarray(data[subset + '_rows']).ravel()
         wanted = split[subset]
         if len(rows) != len(wanted) or len(np.unique(rows)) != len(rows):
@@ -54,21 +70,27 @@ def main():
     p.add_argument('--seed', type=int, required=True)
     p.add_argument('--device', default='cpu')
     a = p.parse_args()
+    if a.seed != 2026:
+        p.error("正式评分种子必须为 2026")
     torch.set_num_threads(2)
     torch.backends.cuda.matmul.allow_tf32 = False
     labels, split = fixed_split(a.splits, a.dataset, a.fold)
     codes = load_codes(a.source, split, a.method)
     bits = codes['query_image'].shape[1]
+    if PROTOCOL == "v2" and bits == 32 and 'excluded_image' not in codes:
+        raise ValueError("v2 补评需要 excluded 样本的独立编码")
     files = [a.source, a.splits / f'fold_{a.fold}.npz', a.splits / 'labels_task.npy', a.splits / 'classes.json',
              Path(__file__), ROOT / 'evaluation/metrics/hashing.py', ROOT / 'evaluation/supplement.py',
              ROOT / '零样本跨模态检索固定实验指导方案.md']
+    if PROTOCOL == "v1":
+        files.append(ROOT / "docs/configuration/protocol_v1.md")
     checks = None
     if bits == 32:
         checks, check_file = load_checks(a.dataset, a.fold, labels, split)
         files.append(check_file)
     hashes = {str(x): sha(x) for x in files}
     a.output.mkdir(parents=True, exist_ok=False)
-    record = dict(method=a.method, dataset=a.dataset, fold=a.fold, seed=a.seed, bits=bits, protocol='1.1.3',
+    record = dict(method=a.method, dataset=a.dataset, fold=a.fold, seed=a.seed, bits=bits, protocol=PROTOCOL, manifest_id=MANIFEST_ID,
                   representation='binary_hamming', ties='exact Hamming ties; expected AP',
                   input_sha256=hashes, complete=False, main_complete=False, directions={},
                   supplementary=dict(status='pending' if bits == 32 else 'not_required_at_this_code_length'))

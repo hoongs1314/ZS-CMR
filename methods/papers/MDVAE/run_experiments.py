@@ -1,4 +1,4 @@
-"""串行运行，有错误即停止；默认执行三数据集固定三折，每折 50 轮。"""
+"""串行运行，有错误即停止；默认执行三数据集固定 v2 全折，每折 50 轮。"""
 import argparse
 import csv
 import datetime
@@ -21,16 +21,17 @@ def main():
 		'--datasets', nargs = '+', choices = ['nuswide', 'coco2017', 'mirflickr'],
 		default = ['mirflickr', 'coco2017', 'nuswide']
 		)
-	p.add_argument('--folds', type = int, nargs = '+', choices = [1, 2, 3]);
+	p.add_argument('--folds', type = int, nargs = '+', choices=(1,2,3,4));
 	p.add_argument('--plan', action = 'store_true')
 	args = p.parse_args()
 	if args.features and len(args.datasets) > 1 and '{dataset}' not in args.features:
 		p.error('多数据集自定义特征路径必须包含 {dataset}')
 	epochs = args.epochs if args.epochs is not None else (50 if args.mode == 'full' else 1)
-	folds = args.folds if args.folds is not None else ([1] if args.mode == 'verify' else [1, 2, 3])
-	assert epochs > 0 and len(set(folds)) == len(folds) and len(set(args.datasets)) == len(args.datasets)
+	from tools.runtime.config import folds_for
+	folds = {ds:folds_for(ds,args.folds if args.folds else ([1] if args.mode=="verify" else None)) for ds in args.datasets}
+	assert epochs > 0 and len(set(args.datasets))==len(args.datasets)
 	plan = vars(args) | dict(
-		epochs = epochs, folds = folds, jobs = len(folds) * len(args.datasets), stage = 1, representation = 'continuous'
+		epochs = epochs, folds = folds, jobs = sum(map(len,folds.values())), stage = 1, representation = 'continuous'
 		)
 	if args.plan: print(json.dumps(plan, indent = 2));return
 	root = Path(__file__).resolve().parent;
@@ -48,7 +49,7 @@ def main():
 	env.update(OMP_NUM_THREADS = '2', OPENBLAS_NUM_THREADS = '2', MKL_NUM_THREADS = '2', PYTHONUNBUFFERED = '1')
 	records = []
 	for ds in args.datasets:
-		for fold in folds:
+		for fold in folds[ds]:
 			target = output / f'{ds}_fold{fold}'
 			commands = [
 				[
@@ -72,10 +73,10 @@ def main():
 					flush = True
 					)
 				if result.returncode: raise RuntimeError(f'{ds} fold{fold} {stage} failed; see {log}')
-			metrics = json.loads((target / 'continuous_v113/results.json').read_text());
+			metrics = json.loads((target / 'continuous_v2/results.json').read_text());
 			training = json.loads((target / 'training_report.json').read_text())
 			assert metrics['complete'] and training['complete']
-			assert training['train_samples'] == 5000 and training['query'] == 4000
+			assert training['train_samples'] == locked['datasets'][ds]['folds'][fold-1]['train'] and metrics['protocol']=='v2'
 			records.append(dict(dataset = ds, fold = fold, output = str(target), metrics = metrics, training = training))
 	for entry in locked['datasets'].values():
 		for filename, digest in entry['input_sha256'].items(): assert sha(filename) == digest, filename

@@ -22,7 +22,7 @@ from tools.experiments.pq.evaluate import evaluate_adc
 from tools.quantization import ProductQuantizer
 from tools.runtime.config import DATASETS, dataset_paths, settings
 
-SEED = 2024
+SEED = 2026
 PAIRED = "PuXIM-ML-hash-pq-paired"
 TEMPERATURE = .07
 DIRECTIONS = (("I2T", "image", "text"), ("T2I", "text", "image"))
@@ -138,7 +138,7 @@ def fit(head, train, labels, cfg, epochs, kd, out, device):
 def confirm_sources(args):
     root = args.paired.resolve()
     fold = root / args.dataset / f"fold{args.fold}"
-    source = fold / "seed2024"
+    source = fold / "seed2026"
     cfg = read(root / "config.json")
     original = read(source / "complete.json")
     selection = read(fold / "selection.json")
@@ -341,7 +341,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
-    parser.add_argument("--fold", type=int, choices=[1, 2, 3], required=True)
+    parser.add_argument("--fold", type=int, choices=[1,2,3,4], required=True)
     parser.add_argument("--paired", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")

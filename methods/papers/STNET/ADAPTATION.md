@@ -36,8 +36,8 @@ STNET。
 本目录是对比实验候选准备材料，不是基线模型，也尚未成为正式对比组。
 指南版本：1.1.3（2026-11-16）。仅本地代码准备，未安装依赖、未连接服务器执行写操作、未训练、未验证 GPU 环境。
 目标数据为 NUS-WIDE 21 类、COCO2017 80 类、MIRFlickr 24 类，复用固定三折原始行号。训练每折 5000
-个纯已见样本；不得将带未见标签的样本删标签后训练。seed 优先 2024。
-真实图文输入来自 processed/{dataset}_base_v1/samples.jsonl 和 texts.jsonl；固定划分来自 processed/{dataset}_gzsl_v2。COCO
+个纯已见样本；不得将带未见标签的样本删标签后训练。seed 优先 2026。
+真实图文输入来自 processed/{dataset}_base_v1/samples.jsonl 和 texts.jsonl；当前接入目标为 tools/data_access/gzsl_splits_v1/{dataset} 固定三折。COCO
 保持一图全部描述成组，最终文本聚合规则须在完整模型可运行后固定。NUS/MIR 使用实际用户标签文本，不以类别真值生成查询。
 不将现成 512D 全局特征替代原模型所需图像 patch 和文本 token。拟合提示、聚类、负例采样均限制在本折允许训练样本。
 阶段1保存独立图像/文本连续表示、全局 row_index 和模型；使用公共评价计算四口径双向

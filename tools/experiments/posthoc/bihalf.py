@@ -25,7 +25,7 @@ class BiHalfFunction(torch.autograd.Function):
 
 
 class BiHalfHash:
-	def __init__(self, bits, epochs = 100, batch_size = 32, lr = 1e-4, gamma = 6., seed = 2024):
+	def __init__(self, bits, epochs = 100, batch_size = 32, lr = 1e-4, gamma = 6., seed = 2026):
 		self.bits, self.epochs, self.batch_size = int(bits), int(epochs), int(batch_size)
 		self.lr, self.gamma, self.seed = float(lr), float(gamma), int(seed)
 		if self.epochs < 1 or self.batch_size < 8 or self.batch_size % 8 or self.lr <= 0:

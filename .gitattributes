@@ -1,1 +1,8 @@
 *.sh text eol=lf
+
+# 保留 v2 元数据字节签名和冻结数组
+tools/data_access/gzsl_splits_v2/** -text
+tools/data_access/gzsl_splits_v1/** -text
+
+# 逐折通知脚本与采集端按原始字节核对 SHA-256，跨平台保留发布文件换行。
+methods/ours/MSIH/emit_fold.py -text whitespace=cr-at-eol

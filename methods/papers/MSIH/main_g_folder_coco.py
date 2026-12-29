@@ -9,7 +9,7 @@ def parse_args():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("--device", default = "cuda:0", help = "当前进程可见 CUDA 设备，例如 cuda:0")
 	parser.add_argument("--cfg", default = "configs", type = str)
-	parser.add_argument("--SEED", default = 2024, type = int)
+	parser.add_argument("--SEED", default = 2026, type = int)
 	parser.add_argument("--ROOT", default = '', type = str)
 	parser.add_argument("--SHUFFLE", default = True, type = bool)
 	parser.add_argument("--EVAL_INTERVAL", default = 10, type = int)
@@ -77,7 +77,7 @@ def parse_args():
 def main(args):
 	# 作者训练器中的 .cuda() 沿用这里选择的物理设备。
 	torch.cuda.set_device(args.device)
-	set_seed(seed = 2024)
+	set_seed(seed = 2026)
 	# logger, stream_log, txt_log = get_logger()
 	if args.Trainer_Type == 'Trainer_g_folder':
 		trainer = importlib.import_module('.trainer_g_folder', package = 'trainer')

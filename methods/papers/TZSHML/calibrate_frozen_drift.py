@@ -33,7 +33,7 @@ def calibrate(training, output):
     if run['missing_rate'] != 0:
         raise ValueError('当前漂移校准仅支持完整标签的训练记录')
     splits, features = Path(run['splits']), Path(run['features'])
-    dataset = splits.name.removesuffix('_splits')
+    dataset = splits.name
     labels, split = fixed_split(splits, dataset, run['fold'])
     checks, check_file = load_checks(dataset, run['fold'], labels, split)
     with np.load(training / 'training_mask.npz') as mask:

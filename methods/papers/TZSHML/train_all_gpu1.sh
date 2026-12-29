@@ -1,28 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../../.."
+source config/env.sh
 PYTHON_BIN="${PYTHON_BIN:-python}"
-export OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
 batch="${1:-$(date +%Y%m%d_%H%M%S)}"
-mkdir -p "logs/$batch" "runs/$batch"
-"$PYTHON_BIN" -u prepare_existing_globals.py
-for bits in 8 16 32 64 128; do
- case "$bits" in 8|16) active=1;;32) active=2;;64) active=3;;128) active=6;;esac
- sparsity=$("$PYTHON_BIN" -c "print($active/$bits)")
- for ds in mirflickr coco2017 nuswide; do
-  for fold in 1 2 3; do
-   tag="${ds}_f${fold}_D${bits}_seed2024"
-   out="runs/$batch/$tag"
-   if [[ -f "$out/evaluation_v112/results.json" ]]; then
-    echo "REUSED verified $tag"
-    continue
-   fi
-   echo "START $tag $(date -Is)"
-   "$PYTHON_BIN" -u run_fixed_fold.py --splits "${ZS_CMR_DATA_ROOT:-$HOME/datasets}/processed/${ds}_splits" --features "${ZS_CMR_DATA_ROOT:-$HOME/datasets}/features/${ds}_tzshml" --attributes "attributes/${ds}_glove300.npz" --fold "$fold" --active-bits "$active" --sparsity "$sparsity" --seed 2024 --missing-rate 0 --output "$out" 2>&1 | tee "logs/$batch/${tag}_train.log"
-   "$PYTHON_BIN" -u evaluate_codes.py --run "$out" --device cuda:1 2>&1 | tee "logs/$batch/${tag}_evaluate.log"
-   echo "DONE $tag $(date -Is)"
+root=$("$PYTHON_BIN" -B -c 'from tools.runtime.config import settings; print(settings()["output"] / "TZSHML")')
+for ds in mirflickr coco2017 nuswide; do
+  folds=$("$PYTHON_BIN" -B -c "from tools.runtime.config import folds_for; print(*folds_for('$ds'))")
+  for fold in $folds; do
+    for bits in 16 32 64 128; do
+      out="$root/$batch/${ds}_f${fold}_D${bits}_seed2026"
+      "$PYTHON_BIN" -B methods/papers/TZSHML/run_experiment.py --mode train --dataset "$ds" --fold "$fold" --bits "$bits" --seed 2026 --device cuda:1 --output "$out"
+    done
   done
- done
 done
-"$PYTHON_BIN" summarize_runs.py --batch "runs/$batch"
-echo "ALL_COMPLETED $(date -Is)"
+"$PYTHON_BIN" -B -m methods.papers.TZSHML.summarize_runs --batch "$root/$batch"

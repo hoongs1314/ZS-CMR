@@ -122,6 +122,11 @@ def evaluate(query_codes, gallery_codes, ql, gl, seen, unseen, batch = 32):
 
 
 def main():
+	"""阻止旧实验诊断直接使用历史索引"""
+	raise SystemExit("仅留存旧协议实现。v2 正式码请使用 python -m tools.runtime.evaluate_hash")
+
+
+def _historical_main():
 	parser = argparse.ArgumentParser(description = __doc__)
 	parser.add_argument("--input", type = Path, default = Path("runs/full_experiment"))
 	parser.add_argument("--output", type = Path, default = Path("runs/author_metric_reeval"))

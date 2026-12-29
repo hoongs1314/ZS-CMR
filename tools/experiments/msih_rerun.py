@@ -1,4 +1,4 @@
-"""MSIH 按数据集重跑；验收三折五码长后可显式清理可再生头特征。"""
+"""MSIH 按数据集重跑；验收当前协议全折四码长后可显式清理可再生头特征。"""
 import argparse
 import json
 from pathlib import Path
@@ -7,13 +7,14 @@ import sys
 
 import numpy as np
 
+from tools.runtime.config import PROTOCOL, MANIFEST_ID
 from evaluation.api import fixed_split, sha, write_json
 from tools.experiments.posthoc.summarize import aggregate
-from tools.runtime.config import dataset_paths, settings
+from tools.runtime.config import dataset_paths, settings, folds_for
 from tools.runtime.evaluate_hash import load_codes
 
 DATASETS = ('mirflickr', 'coco2017', 'nuswide')
-BITS = (8, 16, 32, 64, 128)
+BITS = (16, 32, 64, 128)
 
 
 def read(path):
@@ -51,7 +52,8 @@ def verify_supplement(folder):
     require(report['complete'], '32 bit 补充评价未完成')
     for direction in ('I2T', 'T2I'):
         entries = report['directions'][direction]
-        values = [entries['pure_unseen_gallery'], entries['exclude_train_and_checks']]
+        names = ('pure_unseen_gallery', 'exclude_train_and_checks') if PROTOCOL == 'v1' else ('pure_unseen_gallery', 'pure_seen', 'extended')
+        values = [entries[name] for name in names]
         values += list(entries['per_unseen_class'].values())
         for item in values:
             if item['status'] == 'no_queries':
@@ -67,19 +69,20 @@ def verify_batch(dataset, batch):
     """复用真实结果的聚合实现；验收失败时保留全部输入缓存。"""
     import torch
     completion = read(batch / 'complete.json')
-    require(completion['complete'] and completion['count'] == 15, '本数据集十五次实验未完成')
+    require(completion['complete'] and completion['count'] == len(folds_for(dataset))*len(BITS), '本数据集全折实验未完成')
     records, signatures, diversity = [], {}, {}
-    for fold in (1, 2, 3):
+    for fold in folds_for(dataset):
         _, split = fixed_split(dataset_paths(dataset)['splits'], dataset, fold)
         for bits in BITS:
-            folder = batch / f'MSIH_{dataset}_f{fold}_s2024_b{bits}'
+            folder = batch / f'MSIH_{dataset}_f{fold}_s2026_b{bits}'
             require(read(folder / 'batch_complete.json')['complete'], '任务未完成')
             evaluation = folder / 'evaluation'
             result = read(evaluation / 'results.json')
             require(result['complete'] and result['main_complete'] and result['representation'] == 'binary_hamming',
                     '正式评价未完成')
+            require(result.get("protocol") == PROTOCOL and result.get("manifest_id", MANIFEST_ID) == MANIFEST_ID, "禁止复用旧评分")
             require((result['method'], result['dataset'], result['fold'], result['seed'], result['bits'])
-                    == ('MSIH', dataset, fold, 2024, bits), '结果身份不符')
+                    == ('MSIH', dataset, fold, 2026, bits), '结果身份不符')
             for name, digest in result['input_sha256'].items():
                 require(sha(Path(name)) == digest, '正式评价输入变化: ' + name)
             codes = load_codes(folder / 'training/hash_codes.npz', split, 'MSIH')
@@ -89,9 +92,9 @@ def verify_batch(dataset, batch):
             diversity[folder.name] = diagnostic
             for key, value in codes.items():
                 require(value.shape[1] == bits and diagnostic[key]['unique_codes'] > 1, '哈希码长错误或全部坍塌')
-            state = torch.load(folder / 'training/last.pt', map_location='cpu')
+            state = torch.load(folder / 'training/last.pt', map_location='cpu',weights_only=False)
             epochs = 100 if dataset == 'coco2017' else 10
-            require(state['epoch'] == epochs and state['fold'] == fold and state['seed'] == 2024,
+            require(state['epoch'] == epochs and state['fold'] == fold and state['seed'] == 2026,
                     '最终模型身份或轮数不符')
             history = [json.loads(line) for line in (folder / 'training/train.jsonl').read_text().splitlines()]
             require([r['epoch'] for r in history] == list(range(1, epochs + 1))
@@ -111,11 +114,11 @@ def verify_batch(dataset, batch):
             signatures[str(evaluation / 'results.json')] = sha(evaluation / 'results.json')
     # 与后置哈希共用先种子、后折等权汇总函数，仅将身份标为原生哈希。
     means = aggregate(records, methods=['MSIH'], datasets=[dataset], encoders=['native'],
-                      bits=list(BITS), seeds=[2024])
-    global_validation = verify_global(dataset)
-    summary = dict(complete=True, method='MSIH', dataset=dataset, runs=records, means=means,
+                      bits=list(BITS), seeds=[2026])
+    global_validation = verify_global(dataset) if dataset_paths(dataset)['global_features'].exists() else None
+    summary = dict(complete=True, protocol=PROTOCOL, manifest_id=MANIFEST_ID, method='MSIH', dataset=dataset, runs=records, means=means,
                    result_sha256=signatures, global_validation=global_validation,
-                   training_seeds=[2024], seed_standard_deviation=None, code_diagnostics=diversity)
+                   training_seeds=[2026], seed_standard_deviation=None, code_diagnostics=diversity)
     write_json(batch / 'summary.json', summary)
     return summary
 
@@ -158,12 +161,14 @@ def main():
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--cleanup-heads', action='store_true')
     args = parser.parse_args()
+    if PROTOCOL == 'v1' and args.cleanup_heads:
+        parser.error('v1 使用流式特征，不清理共用缓存')
     require(len(set(args.datasets)) == len(args.datasets) and len(set(args.gpus)) == len(args.gpus), '重复数据集或GPU')
     output = args.output.expanduser().resolve()
     commands = [[sys.executable, '-B', '-u', '-m', 'tools.experiments.batch_rerun', '--mode', 'run',
                  '--methods', 'MSIH', '--datasets', dataset, '--bits', *map(str, BITS),
                  '--gpus', *map(str, args.gpus), '--output', str(output / dataset)] for dataset in args.datasets]
-    plan = dict(datasets=args.datasets, runs=15 * len(args.datasets), commands=commands,
+    plan = dict(protocol=PROTOCOL, manifest_id=MANIFEST_ID, datasets=args.datasets, runs=sum(len(folds_for(ds))*len(BITS) for ds in args.datasets), commands=commands,
                 cleanup_heads=args.cleanup_heads, preserve='raw data, splits, global features, contracts, final models/codes/evaluation/logs')
     if not args.execute:
         print(json.dumps(plan, ensure_ascii=False, indent=2))

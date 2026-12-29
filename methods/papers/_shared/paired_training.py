@@ -1,4 +1,4 @@
-"""固定三折训练→全量连续编码→连续检索；每次单折，失败保留现场。"""
+"""固定 v2 全折训练→全量连续编码→连续检索；每次单折，失败保留现场。"""
 import argparse
 import faulthandler
 import json
@@ -72,7 +72,7 @@ def main(recovery=False):
 	p = argparse.ArgumentParser();
 	p.add_argument('--method', choices = ['DePro', 'PuXIM'], required = True);
 	p.add_argument('--dataset', choices = ['mirflickr', 'coco2017', 'nuswide'], required = True);
-	p.add_argument('--fold', type = int, choices = [1, 2, 3], required = True)
+	p.add_argument('--fold', type = int, choices=(1,2,3,4), required = True)
 	p.add_argument('--weights', type = Path, default = (settings()['clip']));
 	p.add_argument('--device', default = 'cuda:0');
 	p.add_argument('--output', type = Path, required = True);
@@ -99,7 +99,7 @@ def main(recovery=False):
 	a.output.mkdir(parents = True, exist_ok = a.resume)
 	cfg = {
 		'method': a.method + '-ML', 'dataset': a.dataset, 'fold': a.fold, 'seed': a.seed, 'epochs': epochs, 'lr': lr,
-		'weight_decay': decay, 'train_pairs': 5000, 'batch_pairs': batch, 'gradient_accumulation': accum,
+		'weight_decay': decay, 'train_pairs': len(corpus.train), 'batch_pairs': batch, 'gradient_accumulation': accum,
 		'effective_batch_pairs': batch * accum, 'device': a.device, 'smoke': a.smoke,
 		'precision': 'bf16 autocast; float32 master parameters',
 		'selection': 'fixed paper configuration; no final-query early stopping', 'guide_sha256': digest(guide),
@@ -135,7 +135,7 @@ def main(recovery=False):
 	for epoch in range(start_epoch, 1 if a.smoke else epochs):
 		model.train();
 		sums = { };
-		steps = 1 if a.smoke else math.ceil(5000 / batch)
+		steps = 1 if a.smoke else math.ceil(len(corpus.train) / batch)
 		for step in range(steps):
 			rows = training.sample_rows(corpus, rng)
 			image, tokens, labels = corpus.batch(rows, clip.tokenize, a.device, train = True, rng = rng)

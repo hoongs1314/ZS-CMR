@@ -1,0 +1,193 @@
+{
+  "columns": [
+    {
+      "column": 0,
+      "source_column": 1,
+      "name": "animal",
+      "v1_column": 0
+    },
+    {
+      "column": 1,
+      "source_column": 2,
+      "name": "beach",
+      "v1_column": 1
+    },
+    {
+      "column": 2,
+      "source_column": 8,
+      "name": "buildings",
+      "v1_column": 2
+    },
+    {
+      "column": 3,
+      "source_column": 13,
+      "name": "clouds",
+      "v1_column": 3
+    },
+    {
+      "column": 4,
+      "source_column": 24,
+      "name": "flowers",
+      "v1_column": 4
+    },
+    {
+      "column": 5,
+      "source_column": 30,
+      "name": "grass",
+      "v1_column": 5
+    },
+    {
+      "column": 6,
+      "source_column": 34,
+      "name": "lake",
+      "v1_column": 6
+    },
+    {
+      "column": 7,
+      "source_column": 39,
+      "name": "mountain",
+      "v1_column": 7
+    },
+    {
+      "column": 8,
+      "source_column": 41,
+      "name": "ocean",
+      "v1_column": 8
+    },
+    {
+      "column": 9,
+      "source_column": 42,
+      "name": "person",
+      "v1_column": 9
+    },
+    {
+      "column": 10,
+      "source_column": 44,
+      "name": "plants",
+      "v1_column": 10
+    },
+    {
+      "column": 11,
+      "source_column": 49,
+      "name": "reflection",
+      "v1_column": 11
+    },
+    {
+      "column": 12,
+      "source_column": 50,
+      "name": "road",
+      "v1_column": 12
+    },
+    {
+      "column": 13,
+      "source_column": 51,
+      "name": "rocks",
+      "v1_column": 13
+    },
+    {
+      "column": 14,
+      "source_column": 55,
+      "name": "sky",
+      "v1_column": 14
+    },
+    {
+      "column": 15,
+      "source_column": 56,
+      "name": "snow",
+      "v1_column": 15
+    },
+    {
+      "column": 16,
+      "source_column": 62,
+      "name": "sunset",
+      "v1_column": 16
+    },
+    {
+      "column": 17,
+      "source_column": 72,
+      "name": "tree",
+      "v1_column": 17
+    },
+    {
+      "column": 18,
+      "source_column": 74,
+      "name": "vehicle",
+      "v1_column": 18
+    },
+    {
+      "column": 19,
+      "source_column": 75,
+      "name": "water",
+      "v1_column": 19
+    },
+    {
+      "column": 20,
+      "source_column": 79,
+      "name": "window",
+      "v1_column": 20
+    }
+  ],
+  "groups": {
+    "A": [
+      "lake",
+      "reflection",
+      "sky",
+      "sunset",
+      "tree"
+    ],
+    "B": [
+      "buildings",
+      "clouds",
+      "grass",
+      "ocean",
+      "snow"
+    ],
+    "C": [
+      "flowers",
+      "person",
+      "road",
+      "rocks",
+      "vehicle"
+    ],
+    "D": [
+      "animal",
+      "beach",
+      "mountain",
+      "plants",
+      "water",
+      "window"
+    ]
+  },
+  "heldout": {
+    "A": [
+      "buildings",
+      "clouds",
+      "grass",
+      "ocean",
+      "snow"
+    ],
+    "B": [
+      "lake",
+      "reflection",
+      "sky",
+      "sunset",
+      "tree"
+    ],
+    "C": [
+      "animal",
+      "beach",
+      "mountain",
+      "plants",
+      "water",
+      "window"
+    ],
+    "D": [
+      "flowers",
+      "person",
+      "road",
+      "rocks",
+      "vehicle"
+    ]
+  },
+  "removed": []
+}

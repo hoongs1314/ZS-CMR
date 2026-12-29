@@ -16,7 +16,7 @@ from mtils.utils import calculate_top_map_cuda
 def parse_args():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("--cfg", default = "configs", type = str)
-	parser.add_argument("--SEED", default = 2024, type = int)
+	parser.add_argument("--SEED", default = 2026, type = int)
 	parser.add_argument("--ROOT", default = '', type = str)
 	parser.add_argument("--SHUFFLE", default = True, type = bool)
 	parser.add_argument("--EVAL_INTERVAL", default = 5, type = int)

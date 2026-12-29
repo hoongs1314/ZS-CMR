@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-TEXT_KINDS = { "mirflickr": "tags", "nuswide": "tags_1k", "coco": "caption" }
+TEXT_KINDS = { "mirflickr": "tags", "nuswide": "tags_1k", "coco": "caption", "coco2017": "caption" }
 
 
 def sha256(path):
@@ -42,90 +42,20 @@ def require(ok, message):
 def prepare_inputs(base, splits):
 	"""只接受既有划分，检查全局行号和任务标签，不重新分配类别。"""
 	meta = read_json(base / "metadata.json")
-	protocol = read_json(splits / "protocol.json")
 	dataset = meta["dataset"]
 	require(dataset in TEXT_KINDS, f"不支持的数据集: {dataset}")
-	require(protocol["dataset"] == dataset, "基础数据与划分的数据集不同")
-	require(protocol["text_kind"] == TEXT_KINDS[dataset], "文本种类与当前协议不符")
-	hashes = { }
-	for name, expected in protocol["sources_sha256"].items():
-		hashes[name] = sha256(base / name)
-		require(hashes[name] == expected, f"基础数据已改变，请重新生成划分: {name}")
-	classes = read_json(splits / "classes.json")
-	labels = np.load(splits / "labels_task.npy", mmap_mode = "r", allow_pickle = False)
-	raw_labels = np.load(base / "labels.npy", mmap_mode = "r", allow_pickle = False)
-	columns = [c["source_column"] for c in classes["columns"]]
-	require(labels.ndim == 2 and labels.shape[1] == len(columns), "任务标签维度错误")
-	require(np.array_equal(labels, raw_labels[:, columns]), "任务标签与原始标签不对应")
-	folds = { }
-	for n in range(1, 4):
-		with np.load(splits / f"fold_{n}.npz", allow_pickle = False) as f:
-			folds[n] = { k: f[k] for k in f.files }
-	eligible = np.sort(folds[1]["eligible"])
-	require(len(np.unique(eligible)) == len(eligible), "eligible 行号重复")
-	require(
-		len(eligible) > 0 and eligible.min() >= 0 and eligible.max() < len(labels),
-		"eligible 行号越界或为空"
-		)
-	for f in folds.values():
-		require(np.array_equal(eligible, np.sort(f["eligible"])), "三折 eligible 不一致")
-		for key in ("train", "query", "gallery"):
-			require(np.isin(f[key], eligible).all(), f"{key} 中存在未纳入提取的样本")
-		require(
-			not np.any(labels[f["train"]][:, f["unseen_columns"]]),
-			"训练样本包含未见类别"
-			)
-	with np.load(base / "subsets.npz", allow_pickle = False) as subsets:
-		require(
-			np.array_equal(eligible, np.sort(subsets[protocol["input_subset"]])),
-			"eligible 与基础数据子集不同"
-			)
-	wanted = set(eligible.tolist())
-	samples = { }
-	for count, item in enumerate(json_lines(base / "samples.jsonl")):
-		require(item["row_index"] == count, "samples.jsonl 全局行号不连续")
-		if count in wanted:
-			samples[count] = item
-	require(count + 1 == len(labels), "样本数与标签行数不同")
-	require(len(samples) == len(eligible), "缺少样本记录")
-	ids = { s["sample_id"] for s in samples.values() }
-	require(len(ids) == len(samples), "sample_id 重复")
-	texts = { sid: [] for sid in ids }
-	if dataset == "nuswide":
-		# 1k 标签矩阵和词表是结构化文本源，不依赖 raw_tags 日志。
-		vocabulary = read_json(base / "tag_vocabulary.json")
-		tags = np.load(base / "tags_1k.npy", mmap_mode = "r", allow_pickle = False)
-		require(
-			len(vocabulary) == 1000 and len(set(vocabulary)) == 1000 and
-			tags.shape == (len(labels), 1000), "NUS 1k 标签矩阵或词表格式错误"
-			)
-		for name in ("tags_1k.npy", "tag_vocabulary.json"):
-			hashes[name] = sha256(base / name)
-		for row, sample in samples.items():
-			values = tags[row]
-			require(np.isin(values, [0, 1]).all(), "NUS 1k 标签矩阵含非二值元素")
-			text = " ".join(vocabulary[j] for j in np.flatnonzero(values))
-			require(bool(text), f"空 1k 标签: {sample['sample_id']}")
-			text_ids = [t for t in sample["text_ids"] if t.endswith(":tags_1k")]
-			require(len(text_ids) == 1, "NUS 1k 文本引用不唯一")
-			texts[sample["sample_id"]].append(
-				{
-					"text_id": text_ids[0], "sample_id": sample["sample_id"],
-					"kind": "tags_1k", "text": text,
-				}
-			)
-	else:
-		for t in json_lines(base / "texts.jsonl"):
-			if t["sample_id"] in ids and t["kind"] == TEXT_KINDS[dataset]:
-				require(bool(t["text"].strip()), f"空文本: {t['text_id']}")
-				texts[t["sample_id"]].append(t)
-	for s in samples.values():
-		ts = texts[s["sample_id"]]
-		require(bool(ts), f"缺少指定种类文本: {s['sample_id']}")
-		require(len({ t["text_id"] for t in ts }) == len(ts), "重复 text_id")
-		require(all(t["text_id"] in s["text_ids"] for t in ts), "文本与样本引用不匹配")
-		if dataset != "coco":
-			require(len(ts) == 1, f"标签文本应当每图一条: {s['sample_id']}")
+	from tools.data_access.fixed_splits import validate_splits
+	from tools.data_access.fixed_splits import load_pairs
+	ds = "coco2017" if dataset=="coco" else dataset
+	labels, eligible, _ = validate_splits(splits, ds)
+	pairs = load_pairs(ds,base,eligible,splits.parent)
+	hashes = {name:sha256(base/name) for name in ("samples.jsonl","texts.jsonl","labels.npy")}
+	raw = np.load(base/"labels.npy",mmap_mode="r")
+	columns = [c["source_column"] for c in read_json(splits/"classes.json")["columns"]]
+	require(np.array_equal(labels,raw[:,columns]), "任务标签与原始标签不对应")
+	samples = {p["row_index"]:p for p in pairs}
+	texts = {p["sample_id"]:[dict(text_id=key,sample_id=p["sample_id"],kind=TEXT_KINDS[dataset],text=text)
+	         for key,text in zip(p["text_ids"],p["texts"])] for p in pairs}
 	return meta, labels, eligible, samples, texts, hashes
 
 

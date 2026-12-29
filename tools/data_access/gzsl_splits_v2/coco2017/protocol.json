@@ -1,0 +1,22 @@
+{
+  "version": "v2",
+  "dataset": "coco2017",
+  "title": "COCO2017",
+  "index_space": "global row_index, zero based",
+  "text_kind": "caption",
+  "source_sha256": {
+    "classes.json": "efcbb5c21741f5e7722efcdd012bd86f0ec66270ae98615db6c56f381123fc5b",
+    "labels_task.npy": "4061c93f8a660890db4a199c82467a59f25bb145d2f919d09ce9e7ee26cdd810",
+    "eligible": "fe3bd15a4673768edaad96c031a182427a8311a2393f09597ea876dbb10b4c84"
+  },
+  "base_sha256": {
+    "samples.jsonl": "b3956f2ebeab10cb9613ce510f511538fa49802d2fd5f544d61c4a74dec94d13",
+    "texts.jsonl": "6c12d902c566e54872458b623299b1c023f03e62eca0a0a2401eda5f74798173",
+    "labels.npy": "f48f528caab3352c4c838f6b6e95c0eba41b7b0c19edc037dde0c2180cb8ed40"
+  },
+  "outer_seed": 2024,
+  "inner_seed": 2025,
+  "plan_sha256": "5e4bda1b2faa13eb13f1a12bedf89cb6cb7ee8cbeb47dcb6e8a5a27244ee87ac",
+  "partition": "rarest positive, column tie break, Q10/G30/D60, same-image exact-label swaps",
+  "scoring": "v2 scopes; no model scores generated"
+}

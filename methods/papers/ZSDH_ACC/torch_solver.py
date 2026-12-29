@@ -9,7 +9,7 @@ def pinv(a):
     return (vh.T*inv)@u.T
 
 
-def fit(x1,x2,labels,attrs,bits,iterations=10,seed=2024,initial=None, gamma_w=1e4):
+def fit(x1,x2,labels,attrs,bits,iterations=10,seed=2026,initial=None, gamma_w=1e4):
     """输入样本为行，属性按训练侧类别为行；保留作者离散 B/B1 更新。"""
     x1,x2,labels,attrs=[x.to(dtype=torch.float64) for x in (x1,x2,labels,attrs)]
     n,d1=x1.shape;d2=x2.shape[1];dim=attrs.shape[1]
@@ -59,7 +59,7 @@ def fit(x1,x2,labels,attrs,bits,iterations=10,seed=2024,initial=None, gamma_w=1e
 
 class KernelMap:
     @classmethod
-    def fit(cls,train,seed=2024,anchors=300):
+    def fit(cls,train,seed=2026,anchors=300):
         obj=cls();obj.mean=train.mean(0)
         x=train-obj.mean
         rng=torch.Generator(device=train.device).manual_seed(seed)

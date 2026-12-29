@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 from .registry import PREPARATION, adapter
-from .config import DATASETS, dataset_paths, path, settings
+from .config import DATASETS, dataset_paths, path, settings, folds_for, PROTOCOL
 
 
 def digest(p):
@@ -55,25 +55,9 @@ def fetch(manifest):
 
 
 def install_splits(dataset):
-	c = settings();
-	d = dataset_paths(dataset)
+	"""使用固定发行包 无需复制或重新抽样"""
 	from tools.data_access.fixed_splits import validate_directory
-	target = d["splits"]
-	source = c["split_source"] / dataset
-	if target.exists():
-		validate_directory(dataset, target)
-	elif source.is_dir():
-		validate_directory(dataset, source)
-		shutil.copytree(source, target)
-	else:
-		subprocess.run(
-			[
-				sys.executable, "-B", "-m", "tools.data_access.make_fixed_splits",
-				"--input", str(d["base"]), "--output", str(target),
-				"--train-size", "5000", "--queries-per-pool", "2000", "--seed", "2024"
-			],
-			cwd = c["root"], check = True
-			)
+	validate_directory(dataset, dataset_paths(dataset)["splits"])
 
 
 def commands(stage, dataset, models):
@@ -106,13 +90,13 @@ def status(datasets):
 		d = dataset_paths(ds)
 		required = [
 			d["base"] / "report.json", d["splits"] / "classes.json", d["splits"] / "labels_task.npy",
-			*[d["splits"] / f"fold_{f}.npz" for f in (1, 2, 3)], c["clip"]
+			*[d["splits"] / f"fold_{f}.npz" for f in folds_for(ds)], c["clip"]
 		]
 		missing = [str(p) for p in required if not p.is_file()]
 		result[ds] = dict(
-			missing = missing, heads = (d["heads"] / "report.json").is_file(),
+			missing = missing, heads = (d["heads"] / "report.json").is_file() and (d["heads"] / "features").is_dir(),
 			global_features = (d["global_features"] / "report.json").is_file(),
-			inner_checks = all((c["checks"] / ds / f"fold_{f}.npz").is_file() for f in (1, 2, 3)), attributes = d["attributes"].is_file()
+			inner_checks = all((c["checks"] / ds / f"fold_{f}.npz").is_file() for f in folds_for(ds)), attributes = d["attributes"].is_file()
 			)
 	return result
 
@@ -141,9 +125,9 @@ def main(argv = None):
 	if a.stage == "fetch":
 		plan.update(manifest = str(a.manifest), files = resource_entries(a.manifest))
 	if a.stage == "splits":
-		plan.update(source = str(c["split_source"]), policy = "优先复用或导入；缺失时按固定参数重建并核对数组内容")
+		plan.update(source = str(c["split_source"]), policy = f"只允许签名匹配的 {PROTOCOL} 发行包")
 	if a.stage == "checks":
-		plan.update(source = str(c["root"] / "config/checks"), target = str(c["checks"]), policy = "恢复既有冻结名单；已有文件按内容核对，不重新抽样")
+		plan.update(source = str(c["split_source"]), target = str(c["checks"]), policy = f"只读校验 {PROTOCOL} 内层划分")
 	print(json.dumps(plan, ensure_ascii = False, indent = 2))
 	if not a.execute: return
 	if a.stage == "checks":

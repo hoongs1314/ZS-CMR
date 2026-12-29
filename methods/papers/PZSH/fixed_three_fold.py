@@ -1,4 +1,4 @@
-"""PZSH 原模型的固定三折 I2I 迁移编码与评价；不训练、不生成划分。"""
+"""PZSH 原模型的v2 固定划分 I2I 迁移编码与评价；不训练、不生成划分。"""
 import argparse
 import json
 import os
@@ -10,7 +10,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-from evaluation.evaluate_features import fixed_split, positions, sha, write_json
+from tools.runtime.config import folds_for
+from tools.data_access.fixed_splits import fixed_split
+from evaluation.feature_io import positions, sha, write_json
 from evaluation.metrics.hashing import evaluate_direction_v11
 
 DATASETS = ("nuswide", "coco2017", "mirflickr")
@@ -19,12 +21,12 @@ FIELDS = ("map_all", "p50", "map50")
 
 def splits_for(path, dataset):
 	guide = ROOT / "零样本跨模态检索固定实验指导方案.md"
-	if "版本：1.1.3" not in guide.read_text(encoding = "utf-8"):
+	if "当前协议 v2" not in guide.read_text(encoding = "utf-8"):
 		raise ValueError("实验指南已更新，请重新核对适配")
-	result = [fixed_split(path, dataset, fold) for fold in (1, 2, 3)]
+	result = [fixed_split(path, dataset, fold) for fold in folds_for(dataset)]
 	eligible = result[0][1]["eligible"]
 	if not all(np.array_equal(np.sort(s["eligible"]), np.sort(eligible)) for _, s in result):
-		raise ValueError("三折可用样本不一致")
+		raise ValueError("各折可用样本不一致")
 	return result
 
 
@@ -79,11 +81,11 @@ def evaluate(args):
 		ROOT / "evaluation/evaluate_features.py", ROOT / "零样本跨模态检索固定实验指导方案.md",
 		args.splits / "labels_task.npy", args.splits / "classes.json"
 	]
-	files += [args.splits / f"fold_{f}.npz" for f in (1, 2, 3)]
+	files += [args.splits / f"fold_{f}.npz" for f in folds_for(args.dataset)]
 	hashes = { str(p): sha(p) for p in files }
 	result = dict(
-		method = "PZSH", task = "I2I", identity = "fixed-model three-fold transfer evaluation",
-		dataset = args.dataset, bits = codes.shape[1], protocol = "1.1.3",
+		method = "PZSH", task = "I2I", identity = "fixed-model v2 transfer evaluation",
+		dataset = args.dataset, bits = codes.shape[1], protocol = "v2",
 		device = args.device, provenance = metadata, input_sha256 = hashes,
 		training_overlap = "not audited; seen/unseen refer to target test partitions",
 		complete = False, folds = { }
@@ -106,7 +108,7 @@ def evaluate(args):
 		print(f"Completed fold {fold}: I2I", flush = True)
 	if any(sha(p) != digest for p, digest in hashes.items()):
 		raise ValueError("评价期间输入文件发生变化")
-	result.update(complete = True, mean_three_folds = summary(list(result["folds"].values())))
+	result.update(complete = True, mean_folds = summary(list(result["folds"].values())))
 	write_json(args.output / "results.json", result)
 
 

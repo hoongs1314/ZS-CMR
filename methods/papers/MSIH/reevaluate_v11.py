@@ -22,6 +22,11 @@ def sha(path):
 
 
 def main():
+	"""阻止旧实验诊断直接使用历史索引"""
+	raise SystemExit("仅留存旧协议实现。v2 正式码请使用 python -m tools.runtime.evaluate_hash")
+
+
+def _historical_main():
 	p = argparse.ArgumentParser();
 	p.add_argument('--plan', required = True);
 	p.add_argument('--output', required = True)

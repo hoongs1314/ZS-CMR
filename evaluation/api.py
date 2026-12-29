@@ -1,11 +1,12 @@
 import time
 from pathlib import Path
 import numpy as np
+from tools.runtime.config import MANIFEST_ID, PROTOCOL
 from evaluation.metrics.continuous import evaluate_cosine
 from evaluation.supplement import load_checks, evaluate_supplement
 from evaluation.feature_io import ROOT, DATASETS, fixed_split, load_features, normalize, positions, sha, write_json
 
-def evaluate_run(source, splits, dataset, fold, method, output, device = 'cuda:0', seed = 2024, provenance = None):
+def evaluate_run(source, splits, dataset, fold, method, output, device = 'cuda:0', seed = 2026, provenance = None):
 	import torch
 
 	torch.set_num_threads(2);
@@ -22,11 +23,13 @@ def evaluate_run(source, splits, dataset, fold, method, output, device = 'cuda:0
 		Path(splits) / f'fold_{fold}.npz', Path(splits) / 'labels_task.npy', Path(splits) / 'classes.json', guide,
 		checks_file, ROOT / "evaluation/supplement.py", Path(__file__), ROOT / "evaluation/feature_io.py", ROOT / 'evaluation/metrics/continuous.py', ROOT / 'evaluation/metrics/hashing.py'
 	]
+	if PROTOCOL == "v1":
+		files.append(ROOT / "docs/configuration/protocol_v1.md")
 	started = time.time();
 	output.mkdir(parents = True)
 	result = dict(
 		method = method, dataset = dataset, fold = fold, seed = seed, stage = 1, representation = 'continuous_cosine',
-		feature_dimension = features['query_image'].shape[1], protocol = '1.1.3', device = device,
+		feature_dimension = features['query_image'].shape[1], protocol = PROTOCOL, manifest_id=MANIFEST_ID, device = device,
 		normalization = 'L2 per vector; no fitted statistics', ties = 'exact equal scores; expected AP',
 		source = str(Path(source).resolve()), input_sha256 = { str(p): sha(p) for p in files },
 		provenance = provenance, complete = False, directions = { }

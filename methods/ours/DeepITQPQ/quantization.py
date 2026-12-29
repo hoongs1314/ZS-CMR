@@ -6,7 +6,7 @@ from torch import nn
 
 from tools.experiments.posthoc.itq import ITQHash
 
-BITS = (8, 16, 32, 64, 128)
+BITS = (16, 32, 64, 128)
 ITQ_STEPS = 10
 KMEANS_STEPS = 10
 

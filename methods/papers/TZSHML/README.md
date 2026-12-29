@@ -13,7 +13,7 @@ Recognition 155 (2024), 110717。
 当前单实验入口使用 `torch_solver.py`：PyTorch 双精度交替求解、聚类、缺失标签恢复及编码；核预处理与文件 IO 继续复用 NumPy/SciPy。`tzshml.py` 保留原 NumPy 数值参考及参数/文件 IO。当前环境见 [ENVIRONMENT.md](ENVIRONMENT.md)。
 
 `python tools/validation/validate_pytorch_ports.py` 验证相同初值下三轮求解状态、缺标签恢复、编码及保存加载；真实训练与指标需另行运行。缺标签恢复使用带残差检查的谱分解 Sylvester 求解器，当前固定方案 `missing_rate=0`。以下 2026-11-09 验证为迁移前历史记录。
-2026-11-09 本地 13 项测试通过，包括独立密集矩阵公式对照、恢复标签目标的优化器对照、两阶段合成数据流程、模型保存加载、真实九折索引检查、共同评价的
+2026-11-09 本地 13 项测试通过，包括独立密集矩阵公式对照、恢复标签目标的优化器对照、两阶段合成数据流程、模型保存加载、当时旧版九折索引检查、共同评价的
 CPU 执行与候选顺序不变性。
 
 尚未在真实图文特征上完成训练，尚未运行服务器 CUDA，尚未与 MATLAB/Octave 在相同中间状态下逐值对照。合成测试只验证实现，不生成论文实验成绩。
@@ -44,7 +44,7 @@ D=8/16/32/64/128，r=1/1/2/3/6，sf=r/D。
 
 ## 冻结漂移校准对照
 
-`calibrate_frozen_drift.py` 单独处理完整标签训练得到的权重。它保持各模态核映射、投影和训练潜表示 V，按推理形式 `XP - t` 在本折 5000 个正式训练样本上求解漂移 `t = mean(XP - V)`。该方案同时最小化两模态对 V 的平方误差及图文预测间平方差关于漂移的部分。它是本项目新增的编码校准变体，原始训练、评价入口及结果继续使用作者公式。
+`calibrate_frozen_drift.py` 单独处理完整标签训练得到的权重。它保持各模态核映射、投影和训练潜表示 V，按推理形式 `XP - t` 在本折全部正式训练样本上求解漂移 `t = mean(XP - V)`。该方案同时最小化两模态对 V 的平方误差及图文预测间平方差关于漂移的部分。它是本项目新增的编码校准变体，原始训练、评价入口及结果继续使用作者公式。
 
 从项目根目录运行，`--training` 指向原折的 training 目录，`--output` 指向独立的新文件；父目录需已存在。
 
@@ -95,32 +95,15 @@ restored = TZSHML.load("model.npz")
 ```
 
 fit 的 missing_image、missing_text、missing_labels 接收另一个仅来自允许训练池的缺失标签组，训练顺序为完整组后接缺失组。
-原始特征接入固定三折入口时，会先完成 RBF 核映射；直接调用核心 API 则由调用方提供核化特征。
+原始特征接入 v1 固定划分入口时，会先完成 RBF 核映射；直接调用核心 API 则由调用方提供核化特征。
 
 ## 固定数据接口
 
-固定数据目录包含 classes.json、labels_task.npy、fold_1/2/3.npz；三折使用
-train/query/gallery/eligible/seen_columns/unseen_columns。
-原始全局行号不是筛选后的连续下标：
-NUS-WIDE labels_task 为 269648 行、eligible 为 190421 行；COCO2017 为 123287/122218；MIRFlickr 为 25000/22483。
-pack_features.py 保留并排序真实 row_index，run_fixed_fold.py 使用映射读取，输出依旧保存原全局行号。
-
-新全局缓存包含 image.npy、text.npy、row_index.npy、manifest.json；manifest 包含 complete 与三个数组的 SHA-256。
-类别文件为 NPZ，包含 embeddings[C,D]、class_names[C]，类别名须逐项匹配 classes.json 中 columns 的顺序。
-
-下列为部署后命令示例，新的 global512 与 attributes 路径需先由工具生成；本轮未在服务器运行：
+公共入口使用仓库内的 v1 固定三折、`{dataset}_tzshml` 特征和按 v1 类别名对齐的属性。只在当折 train 拟合，候选库保留训练样本。运行前核对特征及属性。独立的 v2 评分和汇总脚本不用于当前实验。
 
 ```bash
-cd ~/codes/ZS-CMR/TZSHML
-python pack_features.py --source ~/datasets/features/nuswide_clip_heads --splits ~/datasets/processed/nuswide_splits --output ~/datasets/features/nuswide_tzshml
-python build_attributes.py --classes ~/datasets/processed/nuswide_splits/classes.json --vectors ~/datasets/semantic/glove.6B.300d.txt --output ~/datasets/semantic/nuswide_glove300.npz
-python run_fixed_fold.py --splits ~/datasets/processed/nuswide_splits --features ~/datasets/features/nuswide_tzshml --attributes ~/datasets/semantic/nuswide_glove300.npz --fold 1 --active-bits 2 --sparsity 0.0625 --missing-rate 0 --seed 2024 --output ~/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide_f1_D32_r2_seed2024
-python evaluate_codes.py --run ~/codes/ZS-CMR/methods/papers/TZSHML/runs/nuswide_f1_D32_r2_seed2024 --device cuda:1
+python -B methods/papers/TZSHML/run_experiment.py --mode plan --dataset mirflickr --fold 3 --bits 32
 ```
-
-类别词向量位置是规划路径，尚未核实资源存在；缺词用 --aliases 显式给出经核对的类别到词列表映射。
-指南位于仓库根目录，运行记录保存指南文件的内容哈希。
-代码、输入准备、日志、输出全部保持在已授权的 /home/gmn/codes 与 ~/datasets 范围内。
 
 ## 结果
 

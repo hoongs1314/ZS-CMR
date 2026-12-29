@@ -15,14 +15,13 @@ models.py/config.py/main_sketch.py/dataloader.py/utils.py/readme.md，按论文�
 
 ## 数据、权重及约定
 
-| 数据集       |     样本 | 类别 | 每折训练 |   查询 |  完整检索库 |
-|-----------|-------:|---:|-----:|-----:|-------:|
-| NUS-WIDE  | 190421 | 21 | 5000 | 4000 | 186421 |
-| COCO2017  | 122218 | 80 | 5000 | 4000 | 118218 |
-| MIRFlickr |  22483 | 24 | 5000 | 4000 |  18483 |
+| 数据集 | 类别 | 有效图文对 | 每折训练 | 每折查询 | 每折候选库 |
+|---|---:|---:|---:|---:|---:|
+| NUS-WIDE | 21 | 190421 | 5000 | 4000 | 186421 |
+| COCO2017 | 80 | 122218 | 5000 | 4000 | 118218 |
+| MIRFlickr | 24 | 22483 | 5000 | 4000 | 18483 |
 
-固定索引：`~/datasets/processed/{dataset}_splits/`。图文全局特征：`~/datasets/processed/{dataset}_clip_global/` 中的
-`image.npy`、`text.npy`、`row_indices.npy`、`labels.npy`、`samples.jsonl`。标识为 `nuswide/coco2017/mirflickr`。
+正式划分位于仓库的 `tools/data_access/gzsl_splits_v1/{dataset}`。冻结特征使用 `processed/{dataset}_clip_global`，以全局行号对齐。
 
 复用冻结 OpenAI CLIP ViT-B/16 原始 512 维输出，COCO 全部 caption 已分别编码取均值；训练前不额外归一化、不用查询/图库拟合变换。检索时只将模型输出做
 L2 归一化以计算余弦相似度。
@@ -31,31 +30,29 @@ L2 归一化以计算余弦相似度。
 `5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f`。本次核对实文件哈希，不重复下载或提取。MDVAE
 不依赖类别词向量、伪图、扩散模型或额外任务预训练权重；MDVAE 网络从头训练，每次保存 `model.pt`。
 
-`expected_splits.json`
-来自本地冻结基准，按数组内容核验服务器全部九折，并核验类别映射、完整标签、样本ID与行号对应、原特征签名、有限值、训练/查询隔离。三折不继承模型；训练只能访问5000个纯已见样本，查询和含未见样本不参与拟合或选模型。图库包含训练样本，排除所有查询。
+每折用固定的 5000 条纯已见样本训练。候选库保留训练样本并排除当折查询。
 
 ## 接入与论文对应
 
 详见 `PAPER_MAPPING.md`。保留两个 DVAE、一个 FVAE、语义分布对齐与
 CICR。分类仍使用交叉熵：以每个真实训练图像作锚点，从其正标签随机抽一个类，再从该训练类池随机取文本，监督类别为抽中的共享类；所有多标签仍完整保存供后续采样和评价，没有
-`argmax` 永久单标签化。一次 epoch 恰好遍历5000个图像锚点，配对文本允许重复。这是由单标签同类配对向多标签的显式适配。
+`argmax` 永久单标签化。一次 epoch 恰好遍历本折所有训练图像锚点，配对文本允许重复。这是由单标签同类配对向多标签的显式适配。
 
 主输出为64维连续 invariant 均值，不拼接specific特征。旧 --hash-bits、RH生成、分域重评、多码长汇总及绑定旧RH输出的验收脚本已移除。
 
 ## 当前命令
 
-从仓库根目录启动三数据集九折正式训练。每折使用适配方案的 50 轮，来源见 PAPER_MAPPING.md。
+从仓库根目录使用公共单次入口。三个数据集各 3 折，每折使用适配方案的 50 轮，来源见 PAPER_MAPPING.md。下例只生成计划，正式训练时将 plan 改为 train。独立脚本 run_experiments.py 保留作 v2 参考。
 
 ~~~bash
-python -B methods/papers/MDVAE/run_experiments.py --mode full --epochs 50 --datasets mirflickr coco2017 nuswide --folds 1 2 3 --device cuda:0
+python -B methods/papers/MDVAE/run_experiment.py --mode plan --epochs 50 --dataset mirflickr --fold 1 --device cuda:0
 ~~~
 
-已有连续特征直接用 evaluate_gzsl.py --run /path/to/run --device cuda:1 评价，输出新的
-continuous_v113/；批量重评见 [连续实验入口](../../../tools/experiments/continuous/README.md)。
+已有输出按[公共评价](../../../evaluation/README.md)进行单次重评。
 
 ## 产物与评价
 
-新运行在本目录 outputs/ 下创建独立批次，日志保存在批次 logs/。每折保存 model.pt、embeddings.npz、训练报告和配置；共同评分器产生四口径
+新运行默认在 runs/v1/MDVAE 下创建独立目录。每折保存 model.pt、embeddings.npz、训练报告和配置；共同评分器产生四口径
 mAP@ALL、P@50、mAP@50与逐查询数组，按精确同分的排列期望处理并列。
 
 阶段1不区分bit数；阶段2复用相同模型及连续特征，见 [后置哈希接入方案](../../../tools/experiments/posthoc/README.md)
@@ -67,10 +64,10 @@ mAP@ALL、P@50、mAP@50与逐查询数组，按精确同分的排列期望处理
 ViT-L/14（768维），同一权重同时提供图像和文本编码器。L/14 是更大规模的 CLIP 变体，不标称最新模型。
 
 `--features` 切换独立特征目录；省略时仍使用 `{dataset}_clip_global`。加载器读取真实输入维度，训练及检查点恢复使用相同维度，配置保存特征来源与报告签名。两个
-DVAE、FVAE、CICR、分类损失及固定三折保持原样；输入重构维度随特征变化，不截断或补零。更换输入后须重新训练 MDVAE，不能直接套用旧
+DVAE、FVAE、CICR、分类损失及 v1 固定划分保持原样；输入重构维度随特征变化，不截断或补零。更换输入后须重新训练 MDVAE，不能直接套用旧
 B/16 训练权重。
 
-提取器复用公共样本、文本处理与固定三折核验。COCO 每条 caption 单独编码后取原始向量均值；不增加 L2
+提取器复用公共样本、文本处理与 v1 固定划分核验。COCO 每条 caption 单独编码后取原始向量均值；不增加 L2
 归一化。输出保留行号、完整标签、样本ID、截断文本ID、权重和数据签名。中断或 `--limit` 得到的未完整缓存不能进入正式训练。新输出目录必须不存在，历史缓存不覆盖。
 
 以下命令从仓库根目录执行，需已准备指定的本地官方权重；提取器不会下载模型：

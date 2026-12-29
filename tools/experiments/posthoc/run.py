@@ -1,5 +1,6 @@
 """共享后置哈希入口：默认生成计划，--execute后拟合并用公共汉明评分器评价。"""
 import argparse
+from tools.runtime.config import folds_for, PROTOCOL, MANIFEST_ID
 import csv
 import json
 import time
@@ -50,11 +51,11 @@ def select_jobs(manifest, methods, datasets, folds):
 	if not manifest.get('complete'):
 		raise ValueError('阶段1来源清单未完成审核')
 	jobs = [j for j in manifest['jobs'] if (not methods or j['method'] in methods)
-					and (not datasets or j['dataset'] in datasets) and j['fold'] in folds]
+					and (not datasets or j['dataset'] in datasets) and j['fold'] in folds_for(j['dataset'],folds)]
 	if not jobs:
 		raise ValueError('没有匹配的阶段1来源')
 	expected = { (m, d, f) for m in (methods or sorted({ j['method'] for j in jobs }))
-							 for d in (datasets or sorted({ j['dataset'] for j in jobs })) for f in folds }
+							 for d in (datasets or sorted({ j['dataset'] for j in jobs })) for f in folds_for(d,folds) }
 	actual = [(j['method'], j['dataset'], j['fold']) for j in jobs]
 	if len(set(actual)) != len(actual) or set(actual) != expected:
 		raise ValueError('来源清单有重复或缺少请求的模型/数据集/折组合')
@@ -64,9 +65,9 @@ def select_jobs(manifest, methods, datasets, folds):
 def continuous_reference(job, folder, files):
 	path = folder / f"{job['method']}_{job['dataset']}_fold{job['fold']}" / 'results.json'
 	result = json.loads(path.read_text(encoding = 'utf-8'))
-	if not result.get('complete') or result.get('stage') != 1 or result.get('protocol') != '1.1.3':
+	if not result.get('complete') or result.get('stage') != 1 or result.get('protocol') != PROTOCOL or result.get('manifest_id') != MANIFEST_ID:
 		raise ValueError('需要已完成的同协议阶段1连续结果')
-	for key in ['method', 'dataset', 'fold']:
+	for key in ['method', 'dataset', 'fold', 'seed']:
 		if result[key] != job[key]:
 			raise ValueError('阶段1结果身份不匹配')
 	# 绑定阶段1使用过的特征、标签及索引，禁止将后来改动的划分当作同一次实验。
@@ -80,7 +81,7 @@ def continuous_reference(job, folder, files):
 def summary(output, results, expected, pilot):
 	write_json(
 		output / 'results.json', dict(
-			stage = 2, pilot = pilot, complete = len(results) == expected,
+			protocol = PROTOCOL, manifest_id = MANIFEST_ID, stage = 2, pilot = pilot, complete = len(results) == expected,
 			completed = len(results), expected = expected, runs = results
 			)
 		)
@@ -112,7 +113,7 @@ def run_one(job, labels, split, features, fit, encoder, bits, args, signatures):
 	model = cls(bits, **kwargs)
 	result = dict(
 		method = job['method'], dataset = job['dataset'], fold = job['fold'], encoder = encoder, bits = bits,
-		seed = args.seed, stage = 2, pilot = args.pilot, protocol = '1.1.3', complete = False,
+		seed = args.seed, stage = 2, pilot = args.pilot, protocol = PROTOCOL, manifest_id = MANIFEST_ID, complete = False,
 		source = job['source'], stage1_manifest = str(args.manifest.resolve()), stage1_provenance = job,
 		feature_dimension = image.shape[1], fit_pairs = len(rows), query_count = len(split['query']),
 		gallery_count = len(split['gallery']), normalization = 'L2 per vector; same as stage1',
@@ -152,7 +153,7 @@ def run_one(job, labels, split, features, fit, encoder, bits, args, signatures):
 	if encoder == 'sh':
 		result['outside_training_box'] = { key: model.outside_fraction(x) for key, x in features.items() }
 	np.savez_compressed(
-		out / 'codes_packed.npz', bits = bits, query_rows = split['query'], gallery_rows = split['gallery'],
+		out / 'codes_packed.npz', bits = bits, query_rows = split['query'], gallery_rows = split['gallery'], train_rows=split['train'], **({'excluded_rows': split['excluded']} if 'excluded' in split else {}),
 		**{ key: pack(code) for key, code in codes.items() }
 		)
 	result['storage_bytes'] = dict(
@@ -200,11 +201,11 @@ def main():
 	p.add_argument('--stage1-results', type = Path, help = '默认与manifest同目录；用于校验阶段1原始索引签名')
 	p.add_argument('--methods', nargs = '+');
 	p.add_argument('--datasets', nargs = '+')
-	p.add_argument('--folds', type = int, nargs = '+', choices = [1, 2, 3], default = [1, 2, 3])
+	p.add_argument('--folds', type = int, nargs = '+', choices=(1,2,3,4), default=None)
 	p.add_argument('--encoders', nargs = '+', choices = ENCODERS, default = ['itq'])
-	p.add_argument('--bits', type = int, nargs = '+', choices = [8, 16, 32, 64, 128], default = None)
+	p.add_argument('--bits', type = int, nargs = '+', choices = [16, 32, 64, 128], default = None)
 	p.add_argument('--device', default = 'cuda:0')
-	p.add_argument('--seed', type = int, default = 2024)
+	p.add_argument('--seed', type = int, default = 2026)
 	p.add_argument('--epochs', type = int, default = 100);
 	p.add_argument('--batch-size', type = int, default = 32)
 	p.add_argument('--lr', type = float, default = 1e-4);
@@ -217,6 +218,8 @@ def main():
 	p.add_argument('--fit-limit', type = int)
 	p.add_argument('--execute', action = 'store_true')
 	args = p.parse_args()
+	if args.seed != 2026:
+		p.error("后置拟合种子必须为 2026")
 	if args.fit_limit is not None and not args.pilot:
 		p.error('--fit-limit必须显式带--pilot，以免混入完整训练结果')
 	if args.output.exists():
@@ -228,7 +231,7 @@ def main():
 	jobs = select_jobs(manifest, args.methods, args.datasets, args.folds)
 	explicit_bits = args.bits is not None
 	if not explicit_bits:
-		args.bits = [8, 16, 32, 64, 128]
+		args.bits = [16, 32, 64, 128]
 	expected = len(jobs) * len(args.encoders) * len(args.bits)
 	unsupported = unsupported_jobs(jobs, args.encoders, args.bits)
 	if not explicit_bits:

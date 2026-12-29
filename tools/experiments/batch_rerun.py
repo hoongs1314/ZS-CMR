@@ -1,5 +1,6 @@
 """3090 双卡重跑：先检查，再按模型顺序派发独立实验；不覆盖旧输出。"""
 import argparse
+from tools.runtime.config import folds_for, PROTOCOL, MANIFEST_ID, manifest_id
 import concurrent.futures
 import hashlib
 import json
@@ -61,18 +62,21 @@ def run_worker(job):
         subprocess.run([sys.executable, '-B', '-u', '-m', 'tools.experiments.posthoc.run', '--manifest', str(manifest), '--output', str(out / 'itq'), '--folds', str(job['fold']), '--encoders', 'itq', '--bits', *map(str, bits), '--seed', str(job['seed']), '--device', 'cuda:0', '--execute'], check=True)
         if not json.loads((out / 'itq/results.json').read_text())['complete']:
             raise ValueError('ITQ 阶段尚未完成')
+    if result.get('protocol') != PROTOCOL or result.get('manifest_id') != MANIFEST_ID:
+        raise ValueError('批次产物的协议或发行签名不符')
     write(out / 'batch_complete.json', dict(complete=True, job=job))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--protocol', choices=('v1','v2'), default=PROTOCOL)
     p.add_argument('--worker', type=Path, help=argparse.SUPPRESS)
     p.add_argument('--mode', choices=['plan', 'check', 'run'], default='plan')
     p.add_argument('--output', type=Path)
     p.add_argument('--methods', nargs='+', choices=METHODS, default=list(METHODS))
     p.add_argument('--datasets', nargs='+', choices=DATASETS, default=['mirflickr', 'coco2017', 'nuswide'])
-    p.add_argument('--folds', nargs='+', type=int, choices=[1, 2, 3], default=[1, 2, 3])
-    p.add_argument('--bits', nargs='+', type=int, choices=[8, 16, 32, 64, 128], default=[8, 16, 32, 64, 128])
+    p.add_argument('--folds', nargs='+', type=int, choices=(1,2,3,4), default=None)
+    p.add_argument('--bits', nargs='+', type=int, choices=[16, 32, 64, 128], default=[16, 32, 64, 128])
     p.add_argument('--gpus', nargs='+', type=int, choices=[0, 1], default=[0, 1])
     a = p.parse_args()
     if a.worker:
@@ -82,28 +86,30 @@ def main():
         p.error('--output 必须指定新的独立目录')
     for name in ('methods', 'datasets', 'folds', 'bits', 'gpus'):
         values = getattr(a, name)
-        if len(values) != len(set(values)):
+        if values is not None and len(values) != len(set(values)):
             p.error(name + ' 有重复项')
     output = a.output.expanduser().resolve()
     jobs, errors = [], set()
     for method in a.methods:
         for ds in a.datasets:
-            for fold in a.folds:
+            for fold in folds_for(ds, a.folds, protocol=a.protocol):
                 for bits in (a.bits if method == 'MSIH' else [None]):
-                    name = f'{method}_{ds}_f{fold}_s2024' + (f'_b{bits}' if bits else '')
+                    name = f'{method}_{ds}_f{fold}_s2026' + (f'_b{bits}' if bits else '')
                     dest = output / name
-                    argv = ['--mode', 'train', '--dataset', ds, '--fold', str(fold), '--seed', '2024', '--device', 'cuda:0', '--output', str(dest)]
+                    argv = ['--protocol', a.protocol, '--mode', 'train', '--dataset', ds, '--fold', str(fold), '--seed', '2026', '--device', 'cuda:0', '--output', str(dest)]
                     if bits: argv += ['--bits', str(bits)]
                     plan = make_plan(method, parser(method).parse_args(argv))
                     errors.update(check(plan))
-                    jobs.append(dict(id=name, method=method, dataset=ds, fold=fold, seed=2024, bits=bits, posthoc_bits=a.bits, args=argv, output=str(dest), plan=plan))
-    report = dict(status='blocked' if errors else 'resources_present', jobs=jobs, resource_errors=sorted(errors), gpus=a.gpus)
+                    jobs.append(dict(id=name, method=method, dataset=ds, fold=fold, seed=2026, bits=bits, posthoc_bits=a.bits, args=argv, output=str(dest), plan=plan))
+    report = dict(protocol=a.protocol, manifest_id=manifest_id(a.protocol), status='blocked' if errors else 'resources_present', jobs=jobs, resource_errors=sorted(errors), gpus=a.gpus)
+    if a.mode in ('check', 'run') and not errors:
+        from tools.data_access.fixed_splits import validate_splits
+        for ds in a.datasets:
+            validate_splits(dataset_paths(ds, protocol=a.protocol)['splits'], ds, protocol=a.protocol)
     if a.mode != 'run' or errors:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         if errors and a.mode != 'plan': raise SystemExit(2)
         return
-    from tools.data_access.fixed_splits import validate_splits
-    for ds in a.datasets: validate_splits(dataset_paths(ds)['splits'], ds)
     # 仅当前进程拥有该目录；重复启动会失败，不自动覆盖或跳过残缺实验。
     output.mkdir(parents=True, exist_ok=False)
     root = settings()['root']
@@ -127,7 +133,7 @@ def main():
             file = output / (job['id'] + '.json')
             write(file, job)
             env = os.environ.copy()
-            env.update(CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(root), OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
+            env.update(ZS_CMR_PROTOCOL=a.protocol, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(root), OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
             update(job, status='running', physical_gpu=gpu)
             with (output / (job['id'] + '.log')).open('w', encoding='utf-8') as log:
                 code = subprocess.call([sys.executable, '-B', '-u', '-m', 'tools.experiments.batch_rerun', '--worker', str(file)], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)

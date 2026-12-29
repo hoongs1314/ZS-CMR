@@ -46,7 +46,7 @@ class KernelMap:
 		return cls(*(state[prefix + "_" + name] for name in ("mean", "anchors", "sigma", "kernel_mean")))
 
 
-def make_missing(labels, ratio = 0., seed = 2024):
+def make_missing(labels, ratio = 0., seed = 2026):
 	"""先选 ratio 的训练样本，再在所选子矩阵中遮蔽 ratio 的标签项。
 	因而全训练池缺失比例约为 ratio²；同时遮蔽正/负标签，使用 -1。
 	单个比例的随机实现；多个比例的嵌套样本名单由 make_missing_family 提供。
@@ -54,7 +54,7 @@ def make_missing(labels, ratio = 0., seed = 2024):
 	return make_missing_family(labels, [ratio], seed)[ratio]
 
 
-def make_missing_family(labels, ratios = (.2, .4, .6), seed = 2024):
+def make_missing_family(labels, ratios = (.2, .4, .6), seed = 2026):
 	labels = np.asarray(labels)
 	if not all(0 <= r < 1 for r in ratios):
 		raise ValueError("缺失比例须处于 [0,1)")

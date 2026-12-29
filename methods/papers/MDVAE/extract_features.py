@@ -60,7 +60,7 @@ def run(args):
 		torch_version = torch.__version__, device = str(device)
 		)
 	split_hashes = { p.name: sha256(p) for p in paths['splits'].iterdir()
-									 if p.name in ('classes.json', 'labels_task.npy', 'fold_1.npz', 'fold_2.npz', 'fold_3.npz') }
+									 if p.name in ('classes.json', 'labels_task.npy', 'fold_1.npz', 'fold_2.npz', 'fold_3.npz','fold_4.npz') }
 	report = dict(
 		status = 'running', dataset = args.dataset, samples = len(rows), eligible = len(eligible),
 		feature_info = info, base_sha256 = source_hashes, split_sha256 = split_hashes,

@@ -1,4 +1,5 @@
-"""按固定三折等权汇总实际运行的PQ指标及同源对照，不挑选最佳折。"""
+from tools.runtime.config import folds_for
+"""按固定 v2 全折等权汇总实际运行的PQ指标及同源对照，不挑选最佳折。"""
 import argparse
 import json
 import math
@@ -12,7 +13,7 @@ def summarize(path):
 	records = []
 	for dataset in sorted({ r['dataset'] for r in batch['runs'] }):
 		runs = [r for r in batch['runs'] if r['dataset'] == dataset]
-		assert sorted(r['fold'] for r in runs) == [1, 2, 3]
+		assert sorted(r['fold'] for r in runs) == list(folds_for(dataset))
 		for variant in ['continuous', 'itq_hamming', 'itq_rotation_pq']:
 			dirs = [r['directions'] if variant == 'itq_rotation_pq' else r['comparisons'][variant] for r in runs]
 			for direction in ['I2T', 'T2I']:
@@ -28,7 +29,7 @@ def summarize(path):
 					records.append(
 						dict(
 							method = runs[0]['method'], dataset = dataset, variant = variant,
-							direction = direction, scope = scope, folds = [1, 2, 3],
+							direction = direction, scope = scope, folds = list(folds_for(dataset)),
 							bits = None if variant == 'continuous' else runs[0]['itq_dimension'] if variant == 'itq_hamming' else
 							runs[0]['bits'], **scores
 							)

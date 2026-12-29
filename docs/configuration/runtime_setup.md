@@ -69,18 +69,18 @@ Path.expanduser() 展开 ~。
 | ZS_CMR_WEIGHTS_ROOT / ZS_CMR_CLIP_B16       | 权重目录 / CLIP 文件                            |
 | ZS_CMR_RAW_{DATASET}                        | 原始目录，DATASET 为 NUSWIDE、COCO2017、MIRFLICKR |
 | ZS_CMR_IMAGES_{DATASET}                     | 图片相对路径的起点                                 |
-| ZS_CMR_SPLIT_SOURCE                         | 可选的固定三折导入根目录                              |
+| ZS_CMR_PROTOCOL | 公共入口默认 v1。命令行显式协议优先，当前实验不设置 v2 |
+| ZS_CMR_V1_INDEX | 可选的 v1 索引副本根目录，须匹配仓库签名 |
 | ZS_CMR_OUTPUT_ROOT                          | 实验输出根目录                                   |
 | ZS_CMR_DEVICE                               | 当前进程可见设备，默认 cuda:0                        |
 | ZS_CMR_SEED / ZS_CMR_THREADS                | 训练种子 / 数值库线程数                             |
-| ZS_CMR_CHECKS_ROOT / ZS_CMR_ATTRIBUTES_ROOT | 内层名单 / 类别属性目录                             |
 
 每次新开终端，进入项目并 source config/env.sh。仅运行 bash config/env.sh 不会设置父终端环境。GPU 由使用者选择，允许
 CUDA_VISIBLE_DEVICES；被选中的第一块 GPU 在进程中为 cuda:0。CPU 能力由具体操作和方法决定。
 
 ## 4. 准备公共资源
 
-按[数据说明](datasets.md)依次取得原始文件、整理样本、生成或导入三折，按需准备特征和格式。三个数据集均有处理命令。已有完整资源通过配置直接复用。
+按[数据说明](datasets.md)依次取得原始文件、整理样本、核验 v1 的三数据集各 3 折，按需准备特征和格式。三个数据集均有处理命令。已有完整资源通过配置直接复用。
 
 ## 5. 接入方法
 

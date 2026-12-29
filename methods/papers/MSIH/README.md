@@ -1,5 +1,9 @@
 # MSIH
 
+默认使用 [v1 固定三折](../../../docs/configuration/protocol_v1.md)。v2 仅供规划，既有材料独立保留，不用于当前实验。
+
+后续零样本图文检索的内层检查、选头、正式训练、消融和后置拟合统一使用种子 2026，每折一次。禁止沿用旧训练种子和旧模型。固定 v1 划分及生成种子保持不变。
+
 [2026-11-06 对比准备：隔离环境、GPU 0 授权与实际验证](SETUP_COMPARISON_20261106.md)
 
 论文：[Meta-Semantic Induction for Generalized Cross-Modal Hashing](https://doi.org/10.1109/TMM.2026.3718259)，IEEE
@@ -18,69 +22,13 @@ conda activate torch221
 
 CUDA 运行库为 12.1，系统 `nvcc` 为 11.5；普通 PyTorch 运算无需另装 Toolkit，编译 CUDA 扩展时另配匹配的 12.1 工具链。设备通过 `--device` 或 `ZS_CMR_DEVICE` 选择 GPU 0 或 GPU 1。
 
-## 2. 数据与划分
+## 2. v1 数据与划分
 
-原始数据放在 `~/datasets/raw/`：
+通过 `tools.data_access.fixed_splits.fixed_split` 读取 `tools/data_access/gzsl_splits_v1` 和 `config/checks`。NUS-WIDE 21 类、COCO2017 80 类、MIRFlickr 24 类，各 3 折。每折固定 5000 条纯已见训练样本，查询含 2000 条纯已见和 2000 条含未见标签的样本。候选库为全部有效样本去掉查询，保留训练样本。详见[指导方案](../../../零样本跨模态检索固定实验指导方案.md)。
 
-- `flickr25k/`：`mirflickr/` 图片及 `meta/tags/`，`mirflickr25k_annotations_v080/` 的 24 类标注。
-- `NUSWIDE/`：`Flickr/`、`Groundtruth/AllLabels/`、`ImageList/`、`NUS_WID_Tags/`、`Concepts81.txt`。
-- `coco2017/`：`train2017/`、`val2017/`，`annotations/` 下对应的 captions、instances 共四份 JSON。
+## 3. 特征与接入
 
-数据整理工具已纳入仓库的 `tools/data_access/legacy/crossmodal_data_prep/`，提取器继续使用 `MSIH/feature_prep/`
-。现有实验复用固定数据和三折，不重新生成划分。日常接入使用：
-
-```bash
-cd ~/codes/ZS-CMR
-python -B -m tools.data_access plan --models MSIH --datasets mirflickr nuswide coco2017
-python -B -m tools.data_access prepare --models MSIH --datasets mirflickr nuswide coco2017 --report ~/datasets/access_reports/msih_new_check.json
-```
-
-原始整理工具和划分生成器保留作来源与合成数据测试用途；新建其他数据版本时使用新输出目录，并单独确认协议。当前三折禁止重新抽样。完整说明见 [数据接入](../../../tools/data_access/README.md)。
-
-三折轮换未见类：MIR 固定 8/8/8，NUS 字母序 7/7/7，COCO 字母序 27/27/26，类别见 `classes.json`。每折训练 5000 个纯已见样本，查询
-2000 个纯已见＋2000 个含未见类样本；混合标签保留且不进训练。其余样本为统一检索库，包含训练样本。划分种子 2024/2025/2026。
-
-## 3. 特征提取
-
-使用项目内 `feature_prep/`，三套特征预留 180 GB；已有完整特征直接复用。
-
-```bash
-cd ~/codes/ZS-CMR/methods/papers/MSIH/feature_prep
-mkdir -p weights
-curl --fail --location --continue-at - --retry 20 --retry-delay 5 \
-  --connect-timeout 30 --speed-limit 1024 --speed-time 60 \
-  --output weights/ViT-B-16.download \
-  https://modelscope.cn/models/susetiankong/SC2_WM/resolve/master/ViT-B-16.pt
-echo "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f  weights/ViT-B-16.download" | sha256sum -c - && mv weights/ViT-B-16.download weights/ViT-B-16.pt
-```
-
-已有完整权重跳过下载。下面三条提取命令依次执行：
-
-```bash
-python -B -u extract_msih_features.py \
-  --input ~/datasets/processed/mirflickr_base \
-  --splits ~/datasets/processed/mirflickr_splits \
-  --output ~/datasets/features/mirflickr_clip_heads \
-  --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
-
-python -B -u extract_msih_features.py \
-  --input ~/datasets/processed/nuswide_base \
-  --splits ~/datasets/processed/nuswide_splits \
-  --output ~/datasets/features/nuswide_clip_heads \
-  --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
-
-python -B -u extract_msih_features.py \
-  --input ~/datasets/processed/coco2017_base \
-  --splits ~/datasets/processed/coco2017_splits \
-  --output ~/datasets/features/coco2017_clip_heads \
-  --checkpoint weights/ViT-B-16.pt --device cuda:1 --batch-size 16
-```
-
-ViT-B/16 权重下载支持续传与 SHA256 校验。输出每图一个 NPY（图像 144 头、文本 96 头、每头 512 维），三折共用。文本分别使用 MIR
-tags、NUS 1k 标签、COCO 全部 caption 的编码均值。
-
-`report.json` 为 `complete` 才可训练。提取中断后重跑原命令；保持输入、划分、代码和 PyTorch 版本一致。图片迁移用
-`--image-root`；试提取用 `--limit 16`。
+先加载根目录 config/env.sh。原始数据与预训练权重位置见[数据说明](../../../docs/configuration/datasets.md)。v1 公共入口以 stream 模式使用冻结 ViT-B/16，按全局行号分批提取。D³ 仅用本阶段训练行重新选头。保留已有头特征缓存，不沿用旧选头或检查点。
 
 ### token mixup 对照
 
@@ -101,53 +49,23 @@ python methods/papers/MSIH/run_experiment.py --mode plan --dataset coco2017 --fo
 `rtm.py` 中的 `cls_patch_scores` 复用冻结 CLIP 对应视觉层的 Q/K 投影，取 CLS 对所有 key 的原生 softmax 注意力，再跨头平均、取 patch 列。`full_rtm` 同步打乱搭档的 patch 与分数，逐位置保留高分项，按式（4）累加获选注意力质量、归一化得到两侧权重，并将 CLS 相加。原样本以 0.5 概率打乱 patch。
 本次检索接口用同一权重混合配对文本头和两模态的全局重构目标，保持 MSIH 训练损失。合成样本在拼接层以前的逐头残差取两来源之和，与混合 CLS 对应；拼接层及以后重新前向提取。测试走原单模态编码。单卡训练入口、注意力数值检查和两份配对对照在本次实验目录 `MSIH_M3Rpp_RTM_32bit_20261129`，旧版的头级实验名为 `response-head`。
 
-## 4. 一次运行完整实验
-
-共 45 组：3 个数据集 × 3 折 × 8/16/32/64/128 位，串行使用物理 GPU 1。MIR/NUS 训练 10 轮，COCO 100 轮，训练种子 2024。
+## 4. 在仓库根目录验证
 
 ```bash
-conda activate torch221
-cd ~/codes/ZS-CMR/MSIH
-mkdir -p runs/full_experiment
-nohup python -B -u run_experiments.py >> runs/full_experiment/launcher.log 2>&1 &
+python -B -m tools.runtime.prepare checks --datasets nuswide coco2017 mirflickr --execute
+python -B methods/papers/MSIH/run_experiment.py --mode check --dataset coco2017 --fold 3 --bits 32
+python -B -m tools.experiments.batch_rerun --methods MSIH --datasets nuswide coco2017 mirflickr --bits 32 --output runs/v1/MSIH
 ```
 
-查看进度：
+单次入口默认 plan，check 核对输入，显式 train 才执行。批量入口默认只生成计划，省略 --folds 时各数据集取 3 折。正式评分由 tools.runtime.evaluate_hash 完成，32 bit 按指南第 4.2 节补评。
 
-```bash
-tail -f ~/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/launcher.log
-cat ~/codes/ZS-CMR/methods/papers/MSIH/runs/full_experiment/progress.json
-```
+## 5. 内层和重评
 
-中断或失败后重跑同一启动命令：已完成组跳过，未完成组恢复；单组失败继续其余组。同一输出目录禁止重复启动。数据或训练代码改变时使用新的
-`--output`。
-
-输出位于 `runs/full_experiment/`：每组子目录含检查点、指标和日志；`results.csv` 保存各折结果，`summary.csv`
-保存三折均值及样本标准差。完整汇总应为 `completed_folds=3`；空查询组记为空值，`valid_folds` 为参与统计的折数。
-`progress.json` 的 `status=complete` 表示 45 组全部通过结果校验。
-
-仅查看任务，不启动训练：
-
-```bash
-python -B run_experiments.py --dry-run
-```
-
-## 5. 按作者公式重新评价
-
-复用 45 组哈希码，不重新训练，默认使用 4 个 CPU 线程：
-
-```bash
-python -B -u reevaluate_hash_codes.py
-```
-
-输出在 `runs/author_metric_reeval/`。重跑跳过已完成组。
-`author_unified` 只把 AP@50 分母改为前 50 名相关命中数，零命中计 0；查询、统一库和语义规则保持不变。
-`original_unified` 回算原指标并逐项核对；`author_domain_approx` 将纯已见与含未见样本分别检索，使用完整标签，作为分域近似对照。
-`summary.csv` 保存三折均值和样本标准差。原始结果及模型保留。
+main_gzsl.py 的 --stage inner 从同折 1000 条检查样本中选取查询，内层候选为正式训练集，内层训练排除含暂留标签的样本，输出只供选参。--stage formal 从初始权重重新正式训练。输出按协议、阶段、数据集、折、种子与方法隔离。正式评分需验证清单、阶段和行号，旧批次只作为历史记录。
 
 ## 6. 作者协议入口与本地配置
 
-上文使用 `main_gzsl.py` 和 `run_experiments.py`，沿用本项目现有服务器数据路径、特征格式和自定义划分。作者协议入口为
+v1 使用 `run_experiment.py`，保留的 `run_experiments.py` 只适用于 v2。作者协议入口为
 `main_g_folder_coco.py`、`main_g_folder_nuswide.py`，两条路线所需数据不同。
 
 作者的个人绝对路径配置已替换为：

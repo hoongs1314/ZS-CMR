@@ -1,0 +1,138 @@
+{
+  "columns": [
+    {
+      "column": 0,
+      "source_column": 1,
+      "name": "animal"
+    },
+    {
+      "column": 1,
+      "source_column": 2,
+      "name": "beach"
+    },
+    {
+      "column": 2,
+      "source_column": 8,
+      "name": "buildings"
+    },
+    {
+      "column": 3,
+      "source_column": 13,
+      "name": "clouds"
+    },
+    {
+      "column": 4,
+      "source_column": 24,
+      "name": "flowers"
+    },
+    {
+      "column": 5,
+      "source_column": 30,
+      "name": "grass"
+    },
+    {
+      "column": 6,
+      "source_column": 34,
+      "name": "lake"
+    },
+    {
+      "column": 7,
+      "source_column": 39,
+      "name": "mountain"
+    },
+    {
+      "column": 8,
+      "source_column": 41,
+      "name": "ocean"
+    },
+    {
+      "column": 9,
+      "source_column": 42,
+      "name": "person"
+    },
+    {
+      "column": 10,
+      "source_column": 44,
+      "name": "plants"
+    },
+    {
+      "column": 11,
+      "source_column": 49,
+      "name": "reflection"
+    },
+    {
+      "column": 12,
+      "source_column": 50,
+      "name": "road"
+    },
+    {
+      "column": 13,
+      "source_column": 51,
+      "name": "rocks"
+    },
+    {
+      "column": 14,
+      "source_column": 55,
+      "name": "sky"
+    },
+    {
+      "column": 15,
+      "source_column": 56,
+      "name": "snow"
+    },
+    {
+      "column": 16,
+      "source_column": 62,
+      "name": "sunset"
+    },
+    {
+      "column": 17,
+      "source_column": 72,
+      "name": "tree"
+    },
+    {
+      "column": 18,
+      "source_column": 74,
+      "name": "vehicle"
+    },
+    {
+      "column": 19,
+      "source_column": 75,
+      "name": "water"
+    },
+    {
+      "column": 20,
+      "source_column": 79,
+      "name": "window"
+    }
+  ],
+  "groups": {
+    "A": [
+      "animal",
+      "beach",
+      "buildings",
+      "clouds",
+      "flowers",
+      "grass",
+      "lake"
+    ],
+    "B": [
+      "mountain",
+      "ocean",
+      "person",
+      "plants",
+      "reflection",
+      "road",
+      "rocks"
+    ],
+    "C": [
+      "sky",
+      "snow",
+      "sunset",
+      "tree",
+      "vehicle",
+      "water",
+      "window"
+    ]
+  }
+}

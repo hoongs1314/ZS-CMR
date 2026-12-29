@@ -1,5 +1,6 @@
 """复用阶段1特征和ITQ参数，独立拟合共享PQ并对完整库进行ADC检索。"""
 import argparse
+from tools.runtime.config import folds_for
 import json
 import shutil
 import time
@@ -17,7 +18,7 @@ from .evaluate import evaluate_adc
 def run_one(folder, args):
 	oldfile = folder / 'results.json'
 	old = json.loads(oldfile.read_text())
-	assert old['complete'] and old['method'] == args.method and old['encoder'] == 'itq'
+	assert old['protocol']=='v2' and old['complete'] and old['method'] == args.method and old['encoder'] == 'itq'
 	job = old['stage1_provenance']
 	labels, split = fixed_split(job['splits'], old['dataset'], old['fold'])
 	features, files = load_features(old['source'], split)
@@ -52,8 +53,7 @@ def run_one(folder, args):
 	with np.load(folder / 'codes_packed.npz') as z:
 		for key, v in projected.items():
 			assert np.array_equal(np.packbits(v >= 0, axis = 1, bitorder = 'little'), z[key]), key
-	at = positions(split['gallery'], split['train'])
-	train = np.concatenate([projected['gallery_image'][at], projected['gallery_text'][at]])
+	train = np.concatenate([projected["train_image"], projected["train_text"]])
 	started = time.perf_counter()
 	pq = ProductQuantizer(args.subspaces, 256, args.iterations, args.seed).fit(train)
 	fit_seconds = time.perf_counter() - started
@@ -73,7 +73,7 @@ def run_one(folder, args):
 		centroids = 256,
 		fit_pairs = len(split['train']), fit_vectors = len(train), fit_iterations = args.iterations,
 		fit_seconds = fit_seconds,
-		fit_history = pq.history, shared_modal_mapping = True, protocol = '1.1.3',
+		fit_history = pq.history, shared_modal_mapping = True, protocol = 'v2',
 		protocol_extension = 'user-authorized PQ ADC full-gallery squared L2; exact tie-aware; replaces pure Hamming for this variant only',
 		retrain_network = False, refit_itq = False,
 		normalization = 'same L2-normalized stage1 inputs; no normalization after ITQ projection',
@@ -100,6 +100,11 @@ def run_one(folder, args):
 		np.savez_compressed(out / (direction + '_per_query.npz'), query_rows = split['query'], **arrays)
 		write_json(out / 'results.json', result)
 		print('EVALUATED', out.name, direction, 'unseen', metrics['unseen_semantics']['map_all'], flush = True)
+	if result["bits"] == 32:
+		from functools import partial
+		from evaluation.supplement import evaluate_supplement
+		data = dict(projected, gallery_image=codes["image"], gallery_text=codes["text"])
+		evaluate_supplement(data,labels,split,split["excluded"],partial(evaluate_adc,restored),args.device,out/"supplement")
 	for f, h in signatures.items(): assert sha(f) == h, f'输入在运行中改变: {f}'
 	result.update(
 		complete = True, evaluation_wall_seconds = time.perf_counter() - begin,
@@ -115,11 +120,11 @@ def main():
 	p.add_argument('--output', type = Path, required = True)
 	p.add_argument('--method', default = 'PuXIM-ML');
 	p.add_argument('--datasets', nargs = '+', default = ['mirflickr', 'coco2017', 'nuswide'])
-	p.add_argument('--folds', nargs = '+', type = int, default = [1, 2, 3]);
+	p.add_argument('--folds', nargs = '+', type = int, default=None);
 	p.add_argument('--itq-dimension', type = int, default = 32)
 	p.add_argument('--subspaces', type = int, default = 4);
 	p.add_argument('--iterations', type = int, default = 50)
-	p.add_argument('--seed', type = int, default = 2024);
+	p.add_argument('--seed', type = int, default = 2026);
 	p.add_argument('--device', default = 'cuda:0')
 	args = p.parse_args()
 
@@ -131,13 +136,13 @@ def main():
 	write_json(args.output / 'config.json', { k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items() })
 	results = []
 	for dataset in args.datasets:
-		for fold in args.folds:
+		for fold in folds_for(dataset,args.folds):
 			folder = args.itq_root / f'{args.method}_{dataset}_fold{fold}_itq_{args.itq_dimension}bit'
 			results.append(run_one(folder, args))
 			write_json(
 				args.output / 'results.json', dict(
-					complete = len(results) == len(args.datasets) * len(args.folds),
-					expected = len(args.datasets) * len(args.folds), runs = results
+					complete = len(results) == sum(len(folds_for(d,args.folds)) for d in args.datasets),
+					expected = sum(len(folds_for(d,args.folds)) for d in args.datasets), runs = results
 					)
 				)
 	print('COMPLETE', len(results), 'runs', flush = True)

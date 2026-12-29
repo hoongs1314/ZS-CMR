@@ -76,7 +76,7 @@ def select_heads(heads, clusters, ratio, device):
 
     kmeans = KMeans(n_clusters=clusters, seed=42, verbose=False)
     # 图文使用相同的五组样本，每组对所有头分别聚类
-    rows = np.random.RandomState(2024).permutation(len(heads))
+    rows = np.random.RandomState(2026).permutation(len(heads))
     scores = []
     for group in np.array_split(rows, 5):
         batch = heads[group].to(device)

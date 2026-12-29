@@ -1,0 +1,142 @@
+{
+  "status": "passed",
+  "version": "v2",
+  "datasets": {
+    "nuswide": {
+      "eligible": 190421,
+      "classes": 21,
+      "folds": [
+        {
+          "train": 66113,
+          "query": 19044,
+          "gallery": 57126,
+          "inner_train": 30096,
+          "inner_query": 1602,
+          "inner_gallery": 19836
+        },
+        {
+          "train": 63673,
+          "query": 19044,
+          "gallery": 57126,
+          "inner_train": 30119,
+          "inner_query": 1347,
+          "inner_gallery": 19102
+        },
+        {
+          "train": 69316,
+          "query": 19044,
+          "gallery": 57126,
+          "inner_train": 15280,
+          "inner_query": 4405,
+          "inner_gallery": 20797
+        },
+        {
+          "train": 58421,
+          "query": 19044,
+          "gallery": 57126,
+          "inner_train": 15273,
+          "inner_query": 3296,
+          "inner_gallery": 17528
+        }
+      ],
+      "image_groups": [
+        [
+          6974,
+          79208
+        ],
+        [
+          34189,
+          126990
+        ],
+        [
+          34729,
+          150166
+        ],
+        [
+          55412,
+          132983
+        ],
+        [
+          122745,
+          238181
+        ]
+      ],
+      "pairs": 190421,
+      "texts": 190421
+    },
+    "coco2017": {
+      "eligible": 122218,
+      "classes": 80,
+      "folds": [
+        {
+          "train": 29506,
+          "query": 12222,
+          "gallery": 36664,
+          "inner_train": 9182,
+          "inner_query": 1426,
+          "inner_gallery": 8857
+        },
+        {
+          "train": 38754,
+          "query": 12222,
+          "gallery": 36664,
+          "inner_train": 9128,
+          "inner_query": 2345,
+          "inner_gallery": 11628
+        },
+        {
+          "train": 50261,
+          "query": 12222,
+          "gallery": 36664,
+          "inner_train": 20045,
+          "inner_query": 1679,
+          "inner_gallery": 15082
+        },
+        {
+          "train": 46284,
+          "query": 12222,
+          "gallery": 36664,
+          "inner_train": 20103,
+          "inner_query": 1313,
+          "inner_gallery": 13890
+        }
+      ],
+      "image_groups": [],
+      "pairs": 122218,
+      "texts": 611420
+    },
+    "mirflickr": {
+      "eligible": 21594,
+      "classes": 18,
+      "folds": [
+        {
+          "train": 7315,
+          "query": 2163,
+          "gallery": 6480,
+          "inner_train": 2923,
+          "inner_query": 255,
+          "inner_gallery": 2194
+        },
+        {
+          "train": 5296,
+          "query": 2163,
+          "gallery": 6480,
+          "inner_train": 2275,
+          "inner_query": 145,
+          "inner_gallery": 1590
+        },
+        {
+          "train": 6007,
+          "query": 2163,
+          "gallery": 6480,
+          "inner_train": 2601,
+          "inner_query": 168,
+          "inner_gallery": 1804
+        }
+      ],
+      "image_groups": [],
+      "pairs": 21594,
+      "texts": 21594
+    }
+  }
+}

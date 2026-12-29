@@ -20,7 +20,7 @@ def nearest(x, anchors, neighbors):
 
 
 class AnchorGraphHash:
-	def __init__(self, bits, anchors = 300, neighbors = 2, iterations = 20, seed = 2024):
+	def __init__(self, bits, anchors = 300, neighbors = 2, iterations = 20, seed = 2026):
 		self.bits, self.n_anchors, self.neighbors = int(bits), int(anchors), int(neighbors)
 		self.iterations, self.seed = int(iterations), int(seed)
 		if not (0 < self.bits < self.n_anchors and 0 < self.neighbors <= self.n_anchors and self.iterations > 0):

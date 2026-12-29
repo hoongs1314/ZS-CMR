@@ -8,9 +8,9 @@ def main():
 	for name in ['source', 'splits', 'output']: p.add_argument('--' + name, type = Path, required = True)
 	p.add_argument('--dataset', choices = DATASETS, required = True);
 	p.add_argument('--method', required = True)
-	p.add_argument('--fold', type = int, choices = [1, 2, 3], required = True);
+	p.add_argument('--fold', type = int, choices=(1,2,3,4), required = True);
 	p.add_argument('--device', default = 'cuda:0')
-	p.add_argument('--seed', type = int, default = 2024)
+	p.add_argument('--seed', type = int, default = 2026)
 	a = p.parse_args();
 	evaluate_run(**vars(a))
 

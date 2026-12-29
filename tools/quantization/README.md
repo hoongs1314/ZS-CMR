@@ -6,7 +6,7 @@ uint8 保存；非256码本时实际字节存储仍为每子空间1字节。
 
 ```python
 from tools.quantization import ProductQuantizer
-pq = ProductQuantizer(subspaces=4, centroids=256, seed=2024).fit(train_features)
+pq = ProductQuantizer(subspaces=4, centroids=256, seed=2026).fit(train_features)
 gallery_codes = pq.encode(gallery_features)
 distances = pq.adc(query_features[:16], gallery_codes)
 ```

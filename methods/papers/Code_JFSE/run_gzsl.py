@@ -1,5 +1,6 @@
-"""JFSE 固定三折入口；第 3.4 节未见类分支，默认物理 GPU 1。"""
+"""JFSE v2入口；第 3.4 节未见类分支，默认物理 GPU 1。"""
 import argparse
+import sys
 import json
 from pathlib import Path
 
@@ -18,8 +19,14 @@ def run(args):
 	text = np.load(args.data / 'text.npy', mmap_mode = 'r')
 	labels = np.load(args.data / 'labels.npy')
 	rows = np.load(args.data / 'row_indices.npy')
-	fold = np.load(args.data / ('fold_%d.npz' % args.fold))
-	indices = { k: np.searchsorted(rows, fold[k]) for k in ['train', 'query', 'gallery'] }
+	sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+	from tools.runtime.config import split_dir
+	from tools.data_access.fixed_splits import fixed_split
+	ds = report["dataset"]
+	y,fold = fixed_split(split_dir(ds),ds,args.fold)
+	if not np.array_equal(rows,np.sort(fold["eligible"])) or not np.array_equal(labels,y[rows]):
+		raise ValueError("JFSE 缓存与 v2 不符")
+	indices = { k: np.searchsorted(rows, fold[k]) for k in ['train', 'query', 'gallery','excluded'] }
 	for k, v in indices.items():
 		assert np.array_equal(rows[v], fold[k])
 	semantics = np.load(args.semantics / 'class_semantics.npy')
@@ -29,7 +36,6 @@ def run(args):
 	assert np.all((unseen_columns >= 0) & (unseen_columns < labels.shape[1]))
 	train_rows = indices['train']
 	assert not labels[train_rows][:, fold['unseen_columns']].any()
-	assert len(train_rows) == 5000
 	print(
 		json.dumps(
 			{
@@ -62,7 +68,7 @@ def run(args):
 	params.beta_da = args.beta_da
 	params.gamma_adv = args.gamma_adv
 	params.lambda_cyc = args.lambda_cyc
-	# 作者构造器只有旧数据迭代器依赖；新入口自行加载已核验的固定三折。
+	# 作者构造器只有旧数据迭代器依赖；新入口自行加载已核验的v2。
 	original_iter = author.DataIter
 	author.DataIter = lambda batch_size: None
 	try:
@@ -129,7 +135,7 @@ def run(args):
 				if args.mode == 'smoke':
 					break
 		embeddings = { }
-		for subset in ['query', 'gallery']:
+		for subset in indices:
 			chosen = indices[subset]
 			if args.mode == 'smoke':
 				chosen = chosen[:8 if subset == 'query' else 64]
@@ -167,7 +173,7 @@ def run(args):
 				'method': 'JFSE continuous',
 				'label_matching': 'author exact-label-vector equality retained',
 				'semantics': 'mean of active CLIP class-name embeddings',
-				'preprocessing': 'MinMax fit on fixed 5000 training samples only',
+				'preprocessing': 'MinMax fit on v2 training samples only',
 				'scope': 'smoke is one real batch, not benchmark result'
 			}, indent = 2
 			)
@@ -178,7 +184,7 @@ if __name__ == '__main__':
 	p = argparse.ArgumentParser()
 	p.add_argument('--data', type = Path, required = True)
 	p.add_argument('--semantics', type = Path, required = True)
-	p.add_argument('--fold', type = int, choices = [1, 2, 3], default = 1)
+	p.add_argument('--fold', type = int, choices = [1, 2, 3, 4], default = 1)
 	p.add_argument('--device', default = 'gpu:0')
 	p.add_argument('--mode', choices = ['check', 'smoke', 'train'], default = 'check')
 	p.add_argument('--output', type = Path)
@@ -191,7 +197,7 @@ if __name__ == '__main__':
 	p.add_argument('--beta-da', type = float, default = 0.0001)
 	p.add_argument('--gamma-adv', type = float, default = 0.01)
 	p.add_argument('--lambda-cyc', type = float, default = 0.1)
-	p.add_argument('--seed', type = int, default = 2024)
+	p.add_argument('--seed', type = int, default = 2026)
 	a = p.parse_args()
 	if a.batch_size <= 0 or a.epochs <= 0 or a.unseen_batch_size < 0:
 		p.error('batch-size, epochs must be positive; unseen-batch-size must be nonnegative')

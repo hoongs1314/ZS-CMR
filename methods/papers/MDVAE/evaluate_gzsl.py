@@ -26,8 +26,8 @@ def main():
 	a = p.parse_args();
 	cfg = json.loads((a.run / 'config.json').read_text())
 	evaluate_run(
-		a.run / 'embeddings.npz', (settings()['processed']) / (cfg['dataset'] + '_splits'),
-		cfg['dataset'], cfg['fold'], 'MDVAE', a.output or a.run / 'continuous_v113', a.device, cfg['seed']
+		a.run / 'embeddings.npz', settings()['split_source'] / cfg['dataset'],
+		cfg['dataset'], cfg['fold'], 'MDVAE', a.output or a.run / 'continuous_v2', a.device, cfg['seed']
 		)
 
 

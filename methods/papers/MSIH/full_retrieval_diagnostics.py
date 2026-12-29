@@ -236,6 +236,11 @@ def self_test(device):
 
 
 def main():
+	"""阻止旧实验诊断直接使用历史索引"""
+	raise SystemExit("仅留存旧协议实现。v2 正式码请使用 python -m tools.runtime.evaluate_hash")
+
+
+def _historical_main():
 	pa = argparse.ArgumentParser();
 	pa.add_argument("--device", default = "cuda:0")
 	pa.add_argument("--output", type = Path, default = ROOT / "runs/full_retrieval_20261106")

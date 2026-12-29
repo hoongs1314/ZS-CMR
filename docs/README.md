@@ -6,11 +6,14 @@ configuration/ 维护当前有效的初始化、资源配置、方法对接及�
 
 | 文档                                          | 内容                  |
 |---------------------------------------------|---------------------|
+| [v1 固定三折](configuration/protocol_v1.md) | 默认协议、索引、运行和归档 |
 | [公共初始化](configuration/runtime_setup.md)     | 公共环境、配置加载与初始化顺序     |
 | [数据说明](configuration/datasets.md)           | 原始来源、处理命令、资源目录与保留规则 |
 | [方法对接](configuration/method_integration.md) | 方法适配职责、输入契约和公共接口    |
 | [服务器资产](configuration/server_layout.md)     | 归档资源的当前位置与使用方式      |
 | [Git 同步](configuration/git_workflow.md)     | 本地修改、提交与服务器同步       |
+
+[v2 划分规划](configuration/protocol_v2_plan.md)仅作方案记录，不安排实现或实验。
 
 ## 运行记录
 

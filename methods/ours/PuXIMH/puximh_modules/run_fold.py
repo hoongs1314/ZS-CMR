@@ -28,7 +28,7 @@ from tools.experiments.depro_puxim.data import Corpus, digest
 from tools.experiments.depro_puxim.recovery import restore_recovery, save_recovery
 from tools.runtime.config import DATASETS, settings
 
-SEED = 2024
+SEED = 2026
 VARIANTS = ("bidir", "soft", "patch", "adapter", "siglip_adapter")
 
 
@@ -89,7 +89,7 @@ def initialization(corpus, args, weights):
     if args.variant == "siglip_adapter":
         sigdir = Path(os.environ["PUXIMH_SIGLIP2_DIR"])
         identity["siglip_weights"] = {f.name: digest(f) for f in sorted(sigdir.iterdir()) if f.is_file() and not f.name.startswith(".")}
-    return identity, inner["check"]
+    return identity, corpus.split
 
 
 def calibrate(model, corpus, tokenize, out, device):
@@ -223,7 +223,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variant", choices=VARIANTS, required=True)
     parser.add_argument("--dataset", choices=DATASETS, required=True)
-    parser.add_argument("--fold", type=int, choices=(1, 2, 3), required=True)
+    parser.add_argument("--fold", type=int, choices=(1,2,3,4), required=True)
     parser.add_argument("--paired", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")

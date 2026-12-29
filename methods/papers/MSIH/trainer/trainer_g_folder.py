@@ -342,17 +342,17 @@ class Trainer(BaseTrainer):
 		return divergence_sum / count if count > 0 else 0
 
 	def load_image_init_mask(self, ):
-		set_seed(2024)
+		set_seed(getattr(self.args, "seed", 2026))
 		# 使用 KMeans 聚类
 		num_clusters = 2  # 设置聚类的类别数
 		# kmeans = KMeans(n_clusters=num_clusters, random_state=42)
 		if self.args.DATASET_NAME == 'NUSWIDE':
-			kmeans = KMeans(n_clusters = 7, seed = 42, verbose = False)
+			kmeans = KMeans(n_clusters = 7, seed = getattr(self.args, "seed", 2026), verbose = False)
 
 		if self.args.DATASET_NAME == 'MSCOCO':
-			kmeans = KMeans(n_clusters = 27, seed = 42, verbose = False)
+			kmeans = KMeans(n_clusters = 27, seed = getattr(self.args, "seed", 2026), verbose = False)
 		if self.args.DATASET_NAME == 'MIRFlickr':
-			kmeans = KMeans(n_clusters = 8, seed = 42, verbose = False)
+			kmeans = KMeans(n_clusters = 8, seed = getattr(self.args, "seed", 2026), verbose = False)
 		# # mean_shift = MeanShiftCosine(bandwidth=0.05, cluster_all=True, GPU=True)
 
 		num_heads = 12
@@ -470,15 +470,15 @@ class Trainer(BaseTrainer):
 		return mask
 
 	def load_text_init_mask(self, ):
-		set_seed(2024)
+		set_seed(getattr(self.args, "seed", 2026))
 		# 使用 KMeans 聚类
 		if self.args.DATASET_NAME == 'NUSWIDE':
-			kmeans = KMeans(n_clusters = 7, seed = 42, verbose = False)
+			kmeans = KMeans(n_clusters = 7, seed = getattr(self.args, "seed", 2026), verbose = False)
 
 		if self.args.DATASET_NAME == 'MSCOCO':
-			kmeans = KMeans(n_clusters = 27, seed = 42, verbose = False)
+			kmeans = KMeans(n_clusters = 27, seed = getattr(self.args, "seed", 2026), verbose = False)
 		if self.args.DATASET_NAME == 'MIRFlickr':
-			kmeans = KMeans(n_clusters = 8, seed = 42, verbose = False)
+			kmeans = KMeans(n_clusters = 8, seed = getattr(self.args, "seed", 2026), verbose = False)
 
 		num_heads = 8  # 8
 		num_layers = 12  # 12

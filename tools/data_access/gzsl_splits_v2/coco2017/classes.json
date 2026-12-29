@@ -1,0 +1,665 @@
+{
+  "columns": [
+    {
+      "column": 0,
+      "source_column": 0,
+      "name": "airplane",
+      "v1_column": 0
+    },
+    {
+      "column": 1,
+      "source_column": 1,
+      "name": "apple",
+      "v1_column": 1
+    },
+    {
+      "column": 2,
+      "source_column": 2,
+      "name": "backpack",
+      "v1_column": 2
+    },
+    {
+      "column": 3,
+      "source_column": 3,
+      "name": "banana",
+      "v1_column": 3
+    },
+    {
+      "column": 4,
+      "source_column": 4,
+      "name": "baseball bat",
+      "v1_column": 4
+    },
+    {
+      "column": 5,
+      "source_column": 5,
+      "name": "baseball glove",
+      "v1_column": 5
+    },
+    {
+      "column": 6,
+      "source_column": 6,
+      "name": "bear",
+      "v1_column": 6
+    },
+    {
+      "column": 7,
+      "source_column": 7,
+      "name": "bed",
+      "v1_column": 7
+    },
+    {
+      "column": 8,
+      "source_column": 8,
+      "name": "bench",
+      "v1_column": 8
+    },
+    {
+      "column": 9,
+      "source_column": 9,
+      "name": "bicycle",
+      "v1_column": 9
+    },
+    {
+      "column": 10,
+      "source_column": 10,
+      "name": "bird",
+      "v1_column": 10
+    },
+    {
+      "column": 11,
+      "source_column": 11,
+      "name": "boat",
+      "v1_column": 11
+    },
+    {
+      "column": 12,
+      "source_column": 12,
+      "name": "book",
+      "v1_column": 12
+    },
+    {
+      "column": 13,
+      "source_column": 13,
+      "name": "bottle",
+      "v1_column": 13
+    },
+    {
+      "column": 14,
+      "source_column": 14,
+      "name": "bowl",
+      "v1_column": 14
+    },
+    {
+      "column": 15,
+      "source_column": 15,
+      "name": "broccoli",
+      "v1_column": 15
+    },
+    {
+      "column": 16,
+      "source_column": 16,
+      "name": "bus",
+      "v1_column": 16
+    },
+    {
+      "column": 17,
+      "source_column": 17,
+      "name": "cake",
+      "v1_column": 17
+    },
+    {
+      "column": 18,
+      "source_column": 18,
+      "name": "car",
+      "v1_column": 18
+    },
+    {
+      "column": 19,
+      "source_column": 19,
+      "name": "carrot",
+      "v1_column": 19
+    },
+    {
+      "column": 20,
+      "source_column": 20,
+      "name": "cat",
+      "v1_column": 20
+    },
+    {
+      "column": 21,
+      "source_column": 21,
+      "name": "cell phone",
+      "v1_column": 21
+    },
+    {
+      "column": 22,
+      "source_column": 22,
+      "name": "chair",
+      "v1_column": 22
+    },
+    {
+      "column": 23,
+      "source_column": 23,
+      "name": "clock",
+      "v1_column": 23
+    },
+    {
+      "column": 24,
+      "source_column": 24,
+      "name": "couch",
+      "v1_column": 24
+    },
+    {
+      "column": 25,
+      "source_column": 25,
+      "name": "cow",
+      "v1_column": 25
+    },
+    {
+      "column": 26,
+      "source_column": 26,
+      "name": "cup",
+      "v1_column": 26
+    },
+    {
+      "column": 27,
+      "source_column": 27,
+      "name": "dining table",
+      "v1_column": 27
+    },
+    {
+      "column": 28,
+      "source_column": 28,
+      "name": "dog",
+      "v1_column": 28
+    },
+    {
+      "column": 29,
+      "source_column": 29,
+      "name": "donut",
+      "v1_column": 29
+    },
+    {
+      "column": 30,
+      "source_column": 30,
+      "name": "elephant",
+      "v1_column": 30
+    },
+    {
+      "column": 31,
+      "source_column": 31,
+      "name": "fire hydrant",
+      "v1_column": 31
+    },
+    {
+      "column": 32,
+      "source_column": 32,
+      "name": "fork",
+      "v1_column": 32
+    },
+    {
+      "column": 33,
+      "source_column": 33,
+      "name": "frisbee",
+      "v1_column": 33
+    },
+    {
+      "column": 34,
+      "source_column": 34,
+      "name": "giraffe",
+      "v1_column": 34
+    },
+    {
+      "column": 35,
+      "source_column": 35,
+      "name": "hair drier",
+      "v1_column": 35
+    },
+    {
+      "column": 36,
+      "source_column": 36,
+      "name": "handbag",
+      "v1_column": 36
+    },
+    {
+      "column": 37,
+      "source_column": 37,
+      "name": "horse",
+      "v1_column": 37
+    },
+    {
+      "column": 38,
+      "source_column": 38,
+      "name": "hot dog",
+      "v1_column": 38
+    },
+    {
+      "column": 39,
+      "source_column": 39,
+      "name": "keyboard",
+      "v1_column": 39
+    },
+    {
+      "column": 40,
+      "source_column": 40,
+      "name": "kite",
+      "v1_column": 40
+    },
+    {
+      "column": 41,
+      "source_column": 41,
+      "name": "knife",
+      "v1_column": 41
+    },
+    {
+      "column": 42,
+      "source_column": 42,
+      "name": "laptop",
+      "v1_column": 42
+    },
+    {
+      "column": 43,
+      "source_column": 43,
+      "name": "microwave",
+      "v1_column": 43
+    },
+    {
+      "column": 44,
+      "source_column": 44,
+      "name": "motorcycle",
+      "v1_column": 44
+    },
+    {
+      "column": 45,
+      "source_column": 45,
+      "name": "mouse",
+      "v1_column": 45
+    },
+    {
+      "column": 46,
+      "source_column": 46,
+      "name": "orange",
+      "v1_column": 46
+    },
+    {
+      "column": 47,
+      "source_column": 47,
+      "name": "oven",
+      "v1_column": 47
+    },
+    {
+      "column": 48,
+      "source_column": 48,
+      "name": "parking meter",
+      "v1_column": 48
+    },
+    {
+      "column": 49,
+      "source_column": 49,
+      "name": "person",
+      "v1_column": 49
+    },
+    {
+      "column": 50,
+      "source_column": 50,
+      "name": "pizza",
+      "v1_column": 50
+    },
+    {
+      "column": 51,
+      "source_column": 51,
+      "name": "potted plant",
+      "v1_column": 51
+    },
+    {
+      "column": 52,
+      "source_column": 52,
+      "name": "refrigerator",
+      "v1_column": 52
+    },
+    {
+      "column": 53,
+      "source_column": 53,
+      "name": "remote",
+      "v1_column": 53
+    },
+    {
+      "column": 54,
+      "source_column": 54,
+      "name": "sandwich",
+      "v1_column": 54
+    },
+    {
+      "column": 55,
+      "source_column": 55,
+      "name": "scissors",
+      "v1_column": 55
+    },
+    {
+      "column": 56,
+      "source_column": 56,
+      "name": "sheep",
+      "v1_column": 56
+    },
+    {
+      "column": 57,
+      "source_column": 57,
+      "name": "sink",
+      "v1_column": 57
+    },
+    {
+      "column": 58,
+      "source_column": 58,
+      "name": "skateboard",
+      "v1_column": 58
+    },
+    {
+      "column": 59,
+      "source_column": 59,
+      "name": "skis",
+      "v1_column": 59
+    },
+    {
+      "column": 60,
+      "source_column": 60,
+      "name": "snowboard",
+      "v1_column": 60
+    },
+    {
+      "column": 61,
+      "source_column": 61,
+      "name": "spoon",
+      "v1_column": 61
+    },
+    {
+      "column": 62,
+      "source_column": 62,
+      "name": "sports ball",
+      "v1_column": 62
+    },
+    {
+      "column": 63,
+      "source_column": 63,
+      "name": "stop sign",
+      "v1_column": 63
+    },
+    {
+      "column": 64,
+      "source_column": 64,
+      "name": "suitcase",
+      "v1_column": 64
+    },
+    {
+      "column": 65,
+      "source_column": 65,
+      "name": "surfboard",
+      "v1_column": 65
+    },
+    {
+      "column": 66,
+      "source_column": 66,
+      "name": "teddy bear",
+      "v1_column": 66
+    },
+    {
+      "column": 67,
+      "source_column": 67,
+      "name": "tennis racket",
+      "v1_column": 67
+    },
+    {
+      "column": 68,
+      "source_column": 68,
+      "name": "tie",
+      "v1_column": 68
+    },
+    {
+      "column": 69,
+      "source_column": 69,
+      "name": "toaster",
+      "v1_column": 69
+    },
+    {
+      "column": 70,
+      "source_column": 70,
+      "name": "toilet",
+      "v1_column": 70
+    },
+    {
+      "column": 71,
+      "source_column": 71,
+      "name": "toothbrush",
+      "v1_column": 71
+    },
+    {
+      "column": 72,
+      "source_column": 72,
+      "name": "traffic light",
+      "v1_column": 72
+    },
+    {
+      "column": 73,
+      "source_column": 73,
+      "name": "train",
+      "v1_column": 73
+    },
+    {
+      "column": 74,
+      "source_column": 74,
+      "name": "truck",
+      "v1_column": 74
+    },
+    {
+      "column": 75,
+      "source_column": 75,
+      "name": "tv",
+      "v1_column": 75
+    },
+    {
+      "column": 76,
+      "source_column": 76,
+      "name": "umbrella",
+      "v1_column": 76
+    },
+    {
+      "column": 77,
+      "source_column": 77,
+      "name": "vase",
+      "v1_column": 77
+    },
+    {
+      "column": 78,
+      "source_column": 78,
+      "name": "wine glass",
+      "v1_column": 78
+    },
+    {
+      "column": 79,
+      "source_column": 79,
+      "name": "zebra",
+      "v1_column": 79
+    }
+  ],
+  "groups": {
+    "A": [
+      "backpack",
+      "baseball bat",
+      "baseball glove",
+      "bicycle",
+      "frisbee",
+      "handbag",
+      "horse",
+      "kite",
+      "motorcycle",
+      "person",
+      "skateboard",
+      "skis",
+      "snowboard",
+      "sports ball",
+      "suitcase",
+      "surfboard",
+      "tennis racket",
+      "tie",
+      "umbrella",
+      "wine glass"
+    ],
+    "B": [
+      "airplane",
+      "boat",
+      "bus",
+      "cake",
+      "car",
+      "cat",
+      "cell phone",
+      "chair",
+      "clock",
+      "donut",
+      "fire hydrant",
+      "keyboard",
+      "mouse",
+      "parking meter",
+      "potted plant",
+      "stop sign",
+      "traffic light",
+      "train",
+      "truck",
+      "tv"
+    ],
+    "C": [
+      "bottle",
+      "bowl",
+      "couch",
+      "cow",
+      "cup",
+      "dining table",
+      "fork",
+      "hair drier",
+      "knife",
+      "laptop",
+      "microwave",
+      "oven",
+      "refrigerator",
+      "scissors",
+      "sink",
+      "spoon",
+      "toaster",
+      "toilet",
+      "toothbrush",
+      "vase"
+    ],
+    "D": [
+      "apple",
+      "banana",
+      "bear",
+      "bed",
+      "bench",
+      "bird",
+      "book",
+      "broccoli",
+      "carrot",
+      "dog",
+      "elephant",
+      "giraffe",
+      "hot dog",
+      "orange",
+      "pizza",
+      "remote",
+      "sandwich",
+      "sheep",
+      "teddy bear",
+      "zebra"
+    ]
+  },
+  "heldout": {
+    "A": [
+      "airplane",
+      "boat",
+      "bus",
+      "cake",
+      "car",
+      "cat",
+      "cell phone",
+      "chair",
+      "clock",
+      "donut",
+      "fire hydrant",
+      "keyboard",
+      "mouse",
+      "parking meter",
+      "potted plant",
+      "stop sign",
+      "traffic light",
+      "train",
+      "truck",
+      "tv"
+    ],
+    "B": [
+      "backpack",
+      "baseball bat",
+      "baseball glove",
+      "bicycle",
+      "frisbee",
+      "handbag",
+      "horse",
+      "kite",
+      "motorcycle",
+      "person",
+      "skateboard",
+      "skis",
+      "snowboard",
+      "sports ball",
+      "suitcase",
+      "surfboard",
+      "tennis racket",
+      "tie",
+      "umbrella",
+      "wine glass"
+    ],
+    "C": [
+      "apple",
+      "banana",
+      "bear",
+      "bed",
+      "bench",
+      "bird",
+      "book",
+      "broccoli",
+      "carrot",
+      "dog",
+      "elephant",
+      "giraffe",
+      "hot dog",
+      "orange",
+      "pizza",
+      "remote",
+      "sandwich",
+      "sheep",
+      "teddy bear",
+      "zebra"
+    ],
+    "D": [
+      "bottle",
+      "bowl",
+      "couch",
+      "cow",
+      "cup",
+      "dining table",
+      "fork",
+      "hair drier",
+      "knife",
+      "laptop",
+      "microwave",
+      "oven",
+      "refrigerator",
+      "scissors",
+      "sink",
+      "spoon",
+      "toaster",
+      "toilet",
+      "toothbrush",
+      "vase"
+    ]
+  },
+  "removed": []
+}

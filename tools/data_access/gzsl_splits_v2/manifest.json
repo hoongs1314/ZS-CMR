@@ -1,0 +1,53 @@
+{
+  "version": "v2",
+  "spec": "0d74b7ea52468c4696dc692e27feb69ce46ac6a0c311247e153ad21240698fe9",
+  "datasets": {
+    "nuswide": {
+      "labels": "64e8f6e158002da609ce75e5bd1894f9dca67ed9b69e69e6fcbaa90e61d5cc32",
+      "classes": "d4601f5c5dfe8436aab23794c0bead40be794c0daa04fefa91815dcfa9e98338",
+      "folds": {
+        "1": "15d108d4fd0b17e1a9f93847e691e3d70f5c6a73b34b0d0d10628b3e09695125",
+        "2": "c0d0a4395305ddc5e707eebf594ffe183c943b0c32f0bd480f8b130ccb89c8cf",
+        "3": "fd0199e950450ad0c5ce7898314f4a25d5b1e9302d2a5bce8dfed5e1697928d0",
+        "4": "09d9700fbc340bc20e74c2fd0e78779c2f6ee37e1124be3e9779768370b02457"
+      },
+      "metadata": {
+        "classes.json": "2d8a6912a225e8927568f965407dde26b967b969326c20952a98ce82553e7b04",
+        "excluded_rows.json": "d4a5a7f99884b5a06ea21824622ae5449601b9b337d9e507d1cab16b359c7acb",
+        "protocol.json": "5632ea056f159745b7c54d285aaff29dd62f7100757b997512bab8b4f394cdba",
+        "report.json": "08ea81443da1c9d0295a9a172e3b78ac767a206ca2a76c502764dbe9989ffbe7"
+      }
+    },
+    "coco2017": {
+      "labels": "465a999c4a04d8b2ac75dde50b6d7ed76f60755efbd2a29d80faa24539191102",
+      "classes": "2efc5c30fe1f8d8e1dacb816e09da6c2c5f6002740a6549a4d75866b7ec4c0b2",
+      "folds": {
+        "1": "0bf307be391622ae328dda151112abcc8bfc936d63275204a5d28654f3c3e180",
+        "2": "1ef8671ec946d46ec21090f6b87ba6c70ca967cc6d40657b1a688a859afdef9c",
+        "3": "e11cd1d04ed7fa4333e9d91df89f6ccb2000d752518e85e0af90ac2925f4458e",
+        "4": "603990174400924503864a323c5c5a365b3cab9c7982cd5f5f4f2042f2f1c6c2"
+      },
+      "metadata": {
+        "classes.json": "51fe4b2a0634805e7367ffbffedbada657fef295034a24da05ce7771216fa60c",
+        "excluded_rows.json": "d4a5a7f99884b5a06ea21824622ae5449601b9b337d9e507d1cab16b359c7acb",
+        "protocol.json": "21e462e6f7bdd2f5f0e9e42e7fcfccd58f36407e9c45acbf5197a9268aa40f36",
+        "report.json": "1d7f8712759a48822c3c8bce0f7cd34860f03cf8ea64603d0e3f8c7a21fe39f9"
+      }
+    },
+    "mirflickr": {
+      "labels": "47edfb73889e10d56e78656e645e0ebe899109dc4566e226d9ab4e66a6371c39",
+      "classes": "eaa1f02d0338c0df8a8dd0f10b9a8f7202c6e9514e768797c9ba3affe3a9627f",
+      "folds": {
+        "1": "64d771e8c7c81e62a6e3b59c444468a665842362e45848adc5f9a5495a7e5b63",
+        "2": "0147ce377c29863210149743583c5ea1e28d990b8a07b9a2d260d5c34b7bbea3",
+        "3": "b7754abe45c7878fce2a4292186b0db364dcc96401b641bc25fd0118dee1640e"
+      },
+      "metadata": {
+        "classes.json": "dd8254b04e8018d800b423c2a3a92743b89b7c6ab32b17327d90bbb0fa1e3770",
+        "excluded_rows.json": "4b3dd71d57895a07bc8271943d5b821974257128b619a1d6181698f17c0cdb24",
+        "protocol.json": "33ea15ec8ae75c63eb83b1ecf5570d9961d299a3f2e4e052a58f726f594b1609",
+        "report.json": "39df1aae5022a95f94040c7fcba88cae388cdb6d38cdbef696ffa60be5a79b5f"
+      }
+    }
+  }
+}

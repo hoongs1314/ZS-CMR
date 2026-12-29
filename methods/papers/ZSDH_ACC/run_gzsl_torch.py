@@ -1,4 +1,4 @@
-"""ZSDH_ACC 固定三折 PyTorch 入口；MATLAB 原码保留作公式对照。"""
+"""ZSDH_ACC 固定协议 全折 PyTorch 入口；MATLAB 原码保留作公式对照。"""
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
@@ -11,12 +11,16 @@ from evaluation.api import sha
 
 def run(a):
     d=loadmat(a.data);sem=loadmat(a.semantics)['class_semantics']
-    take=lambda key:np.asarray(d[f'fold{a.fold}_{key}']).ravel().astype(np.int64)-1
-    tr,qu,ga,seen,unseen=[take(k) for k in ('train','query','gallery','seen_columns','unseen_columns')]
-    labels=np.asarray(d['labels'])
-    assert len(tr)==5000 and len(qu)==4000
-    assert not np.intersect1d(tr,qu).size and not np.intersect1d(qu,ga).size
-    assert np.isin(tr,ga).all() and not labels[tr][:,unseen].any()
+    from tools.runtime.config import split_dir
+    from tools.data_access.fixed_splits import fixed_split
+    ds=json.loads((a.data.parent/"report.json").read_text(encoding="utf8"))["dataset"]
+    y,split=fixed_split(split_dir(ds),ds,a.fold)
+    rows=np.asarray(d["row_indices"]).ravel()
+    labels=np.asarray(d["labels"])
+    if not np.array_equal(rows,np.sort(split["eligible"])) or not np.array_equal(labels,y[rows]):
+        raise ValueError("MAT 样本或标签与固定划分不符")
+    tr,qu,ga=[np.searchsorted(rows,split[k]) for k in ("train","query","gallery")]
+    seen,unseen=split["seen_columns"],split["unseen_columns"]
     assert sem.shape[0]==labels.shape[1]
     if a.mode=='check':return
     a.output.mkdir(parents=True,exist_ok=False)
@@ -31,7 +35,11 @@ def run(a):
     assert all(torch.equal(v,loaded['state'][key]) for key,v in state.items())
     result={}
     rows=np.asarray(d['row_indices']).ravel()
-    for subset,indices in [('query',qu),('gallery',ga)]:
+    subsets = [('query', qu), ('gallery', ga)]
+    if 'excluded' in split:
+        excluded = np.searchsorted(rows, split['excluded'])
+        subsets.append(('excluded', excluded[:8] if a.mode=='smoke' else excluded))
+    for subset,indices in subsets:
         result[subset+'_rows']=rows[indices]
         for i,mod in enumerate(('image','text')):
             chunks=[]
@@ -42,11 +50,6 @@ def run(a):
                 raw=state['P']@state['Z']@(linear if a.center_scores else linear+state['t'+str(i+1)])
                 chunks.append((2*(raw.T>0).to(torch.int8)-1).cpu().numpy())
             codes=np.concatenate(chunks)
-            if subset=='gallery':
-                # 保留作者检索库中训练样本使用优化 B 的非对称编码规则。
-                lookup={int(row):j for j,row in enumerate(tr)}
-                for j,row in enumerate(indices):
-                    if int(row) in lookup:codes[j]=(2*(state['B'][:,lookup[int(row)]]>0).to(torch.int8)-1).cpu().numpy()
             result[subset+'_'+mod+'_codes']=codes
     savemat(a.output/'codes.mat',result|dict(train_rows=rows[tr],obj=np.asarray(history),bits=a.bits,fold=a.fold,seed=a.seed))
     files=[a.data,a.semantics,Path(__file__),Path(__file__).with_name('torch_solver.py'),Path(__file__).with_name('utils')/'ZSDH_ACC.m']
@@ -57,12 +60,12 @@ def run(a):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for key in ('data','semantics','output'):p.add_argument('--'+key,type=Path,required=True)
-    p.add_argument('--fold',type=int,choices=(1,2,3),required=True)
-    p.add_argument('--bits',type=int,choices=(8,16,32,64,128),default=32)
+    p.add_argument('--fold',type=int,choices=(1,2,3,4),required=True)
+    p.add_argument('--bits',type=int,choices=(16,32,64,128),default=32)
     p.add_argument('--gamma-w',type=float,default=1e4)
     p.add_argument('--center-scores',action='store_true')
     p.add_argument('--epochs',type=int,default=10)
-    p.add_argument('--seed',type=int,default=2024)
+    p.add_argument('--seed',type=int,default=2026)
     p.add_argument('--batch-size',type=int,default=1024)
     p.add_argument('--device',default='cpu')
     p.add_argument('--mode',choices=('check','smoke','train'),default='check')

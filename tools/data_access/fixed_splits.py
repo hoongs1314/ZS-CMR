@@ -1,95 +1,93 @@
 """固定划分按数组内容校验，文件封装及机器路径不参与数据身份。"""
 import hashlib
-import json
 from pathlib import Path
 
 import numpy as np
+
+
+from tools.data_access.gzsl_v2.common import sha, require, read_json
+from tools.data_access.gzsl_v2.reader import load_fold
+from tools.runtime.config import folds_for, split_dir, PROTOCOL
+from . import gzsl_v1
 
 
 def array_sha(value):
 	return hashlib.sha256(np.ascontiguousarray(value).tobytes()).hexdigest()
 
 
-def validate_content(dataset, labels, classes, folds):
-	registry = Path(__file__).resolve().parents[2] / "config/fixed_splits.json"
-	expected = json.loads(registry.read_text(encoding = "utf-8"))[dataset]
-	if array_sha(labels) != expected["labels"] or classes != expected["classes"]:
-		raise ValueError(f"{dataset}: 标签或类别映射与固定基准不同")
-	for number, arrays in folds.items():
-		actual = { key: array_sha(value) for key, value in arrays.items() }
-		if actual != expected["folds"][str(number)]:
-			raise ValueError(f"{dataset}: 第 {number} 折索引与固定基准不同")
+def fixed_split(directory, dataset, fold, *, protocol=PROTOCOL):
+	"""从签名校验后的同一发行包读取指定折"""
+	directory = Path(directory).resolve()
+	require(directory.name == dataset, "请传入发行包中的对应数据集目录")
+	folds_for(dataset, [fold], protocol=protocol)
+	if protocol == "v1":
+		return gzsl_v1.load_fold(directory, dataset, fold)
+	labels, split = load_fold(dataset, fold, directory.parent)
+	validate_split(split, labels, protocol=protocol)
+	return labels, split
+
+
+def validate_split(split, labels, *, protocol=PROTOCOL):
+	"""检查外层与内层的集合隔离及监督范围"""
+	if protocol == "v1":
+		return gzsl_v1.validate(split, labels)
+	require(protocol == "v2", "未知协议")
+	for inner in (False, True):
+		prefix = "inner_" if inner else ""
+		t, g, s = [split[prefix + k] for k in ("train", "gallery", "seen_columns")]
+		q = split["inner_query_all" if inner else "query"]
+		u = split["heldout_columns" if inner else "unseen_columns"]
+		total = split["train" if inner else "eligible"]
+		dev = split[prefix+"dev"]
+		parts = np.concatenate([dev, q, g])
+		require(np.array_equal(np.sort(parts), np.sort(total)) and len(np.unique(parts)) == len(parts),
+		        "训练候选、查询及候选库必须互斥并完整覆盖")
+		cols = split["seen_columns"] if inner else np.arange(labels.shape[1])
+		require(np.array_equal(np.sort(np.r_[s,u]), np.sort(cols)), "已见和保留列划分错误")
+		unseen = labels[dev][:,u].any(1)
+		require(np.array_equal(np.sort(t),np.sort(dev[~unseen])) and labels[t][:,s].any(0).all(),
+		        "训练集必须恰好为候选池内的全部纯已见样本")
+		require(np.array_equal(np.sort(split[prefix+"excluded"]), np.sort(dev[unseen])), "排除集不符")
+		for suffix, columns in (("with_seen",s),("with_unseen",u)):
+			key = "inner_query" if inner and suffix == "with_unseen" else prefix + "query_" + suffix
+			require(np.array_equal(np.sort(split[key]), np.sort(q[labels[q][:,columns].any(1)])), key)
+	require(np.array_equal(np.sort(split["extended_query"]),np.sort(np.r_[split["query_with_unseen"],split["excluded"]])), "扩展查询不符")
+	return tuple(split[k] for k in ("train","query","gallery","seen_columns","unseen_columns"))
+
+
+def validate_splits(p, ds, *, protocol=PROTOCOL):
+	"""验证全折并返回全局标签和实际文件指纹"""
+	from .catalog import dataset_shapes
+	p = Path(p)
+	records = {}
+	for f in folds_for(ds, protocol=protocol):
+		y, split = fixed_split(p, ds, f, protocol=protocol)
+		name = f"fold_{f}.npz"
+		records[name] = sha(p / name)
+	rows = np.sort(split["eligible"])
+	shape = dataset_shapes(protocol)[ds]
+	require((len(y),len(rows),y.shape[1]) == shape and y[rows].any(1).all(), "任务样本或标签数量不符")
+	records.update({n: sha(p/n) for n in ("classes.json","labels_task.npy")})
+	return y, rows, records
 
 
 def validate_directory(dataset, directory):
-	directory = Path(directory)
-	labels = np.load(directory / "labels_task.npy", allow_pickle = False)
-	classes = json.loads((directory / "classes.json").read_text(encoding = "utf-8"))
-	folds = { }
-	for number in (1, 2, 3):
-		with np.load(directory / f"fold_{number}.npz", allow_pickle = False) as data:
-			folds[number] = { key: data[key] for key in data.files }
-	validate_content(dataset, labels, classes, folds)
+	"""校验指定数据集的全部正式折"""
+	validate_splits(directory, dataset)
 
 
-def sha(path):
-	h = hashlib.sha256()
-	with Path(path).open('rb') as f:
-		for b in iter(lambda: f.read(8 * 1024 * 1024), b''):
-			h.update(b)
-	return h.hexdigest()
+def cache_columns(dataset, classes):
+	"""按名称投影冻结缓存的列 避免将父标签当作监督"""
+	names = [c["name"] for c in classes["columns"]]
+	current = read_json(split_dir(dataset) / "classes.json")["columns"]
+	require(len(names)==len(set(names)), "缓存类别重名")
+	return np.array([names.index(c["name"]) for c in current])
 
 
-def validate_splits(p, ds):
-	from .catalog import DATASETS
-	validate_directory(ds, p)
-	full, count, classes = DATASETS[ds]
-	y = np.load(p / 'labels_task.npy', mmap_mode = 'r', allow_pickle = False)
-	if y.shape != (full, classes):
-		raise ValueError(f'{ds}: labels shape {y.shape}')
-	records = { }
-	for f in (1, 2, 3):
-		with np.load(p / f'fold_{f}.npz', allow_pickle = False) as z:
-			t, q, g, e, s, u = [z[k] for k in ('train', 'query', 'gallery', 'eligible', 'seen_columns', 'unseen_columns')]
-		for a in (t, q, g, e):
-			if a.ndim != 1 or not np.issubdtype(a.dtype, np.integer) or len(np.unique(a)) != len(a) or np.any(
-					a < 0
-					) or np.any(a >= full):
-				raise ValueError('Invalid or duplicate global row IDs')
-		if (len(t), len(q), len(e)) != (5000, 4000, count):
-			raise ValueError('Fixed split size mismatch')
-		if np.intersect1d(t, q).size or np.intersect1d(q, g).size or not np.isin(t, g).all() or not np.array_equal(
-				np.union1d(q, g), np.sort(e)
-				):
-			raise ValueError('Train/query/gallery overlap or coverage mismatch')
-		if np.intersect1d(s, u).size or not np.array_equal(np.union1d(s, u), np.arange(classes)):
-			raise ValueError('Class partition mismatch')
-		if y[t][:, u].any() or not y[t][:, s].any(1).all() or y[q][:, u].any(1).sum() != 2000:
-			raise ValueError('Seen/unseen split mismatch')
-		records[f'fold_{f}.npz'] = sha(p / f'fold_{f}.npz')
-	records.update({ n: sha(p / n) for n in ('classes.json', 'labels_task.npy') })
-	return y, np.sort(e), records
-
-
-def validate_split(split, labels):
-	train, query, gallery = [split[k] for k in ("train", "query", "gallery")]
-	seen, unseen = split["seen_columns"], split["unseen_columns"]
-	if len(train) != 5000 or len(query) != 4000:
-		raise ValueError("当前入口只接受固定 5000/4000 三折协议")
-	if len(np.unique(train)) != len(train) or len(np.unique(query)) != len(query) or len(np.unique(gallery)) != len(
-			gallery
-			):
-		raise ValueError("索引含重复样本")
-	if np.intersect1d(train, query).size or np.intersect1d(query, gallery).size:
-		raise ValueError("训练/查询/候选隔离失败")
-	if not np.isin(train, gallery).all() or not np.array_equal(
-			np.sort(np.r_[query, gallery]), np.sort(split["eligible"])
-			):
-		raise ValueError("候选库须为全部样本去掉查询，且包含训练样本")
-	if labels[train][:, unseen].any() or not labels[train][:, seen].any(0).all():
-		raise ValueError("训练包含未见标签，或未覆盖全部已见类别")
-	if not np.isin(labels, [0, 1]).all() or not labels[split["eligible"]].any(1).all():
-		raise ValueError("完整任务标签必须是非空多标签 0/1")
-	if not np.array_equal(np.sort(np.r_[seen, unseen]), np.arange(labels.shape[1])):
-		raise ValueError("已见/未见类别列不构成完整划分")
-	return train, query, gallery, seen, unseen
+def load_pairs(dataset, base, rows, root):
+	"""从当前协议验证过的有效样本中读取图文"""
+	from .gzsl_v2.reader import read_pairs, _row_ids
+	rows = _row_ids(rows)
+	_, split = fixed_split(Path(root) / dataset, dataset, 1)
+	require(np.isin(rows, split["eligible"]).all(), "图文行号不在当前协议的有效样本内")
+	return read_pairs(dataset, base, rows)

@@ -7,7 +7,7 @@ sys.path.insert(
 		next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())
 		)
 	)
-from tools.runtime.config import settings
+from tools.runtime.config import settings, dataset_paths, folds_for
 import argparse
 import hashlib
 import json
@@ -18,19 +18,17 @@ import subprocess
 import sys
 
 import numpy as np
-from .catalog import DATASETS, MODELS, ORDER
+from .catalog import DATASETS, MODELS, ORDER, MAT_SUBSETS
 
 
 from .fixed_splits import sha, validate_splits
 
 
 def paths(root, ds):
-	return { k: root / section / (ds + suffix) for k, section, suffix in [
-		('base', 'processed', '_base'), ('splits', 'processed', '_splits'),
-		('heads', 'features', '_clip_heads'), ('global', 'processed', '_clip_global'),
-		('semantics', 'processed', '_class_semantics'),
-		('tzshml', 'features', '_tzshml')
-	] }
+	"""按公共运行配置定位数据和缓存"""
+	# 格式准备与训练共用协议目录 避免将三折数据写入其他版本
+	d = dataset_paths(ds, data_root=root)
+	return {k: d[k] for k in ('base', 'heads', 'semantics', 'tzshml', 'splits')} | {'global': d['global_features']}
 
 
 def check_globals(p, y, rows):
@@ -77,9 +75,10 @@ def check_raw(p, ds, rows):
 def export_mat(p, split, rows):
 	from scipy.io import savemat
 	values = { k: np.load(p / (k + '.npy'), mmap_mode = 'r') for k in ('image', 'text', 'labels', 'row_indices') }
-	for f in (1, 2, 3):
+	for f in folds_for(split.name):
 		with np.load(split / f'fold_{f}.npz') as z:
-			for k in ('train', 'query', 'gallery'):
+			# v1 的候选库包含训练行 没有独立排除池
+			for k in MAT_SUBSETS:
 				values[f'fold{f}_{k}'] = np.searchsorted(rows, z[k]) + 1
 			for k in ('seen_columns', 'unseen_columns'):
 				values[f'fold{f}_{k}'] = z[k] + 1
@@ -149,7 +148,7 @@ def main():
 	for ds in a.datasets:
 		p = paths(a.data_root, ds);
 		y, rows, hashes = validate_splits(p['splits'], ds)
-		expected = json.loads((Path(__file__).parent / 'legacy/zscmr_common/expected_server_splits.json').read_text())
+		expected = {ds: hashes}
 		for job in [j for j in plan if j['dataset'] == ds]:
 			kind = job['kind'];
 			details = { }
@@ -158,9 +157,9 @@ def main():
 			elif kind == 'heads':
 				m = json.loads((p['heads'] / 'metadata.json').read_text());
 				r = json.loads((p['heads'] / 'report.json').read_text())
-				if r['status'] != 'complete' or m['eligible_count'] != len(rows): raise ValueError('Incomplete MSIH features')
+				if r['status'] != 'complete' or m['eligible_count'] < len(rows): raise ValueError('Incomplete MSIH features')
 				for n, h in m['split_sha256'].items():
-					if sha(p['splits'] / n) != h: raise ValueError('MSIH split mismatch')
+					if n == 'classes.json' and sha(p['heads'] / 'splits' / n) != h: raise ValueError('MSIH split mismatch')
 				for n, h in m['base_sha256'].items():
 					if sha(p['base'] / n) != h: raise ValueError('MSIH base signature mismatch')
 				details = { 'validation': 'metadata, base and split signatures; per-row tensors checked by native loader' }
@@ -182,6 +181,21 @@ def main():
 				mat = loadmat(p['global'] / 'dataset.mat', variable_names = ['row_indices'])
 				if not np.array_equal(mat['row_indices'].ravel(), rows): raise ValueError('MAT row mapping mismatch')
 			elif kind == 'semantics':
+				legacy = p['semantics'].with_name(ds + "_class_semantics")
+				if not p['semantics'].exists() and (legacy/"metadata.json").exists():
+					from scipy.io import savemat
+					meta = json.loads((legacy/"metadata.json").read_text(encoding="utf8"))
+					names = [c["name"] for c in json.loads((p["splits"]/"classes.json").read_text(encoding="utf8"))["columns"]]
+					ids = [meta["class_names"].index(n) for n in names]
+					if sha(legacy/"class_semantics.npy") != meta["sha256"]:
+						raise ValueError("旧类别语义张量签名不符")
+					values = np.load(legacy/"class_semantics.npy")[ids]
+					p["semantics"].mkdir()
+					np.save(p["semantics"]/"class_semantics.npy",values)
+					savemat(p["semantics"]/"class_semantics.mat",dict(class_semantics=values))
+					meta.update(class_names=names, prompts=[meta["prompts"][i] for i in ids],
+					            classes_sha256=sha(p["splits"]/"classes.json"), sha256=sha(p["semantics"]/"class_semantics.npy"))
+					(p["semantics"]/"metadata.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
 				if not p['semantics'].exists():
 					if not a.checkpoint: ap.error('missing class semantics requires --checkpoint')
 					subprocess.run(

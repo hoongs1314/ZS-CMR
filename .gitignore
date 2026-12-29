@@ -176,3 +176,11 @@ pretrained_models/
 !/config/checks/nuswide/fold_[123].npz
 !/config/checks/coco2017/fold_[123].npz
 !/config/checks/mirflickr/fold_[123].npz
+
+# 历史三折只用于显式选择的 v1 补实验
+!/tools/data_access/gzsl_splits_v1/*/labels_task.npy
+!/tools/data_access/gzsl_splits_v1/*/fold_[123].npz
+
+# 正式 v2 索引随项目分发 不包含原图与特征
+!/tools/data_access/gzsl_splits_v2/*/labels_task.npy
+!/tools/data_access/gzsl_splits_v2/*/fold_[1234].npz

@@ -1,4 +1,4 @@
-"""MSIH：已提取特征的三折多标签 GZSL 入口。"""
+"""MSIH：固定协议的 多标签 GZSL 入口。"""
 import argparse
 import json
 import random
@@ -10,9 +10,15 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
+import sys
+import tempfile
+import os
+import shutil
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from tools.runtime.config import PROTOCOL
 from adapter import add_reconstruction_arguments, reconstruction_options
-from gzsl_data import FeatureDataset, check_features, load_bundle, require
-from gzsl_metrics import evaluate_direction
+from gzsl_data import FrozenHeadSource, FeatureDataset, check_features, load_bundle, require
+from evaluation.metrics.hashing import evaluate_direction_v11
 
 
 def model_config(dataset, cli):
@@ -20,7 +26,7 @@ def model_config(dataset, cli):
 	name = { "nuswide": "NUSWIDE", "coco": "MSCOCO", "mirflickr": "MIRFlickr" }[dataset]
 	coco = dataset == "coco"
 	config = SimpleNamespace(
-		GZSL = True, DATASET_NAME = name, CODE_LEN = cli.bits, NUM_LAYER = 1, NHEAD = 1,
+		GZSL = True, seed = getattr(cli, "seed", 2026), DATASET_NAME = name, CODE_LEN = cli.bits, NUM_LAYER = 1, NHEAD = 1,
 		DROPOUT = 0.5, ACT = "gelu", HARD_MASK = "True", GLOBAL_CONCAT = "False",
 		GLOBAL_CONCAT_Learned = "False", LR = 0.001, WD = 1e-5,
 		TEMPERATURE = 0.3 if coco else 0.5, hard_mask_threshold = 0.3 if coco else 0.8,
@@ -151,10 +157,30 @@ def encode(models, loader, device):
 
 
 def run(cli):
+	"""按指定阶段加载固定划分 并训练或核对单折"""
 	require(cli.batch_size >= 2 and cli.eval_batch_size >= 1 and cli.workers >= 0, "Invalid batch size/workers")
 	require(cli.epochs is None or cli.epochs > 0, "epochs must be positive")
-	root, labels, split, metadata, fingerprint = load_bundle(cli.features, cli.splits, cli.fold)
-	checked = check_features(root, labels, split, full = cli.full_check)
+	stream = None
+	if cli.head_source == "stream":
+		stream = FrozenHeadSource(cli.splits, cli.fold, cli.device)
+		labels, split, fingerprint = stream.labels, stream.split, stream.fingerprint
+		metadata = {"dataset": cli.splits.name}
+	else:
+		root, labels, split, metadata, fingerprint = load_bundle(cli.features, cli.splits, cli.fold)
+	fingerprint["stage"] = cli.stage
+	if cli.stage == "inner":
+		# 内层只允许正式训练池内的图文 需保留含已见查询用于同分判定
+		split = dict(eligible=np.union1d(split["train"], split["inner_query_all"]) if PROTOCOL=="v1" else split["train"], train=split["inner_train"], query=split["inner_query_all"],
+		             gallery=split["inner_gallery"], seen_columns=split["inner_seen_columns"],
+		             unseen_columns=split["heldout_columns"])
+	if stream is None:
+		checked = check_features(root, labels, split, full = cli.full_check)
+	else:
+		# 抽检图文仅做连接检查 不使用评价输出决定训练配置
+		rows = split["eligible"] if cli.full_check else np.array([split[k][0] for k in ("train","query","gallery")])
+		decoded = sum(len(batch[0]) for batch in stream.batches(rows))
+		checked = dict(source="frozen_clip_stream", decoded=decoded, full_feature_check=cli.full_check,
+		               **{k:len(split[k]) for k in ("eligible","train","query","gallery")})
 	print(json.dumps(checked, indent = 2), flush = True)
 	if cli.mode == "check":
 		return
@@ -165,14 +191,14 @@ def run(cli):
 	torch.cuda.set_device(device)
 	print(f"Device: {device} {torch.cuda.get_device_name(device)}", flush = True)
 	cli.device = str(device)
-	config = model_config(metadata["dataset"], cli)
+	config = model_config("coco" if metadata["dataset"]=="coco2017" else metadata["dataset"], cli)
 	output = Path(cli.output).resolve()
 	output.mkdir(parents = True, exist_ok = True)
 	checkpoint = output / "last.pt"
 	restoring = cli.resume or cli.mode == "eval"
 	state = None
 	if restoring and checkpoint.is_file():
-		state = torch.load(checkpoint, map_location = "cpu")
+		state = torch.load(checkpoint, map_location = "cpu", weights_only=False)
 		require(state["fingerprint"] == fingerprint and state["fold"] == cli.fold, "Checkpoint dataset/split mismatch")
 		require(state["seed"] == cli.seed and state["batch_size"] == cli.batch_size, "Checkpoint seed/batch size mismatch")
 		old_config = dict(state["config"])
@@ -205,29 +231,49 @@ def run(cli):
 			)
 	from transformers import set_seed
 	from trainer.trainer_g_folder import Trainer
+	require(cli.seed == 2026, "seed must be 2026")
 	set_seed(cli.seed)
 	# 复用作者的 D3、mixup 和损失函数，绕过作者固定路径的 BaseTrainer 初始化。
 	trainer = Trainer.__new__(Trainer)
 	trainer.args = config
 	models = make_models(config, state["masks"] if state else None)
+	if cli.mode == "train":
+		train_data = stream.training_data(split["train"]) if stream else FeatureDataset(root, split["train"], labels)
 	if state:
 		for model, weights in zip(models, state["models"]):
 			model.load_state_dict(weights)
 			model.set_alpha(state["epoch"] - 1)
-	else:
-		train_data = FeatureDataset(root, split["train"], labels)
-		trainer.I_tr_source = np.empty((len(train_data), 144, 512), dtype = np.float32)
-		trainer.T_tr_source = np.empty((len(train_data), 96, 512), dtype = np.float32)
-		for index in range(len(train_data)):
-			ia, ta, _, _, _, _ = train_data[index]
-			trainer.I_tr_source[index], trainer.T_tr_source[index] = ia.numpy(), ta.numpy()
-		# 仅使用纯已见训练样本；不读取查询或检索库特征来选择 head。
+	elif stream:
+		# 训练特征已在内存 用同一数组为 D³ 选头 不再生成第二份临时文件
+		trainer.I_tr_source, trainer.T_tr_source = [t.numpy() for t in train_data.tensors[:2]]
 		for model, select in zip(models, (trainer.load_image_init_mask, trainer.load_text_init_mask)):
 			mask = select()
-			require(int(mask.sum()) > 0, "D3 selected no heads; review the hard-mask threshold")
+			require(int(mask.sum()) > 0, "D3 selected no heads")
 			model.hard_mask = mask.to(device)
 			model.update_mask()
 		del trainer.I_tr_source, trainer.T_tr_source
+	else:
+		# 大折两块特征合计超过 31 GiB 使用本次任务独占的磁盘映射保持全部训练行
+		# 大折优先在输出盘进行 若空间不足则检查共享内存盘 绝不截断训练样本
+		required = len(train_data) * (144 + 96) * 512 * 4 + 2 * 1024 ** 3
+		custom = os.getenv("ZS_CMR_D3_TEMP")
+		candidates = [Path(custom).expanduser()] if custom else [output, Path("/dev/shm")]
+		scratch = next((p for p in candidates if p.is_dir() and os.access(p, os.W_OK)
+		                and shutil.disk_usage(p).free >= required), None)
+		require(scratch is not None, f"D³ 临时空间不足，请指定至少 {required / 1024**3:.1f} GiB 的 ZS_CMR_D3_TEMP")
+		with tempfile.TemporaryDirectory(dir=scratch, prefix="d3_") as temp:
+			trainer.I_tr_source = np.memmap(Path(temp)/"image.bin", mode="w+", dtype=np.float32, shape=(len(train_data), 144, 512))
+			trainer.T_tr_source = np.memmap(Path(temp)/"text.bin", mode="w+", dtype=np.float32, shape=(len(train_data), 96, 512))
+			for index in range(len(train_data)):
+				ia, ta, _, _, _, _ = train_data[index]
+				trainer.I_tr_source[index], trainer.T_tr_source[index] = ia.numpy(), ta.numpy()
+			# 仅使用纯已见训练样本；不读取查询或检索库特征来选择 head。
+			for model, select in zip(models, (trainer.load_image_init_mask, trainer.load_text_init_mask)):
+				mask = select()
+				require(int(mask.sum()) > 0, "D3 selected no heads; review the hard-mask threshold")
+				model.hard_mask = mask.to(device)
+				model.update_mask()
+			del trainer.I_tr_source, trainer.T_tr_source
 	optimizers = [torch.optim.Adam(model.parameters(), lr = config.LR, weight_decay = config.WD) for model in models]
 	discriminator = d_optimizer = None
 	if cli.mode == "train" and hasattr(config, "gan_weight"):
@@ -248,7 +294,7 @@ def run(cli):
 		torch.set_rng_state(state["torch_rng"])
 		torch.cuda.set_rng_state(state["cuda_rng"], device)
 	info = {
-		"protocol": "custom multilabel GZSL, unified gallery, MAP@50",
+		"protocol": PROTOCOL,
 		"dataset": metadata["dataset"], "fold": cli.fold, "seed": cli.seed,
 		"config": vars(config), "fingerprint": fingerprint,
 		"feature_check": checked, "torch": torch.__version__,
@@ -259,7 +305,7 @@ def run(cli):
 	(output / "run.json").write_text(json.dumps(info, indent = 2), encoding = "utf-8")
 	if cli.mode == "train":
 		loader = DataLoader(
-			FeatureDataset(root, split["train"], labels), batch_size = cli.batch_size,
+			train_data, batch_size = cli.batch_size,
 			shuffle = True, num_workers = cli.workers, pin_memory = True
 			)
 		start = state["epoch"] if state else 0
@@ -274,14 +320,15 @@ def run(cli):
 			save_checkpoint(
 				checkpoint, models, optimizers, epoch + 1, config, fingerprint, cli, discriminator, d_optimizer
 				)
-			with (output / "train.jsonl").open("a", encoding = "utf-8") as stream:
-				stream.write(json.dumps({ "epoch": epoch + 1, "loss": loss }) + "\n")
+			with (output / "train.jsonl").open("a", encoding = "utf-8") as history_file:
+				history_file.write(json.dumps({ "epoch": epoch + 1, "loss": loss }) + "\n")
 			print(f"Epoch {epoch + 1}/{config.EPOCHS_SELECT} loss={loss:.6f}; checkpoint saved", flush = True)
+		del loader, train_data
 	# 按样本分批编码；内存中只保留哈希码，不堆积整库 head 特征。
 	codes = { }
-	for subset in ("query", "gallery"):
+	for subset in (("query", "gallery", "excluded") if PROTOCOL=="v2" and cli.stage=="formal" and cli.bits==32 else ("query", "gallery")):
 		rows = np.sort(split[subset])
-		loader = DataLoader(
+		loader = stream.batches(rows, min(cli.eval_batch_size,48)) if stream else DataLoader(
 			FeatureDataset(root, rows, labels), batch_size = cli.eval_batch_size,
 			shuffle = False, num_workers = cli.workers, pin_memory = True
 			)
@@ -290,18 +337,20 @@ def run(cli):
 	qrows, grows = np.sort(split["query"]), np.sort(split["gallery"])
 	result = {
 		"epoch": (state["epoch"] if cli.mode == "eval" else config.EPOCHS_SELECT),
-		"topk": 50, "tie_break": "ascending global row_index",
-		"evaluation_role": "legacy_diagnostic_only; official results are produced by run_experiment.py in evaluation/results.json",
+		"protocol": PROTOCOL, "stage": cli.stage, "ties": "expected AP",
 		"fingerprint": fingerprint, "fold": cli.fold, "bits": cli.bits
 	}
 	for name, qi, gi in (("I2T", 0, 1), ("T2I", 1, 0)):
-		result[name] = evaluate_direction(
+		result[name], _ = evaluate_direction_v11(
 			codes["query"][qi], codes["gallery"][gi],
 			labels[qrows], labels[grows],
-			split["seen_columns"], split["unseen_columns"]
+			split["seen_columns"], split["unseen_columns"], device
 			)
 	np.savez_compressed(
-		output / "hash_codes.npz", query_rows = qrows, gallery_rows = grows,
+		output / "hash_codes.npz", stage=cli.stage, protocol=PROTOCOL, seed=cli.seed, manifest_id=fingerprint["manifest_id"],
+		**(dict(excluded_rows=np.sort(split["excluded"]), excluded_image=codes["excluded"][0],
+		        excluded_text=codes["excluded"][1]) if "excluded" in codes else {}),
+		query_rows = qrows, gallery_rows = grows, fold=cli.fold, dataset=Path(cli.splits).name,
 		query_image = codes["query"][0], query_text = codes["query"][1],
 		gallery_image = codes["gallery"][0], gallery_text = codes["gallery"][1]
 		)
@@ -311,19 +360,21 @@ def run(cli):
 
 def parse_args():
 	parser = argparse.ArgumentParser(description = __doc__)
+	parser.add_argument("--head-source", choices=("cache","stream"), default="cache")
 	parser.add_argument("--features", required = True, type = Path)
 	parser.add_argument("--splits", required = True, type = Path)
 	parser.add_argument("--output", type = Path)
 	parser.add_argument("--mode", choices = ("check", "train", "eval"), default = "check")
-	parser.add_argument("--fold", type = int, choices = (1, 2, 3), default = 1)
-	parser.add_argument("--bits", type = int, choices = (8, 16, 32, 64, 128), default = 32)
+	parser.add_argument("--fold", type = int, default = 1)
+	parser.add_argument("--bits", type = int, choices = (16, 32, 64, 128), default = 32)
 	parser.add_argument("--device", default = "cuda:0")
 	parser.add_argument("--token-mixup", choices=("linear", "random-head", "response-head"), default="linear")
 	parser.add_argument("--epochs", type = int)
-	parser.add_argument("--seed", type = int, default = 2024)
+	parser.add_argument("--seed", type = int, default = 2026)
 	parser.add_argument("--batch-size", type = int, default = 128)
 	parser.add_argument("--eval-batch-size", type = int, default = 256)
 	parser.add_argument("--workers", type = int, default = 0)
+	parser.add_argument("--stage", choices=("inner","formal"), default="formal")
 	parser.add_argument("--full-check", action = "store_true", help = "Decode and validate every feature file")
 	parser.add_argument("--resume", action = "store_true", help = "Resume from output/last.pt at the last saved epoch")
 	add_reconstruction_arguments(parser)

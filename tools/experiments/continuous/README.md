@@ -1,5 +1,6 @@
 # 连续表示评价
 
+> run_existing.py 仅支持 v2，保留作规划参考。v1 单次评价使用[公共评价入口](../../../evaluation/README.md)。
 本目录的 run_existing.py 用于已有方法产物的连续表示重评，保留固定样本编号。新训练使用各方法的独立
 run_experiment.py，方法改造由使用者负责。
 

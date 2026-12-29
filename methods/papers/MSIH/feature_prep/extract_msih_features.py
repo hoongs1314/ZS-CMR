@@ -160,6 +160,10 @@ def check_record(data, sample, label):
 def run(args):
 	base, splits, output = args.input.resolve(), args.splits.resolve(), args.output.resolve()
 	require(args.batch_size > 0 and args.limit >= 0, "batch-size 必须为正，limit 不能为负")
+	from tools.data_access.fixed_splits import validate_splits
+	from tools.runtime.config import folds_for
+	validate_splits(splits, splits.name)
+	fold_files = tuple(f"fold_{n}.npz" for n in folds_for(splits.name))
 	meta, labels, eligible, samples, texts, source_hashes = prepare_inputs(base, splits)
 	image_root = (args.image_root or Path(meta["image_root"])).resolve()
 	rows = eligible if args.limit == 0 else eligible[:args.limit]
@@ -180,7 +184,7 @@ def run(args):
 		"split_sha256": { p.name: sha256(p) for p in sorted(splits.iterdir())
 											if p.name in [
 												"labels_task.npy", "classes.json", "protocol.json",
-												"fold_1.npz", "fold_2.npz", "fold_3.npz"
+												*fold_files
 											] },
 		"extractor_sha256": sha256(__file__), "clip_inputs_sha256": sha256(vendor.parent / "clip_inputs.py"),
 		"vendor_sha256": { p.name: sha256(p) for p in vendor.iterdir()
@@ -205,7 +209,7 @@ def run(args):
 	directory.mkdir(exist_ok = True)
 	split_out = output / "splits"
 	split_out.mkdir(exist_ok = True)
-	for name in ("classes.json", "protocol.json", "fold_1.npz", "fold_2.npz", "fold_3.npz"):
+	for name in ("classes.json", "protocol.json", *fold_files):
 		shutil.copyfile(splits / name, split_out / name)
 	report = {
 		"status": "running", "selected": len(rows), "eligible": len(eligible),

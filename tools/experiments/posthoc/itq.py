@@ -5,7 +5,7 @@ from .features import paired, matrix
 
 
 class ITQHash:
-	def __init__(self, bits, iterations = 50, seed = 2024):
+	def __init__(self, bits, iterations = 50, seed = 2026):
 		self.bits, self.iterations, self.seed = int(bits), int(iterations), int(seed)
 		if self.bits < 1 or self.iterations < 1:
 			raise ValueError('ITQ码长和迭代数必须为正数')

@@ -17,7 +17,7 @@
 | itq.py          | 共享PCA-ITQ，沿用CLIP基线的旋转初始化与优化；有效秩检查               |
 | agh.py          | 一层AGH，训练集K-means锚点、归一化锚图、样本外谱映射                 |
 | run.py          | 单个/多个模型、数据集、折、码长编排；来源检查、编码及公共评价                 |
-| summarize.py    | 按指定模型、数据集、候选及码长核验逐查询产物并生成三折均值；默认ITQ；兼容新旧目录与显式结果清单，先种子后折汇总       |
+| summarize.py    | 按指定模型、数据集、候选及码长核验逐查询产物并生成各折均值；默认ITQ；兼容新旧目录与显式结果清单，先种子后折汇总       |
 | test_summary.py | 汇总均值、缺失/重复实验和空指标语义检查                            |
 | test_itq_agh.py | 旧ITQ数值对照、AGH稠密图参考、保存重载、公共评分及新候选汇总               |
 | SOURCES.json    | 上游源码固定提交、URL、SHA-256与验证边界                       |
@@ -33,12 +33,12 @@
 **SH**
 ：堆叠训练图文，以协方差PCA建立坐标，按各轴训练min/max构建区间，按平方频率选择非平凡单轴谱函数。高频函数支持bit超过输入维数。零方差方向剔除；没有有效方差时报错。PCA特征向量最大绝对值分量固定为正；同值谱函数按轴/频率顺序。中心化与原MATLAB投影/区间一起平移等价；未白化。记录查询/库超出训练区间的比例，不用测试范围重拟合。
 
-**ITQ（PCA-ITQ）**：训练图文堆叠后共享中心化与PCA，再交替更新二值码和正交旋转，默认50次更新、seed2024。与现有CLIP基线一致，使用RandomState/QR随机正交初始化；作者代码用SVD初始化且
-`0:n_iter`执行51次更新，本模块明确执行50次。无白化。码长不能超过输入维度或训练特征有效秩，不补零或改用随机投影。MDVAE的64维表示只覆盖8/16/32/64
+**ITQ（PCA-ITQ）**：训练图文堆叠后共享中心化与PCA，再交替更新二值码和正交旋转，默认50次更新、seed2026。与现有CLIP基线一致，使用RandomState/QR随机正交初始化；作者代码用SVD初始化且
+`0:n_iter`执行51次更新，本模块明确执行50次。无白化。码长不能超过输入维度或训练特征有效秩，不补零或改用随机投影。MDVAE的64维表示只覆盖16/32/64
 bit；请求128 bit会在计划的unsupported中记录，并在执行前拒绝该批次，需拆分运行。有效秩不足在拟合时报错，保留failure.json。
 
 **AGH（1-AGH）**
-：对应作者一层版本，不包含2-AGH的分层阈值扩展。训练图文共享K-means锚点，默认300个锚点、2个近邻，与作者demo一致；20次Lloyd迭代、固定seed2024及随机训练点初始化是本项目选择。带宽为训练点到第s近锚点距离的均值。构建行归一化高斯亲和矩阵Z及锚点度Λ，分解Λ⁻¹ᐟ²ZᵀZΛ⁻¹ᐟ²，保存样本外映射Λ⁻¹ᐟ²VΣ⁻¹ᐟ²。沿用作者排除特征值>
+：对应作者一层版本，不包含2-AGH的分层阈值扩展。训练图文共享K-means锚点，默认300个锚点、2个近邻，与作者demo一致；20次Lloyd迭代、固定seed2026及随机训练点初始化是本项目选择。带宽为训练点到第s近锚点距离的均值。构建行归一化高斯亲和矩阵Z及锚点度Λ，分解Λ⁻¹ᐟ²ZᵀZΛ⁻¹ᐟ²，保存样本外映射Λ⁻¹ᐟ²VΣ⁻¹ᐟ²。沿用作者排除特征值>
 =0.999的规则，另排除<
 =1e-12的数值零；不足请求码长时报错。无需PCA，码长可超过输入维度，但小于锚点数且受有效非平凡谱方向数限制。距离分块计算，不构造全量样本×样本图；Z为NumPy稠密数组，内存随训练向量数×锚点数增长。
 
@@ -69,10 +69,10 @@ stage1-results默认是manifest所在目录，按“方法_数据集_foldN/resul
 
 从仓库根目录执行。使用 `torch221`：Python 3.12.16、NumPy 1.26.4、PyTorch 2.2.1+cu121（CUDA 运行库 12.1），先执行 `conda activate torch221`。通过 `--device` 选择 GPU 0、GPU 1 或 CPU；设备编号按当前进程可见设备解释。
 
-正式运行按三个数据集、三折和各方法支持的全部码长拟合 ITQ。每折使用全部 5000 对训练图文。默认按 8、16、32、64、128 bit 升序；MDVAE 的 64 维表示对应四档 ITQ。指定码长时会检查与输入维度的兼容性。
+正式运行按三个数据集、各折和各方法支持的全部码长拟合 ITQ。每折使用本折全部训练图文。默认按 16、32、64、128 bit 升序；MDVAE 的 64 维表示对应三档 ITQ。指定码长时会检查与输入维度的兼容性。
 
 ~~~bash
-python -B -m tools.experiments.posthoc.run --manifest "$STAGE1_MANIFEST" --output "$NEW_OUTPUT" --methods JFSE MDVAE DePro-ML PuXIM-ML --datasets mirflickr coco2017 nuswide --folds 1 2 3 --encoders itq --device cuda:0 --execute
+python -B -m tools.experiments.posthoc.run --manifest "$STAGE1_MANIFEST" --output "$NEW_OUTPUT" --methods JFSE MDVAE DePro-ML PuXIM-ML --datasets mirflickr coco2017 nuswide --encoders itq --device cuda:0 --execute
 ~~~
 
 `STAGE1_MANIFEST` 指向阶段 1 来源清单，`NEW_OUTPUT` 指向本批新目录。其他编码方法通过 `--encoders` 单独指定。
@@ -83,8 +83,8 @@ python -B -m tools.experiments.posthoc.run --manifest "$STAGE1_MANIFEST" --outpu
 from tools.experiments.posthoc.itq import ITQHash
 from tools.experiments.posthoc.agh import AnchorGraphHash
 
-encoder = ITQHash(bits=32, iterations=50, seed=2024)
-# 或 AnchorGraphHash(bits=32, anchors=300, neighbors=2, iterations=20, seed=2024)
+encoder = ITQHash(bits=32, iterations=50, seed=2026)
+# 或 AnchorGraphHash(bits=32, anchors=300, neighbors=2, iterations=20, seed=2026)
 encoder.fit(train_image, train_text)
 image_codes = encoder.encode(query_image)
 text_codes = encoder.encode(gallery_text)
@@ -96,13 +96,13 @@ encoder.save('encoder.npz')
 批次目录保存plan.json、results.json、summary.csv，异常时另存failure.json。每组独立目录保存encoder.npz、fit_rows.npy、fit_history.json、codes_packed.npz、双向逐查询评分与results.json。参数文件使用普通数值NPZ，加载禁用pickle。
 
 二值码按little
-bitorder打包；文件含bits及查询/库编号。评价阶段在内存中使用严格-1/+1码，调用evaluation.metrics.hashing.evaluate_direction_v11，沿用精确并列期望。summary.csv按已见、未见、纯未见、混合顺序保存双向mAP@ALL及辅助指标；当前记录逐折，不把不完整折数冒充三折均值。
+bitorder打包；文件含bits及查询/库编号。评价阶段在内存中使用严格-1/+1码，调用evaluation.metrics.hashing.evaluate_direction_v11，沿用精确并列期望。summary.csv按已见、未见、纯未见、混合顺序保存双向mAP@ALL及辅助指标；当前记录逐折，不把不完整折数冒充各折均值。
 
 结果记录来源、指南、评分和模块代码SHA，训练耗时、编码耗时、参数/码文件字节数、位熵、恒定位、重复或互补位、码碰撞和图文配对汉明距离。evaluation_wall_seconds包含相关性计算和指标汇总，不作为纯检索速度比较。
 
 所有来源在使用前后检查签名；不写回原权重、特征、日志或工作簿。正式工作簿是否纳入新结果另按用户指示。
 
-四模型完整批次按模型分别保存90组时，可运行以下汇总入口。它要求三数据集、三折、两候选、8/16/32/64/128bit全部齐全，并逐项核验固定5000训练对、Bi-half100轮及原始逐查询评分。均值按三折等权计算，保留未舍入的0—1数值；展示时再转为百分数。
+四模型完整批次按模型分别保存88组时，可运行以下汇总入口。它要求三数据集、各折、两候选、16/32/64/128bit全部齐全，并逐项核验当折全部训练对、Bi-half100轮及原始逐查询评分。均值按各折等权计算，保留未舍入的0—1数值；展示时再转为百分数。
 
 ~~~bash
 python -B -m tools.experiments.posthoc.summarize \
@@ -110,32 +110,32 @@ python -B -m tools.experiments.posthoc.summarize \
   --output runs/posthoc_full_20261116T174448/summary
 ~~~
 
-输出results.json、metrics.csv、diagnostics.json及validation.json。全量逐折结果与三折均值分开保存，空指标保留为空，不转换为0。批次下须有JFSE、MDVAE、DePro-ML、PuXIM-ML四个子目录，且各自results.json完整；输出目录须不存在。
+输出results.json、metrics.csv、diagnostics.json及validation.json。全量逐折结果与各折均值分开保存，空指标保留为空，不转换为0。批次下须有JFSE、MDVAE、DePro-ML、PuXIM-ML四个子目录，且各自results.json完整；输出目录须不存在。
 
-新候选可通过`--methods`、`--datasets`、`--encoders`和`--bits`指定汇总矩阵，批次内仍按方法建立子目录。例如MDVAE两候选四个码长对应72组结果和24组三折均值：
+新候选可通过`--methods`、`--datasets`、`--encoders`和`--bits`指定汇总矩阵，批次内仍按方法建立子目录。例如MDVAE两候选三个码长对应66组结果和18组各折均值：
 
 ~~~bash
 python -B -m tools.experiments.posthoc.summarize \
   --batch runs/posthoc_itq_agh_full --methods MDVAE \
-  --datasets nuswide coco2017 mirflickr --encoders itq agh --bits 8 16 32 64 \
+  --datasets nuswide coco2017 mirflickr --encoders itq agh --bits 16 32 64 \
   --output runs/posthoc_itq_agh_full/summary_mdvae
 ~~~
 
-只有实际包含的三折全部齐全才生成均值；四候选使用同一评分器和CSV字段，可按method/dataset/bits/direction/scope比较。汇总核验沿用正式seed2024、5000训练对约束。新参数与来源保存在每组fit_config、encoder.npz和fit_history.json中；连续指标仍来自关联的stage1_provenance.continuous_result。
+只有实际包含的各折全部齐全才生成均值；四候选使用同一评分器和CSV字段，可按method/dataset/bits/direction/scope比较。汇总核验沿用正式seed2026、当折全部训练对约束。新参数与来源保存在每组fit_config、encoder.npz和fit_history.json中；连续指标仍来自关联的stage1_provenance.continuous_result。
 
-暂停后的批次可加`--allow-partial`核验已完成记录。该模式只对齐全的三折生成均值，一折或两折结果保留在逐折记录中；
+暂停后的批次可加`--allow-partial`核验已完成记录。该模式只对齐全的各折生成均值，一折或两折结果保留在逐折记录中；
 `results.json`中的`complete`表示360组矩阵是否齐全，`verified`表示已收录记录通过核验。`validation.json`的`complete`
 表示此次核验完成，`full_matrix_complete`单独记录完整矩阵状态。该入口不启动训练，也不恢复暂停进程。
 
 暂停时可加`--allow-partial`
-，只核验各目录已经完成的记录；仅对三折齐全的组合生成均值。此时results.json的complete仍按360组是否齐全设置，verified表示当前快照已核验。未齐三折的组合只保留逐折结果，表格显示“待完成”，不以已有一折或两折替代三折均值。该命令不启动训练或恢复暂停进程。
+，只核验各目录已经完成的记录；仅对各折齐全的组合生成均值。此时results.json的complete仍按360组是否齐全设置，verified表示当前快照已核验。未齐各折的组合只保留逐折结果，表格显示“待完成”，不以已有一折或两折替代各折均值。该命令不启动训练或恢复暂停进程。
 
 ## 本地验证
 
 ~~~bash
 ~~~
 
-Bi-half/SH合成检查覆盖64/512/1024维输入生成128bit；新增ITQ/AGH检查覆盖量化目标、稠密图谱参考、确定性、参数重载、有效秩限制、公共评分器接入及自定义候选三折汇总。2026-11-17三个posthoc测试模块共19项通过，均为本地CPU合成检查；未启动新候选的真实模型实验。
+Bi-half/SH合成检查覆盖64/512/1024维输入生成128bit；新增ITQ/AGH检查覆盖量化目标、稠密图谱参考、确定性、参数重载、有效秩限制、公共评分器接入及自定义候选各折汇总。2026-11-17三个posthoc测试模块共19项通过，均为本地CPU合成检查；未启动新候选的真实模型实验。
 
 
 ## 当前单实验与批量结果的汇总
@@ -145,7 +145,7 @@ Bi-half/SH合成检查覆盖64/512/1024维输入生成128bit；新增ITQ/AGH检�
 ```bash
 python -m tools.experiments.posthoc.summarize \
   --batch /path/to/experiment-results --methods MDVAE --datasets mirflickr \
-  --encoders itq --bits 8 16 32 64 --seeds 2024 --output /path/to/new-summary
+  --encoders itq --bits 16 32 64 --seeds 2026 --output /path/to/new-summary
 ```
 
-`--seeds` 指阶段1训练种子；量化拟合种子仍在逐次结果中保存。默认要求指定范围的每个码长具备三折和全部预定种子，先在折内对种子等权平均，再对三折等权平均。`--allow-partial` 仅输出已经齐全组合的三折均值；缺折、缺种子的组合保留逐次结果，不生成伪三折均值。单种子标准差为 null。MDVAE 的64维输出需显式选择适用码长；原批量脚本的码长过滤保持不变。
+`--seeds` 指阶段1训练种子；量化拟合种子仍在逐次结果中保存。默认要求指定范围的每个码长具备各折和全部预定种子，先在折内对种子等权平均，再对各折等权平均。`--allow-partial` 仅输出已经齐全组合的各折均值；缺折、缺种子的组合保留逐次结果，不生成伪各折均值。单种子标准差为 null。MDVAE 的64维输出需显式选择适用码长；原批量脚本的码长过滤保持不变。

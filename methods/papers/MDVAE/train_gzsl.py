@@ -1,4 +1,4 @@
-"""MDVAE 固定三折训练和全量编码；不根据查询指标选择模型。"""
+"""MDVAE 固定协议全折训练和全量编码；不根据查询指标选择模型。"""
 import argparse
 import json
 import random
@@ -45,7 +45,7 @@ def train(args):
 		order = rng.permutation(d.train);
 		terms = { };
 		count = 0
-		# 5000 % 64 = 8：保留最后一批，完整覆盖训练锚点。
+		# 保留最后一批，完整覆盖训练锚点。
 		for offset in range(0, len(order), args.batch_size):
 			anchors = order[offset:offset + args.batch_size]
 			if len(anchors) < 2:
@@ -106,14 +106,19 @@ def train(args):
 			assert np.isfinite(result).all() and np.all(np.linalg.norm(result, axis = 1) > 0)
 			embeddings[modality] = result
 	gallery = d.gallery[np.argsort(d.rows[d.gallery])]
-	saved = dict(query_rows = d.rows[d.query], gallery_rows = d.rows[gallery])
+	saved = dict(query_rows=d.rows[d.query], gallery_rows=d.rows[gallery], train_rows=d.rows[d.train])
+	if hasattr(d, "excluded"):
+		saved["excluded_rows"] = d.rows[d.excluded]
 	for mod, e in embeddings.items():
+		saved['train_' + mod + '_embeddings'] = e[d.train]
+		if hasattr(d, 'excluded'):
+			saved['excluded_' + mod + '_embeddings'] = e[d.excluded]
 		saved['query_' + mod + '_embeddings'] = e[d.query]
 		saved['gallery_' + mod + '_embeddings'] = e[gallery]
 	np.savez(output / 'embeddings.npz', **saved)
 	report = dict(
-		complete = True, epochs = args.epochs, steps = total_steps, train_samples = 5000,
-		query = 4000, gallery = len(gallery), history = history, module_parameter_changes = changes,
+		complete = True, epochs = args.epochs, steps = total_steps, train_samples = len(d.train),
+		query = len(d.query), gallery = len(gallery), history = history, module_parameter_changes = changes,
 		checkpoint_reload_exact = True, checkpoint_sha256 = sha(checkpoint), elapsed_seconds = time.time() - start,
 		device = args.device,
 		peak_cuda_allocated_mb = torch.cuda.max_memory_allocated() / 2 ** 20 if args.device.startswith('cuda') else 0
@@ -131,10 +136,10 @@ def train(args):
 if __name__ == '__main__':
 	p = argparse.ArgumentParser();
 	p.add_argument('--dataset', required = True, choices = ['nuswide', 'coco2017', 'mirflickr'])
-	p.add_argument('--fold', type = int, choices = [1, 2, 3], required = True);
+	p.add_argument('--fold', type = int, choices=(1,2,3,4), required = True);
 	p.add_argument('--epochs', type = int, required = True)
 	p.add_argument('--device', default = 'cuda:0');
-	p.add_argument('--seed', type = int, default = 2024)
+	p.add_argument('--seed', type = int, default = 2026)
 	p.add_argument('--latent', type = int, default = 64);
 	p.add_argument('--batch-size', type = int, default = 64)
 	p.add_argument('--features', help = '独立特征目录；省略沿用 CLIP B/16')

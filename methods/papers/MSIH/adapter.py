@@ -36,7 +36,13 @@ def make_plan(a, context):
 	required = context.required
 	if not a.device.startswith('cuda:'):
 		raise ValueError(method + ' 的当前训练实现需要 CUDA 设备')
-	required += [d["heads"] / "metadata.json", d["heads"] / "report.json", d["heads"] / "features"]
+	# 旧缓存可能只留下清单 此时只用冻结主干和当前协议的原始图文
+	cached = context.result.get("protocol", "v2") == "v2" and (d["heads"] / "features").is_dir()
+	if cached:
+		required += [d["heads"] / name for name in ("metadata.json","report.json","features","splits/classes.json")]
+	else:
+		required += [context.c["clip"], d["images"], d["base"]/"samples.jsonl", d["base"]/"texts.jsonl"]
+	context.result["head_source"] = "cache" if cached else "stream"
 	mixup = getattr(a, "token_mixup", "linear")
 	label = method if mixup == "linear" else f"{method}-{mixup}"
 	reconstruction_mode, gan_weight = reconstruction_options(a)
@@ -49,7 +55,7 @@ def make_plan(a, context):
 	context.result["method"] = label
 	commands = [
 		cmd(
-			spec["folder"] + "/main_gzsl.py", "--mode", "train", "--features", d["heads"],
+			spec["folder"] + "/main_gzsl.py", "--mode", "train", "--features", d["heads"], "--head-source", context.result["head_source"],
 			"--splits", d["splits"], "--output", trainout, "--fold", a.fold, "--bits", a.bits or 32,
 			"--seed", a.seed, "--device", a.device, "--epochs", a.epochs or (100 if a.dataset == "coco2017" else 10),
 			"--batch-size", a.batch_size or 128, "--token-mixup", mixup, *reconstruction_args
@@ -75,7 +81,7 @@ def prepare(dataset, c, d, py):
 
 
 def add_arguments(p):
-	p.add_argument("--bits", type = int, choices = (8, 16, 32, 64, 128))
+	p.add_argument("--bits", type = int, choices = (16, 32, 64, 128))
 	p.add_argument("--token-mixup", choices=("linear", "random-head", "response-head"), default="linear")
 	p.add_argument("--epochs", type = int)
 	p.add_argument("--batch-size", type = int)

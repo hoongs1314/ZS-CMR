@@ -1,5 +1,7 @@
 # 评价指标与协议
 
+默认使用 [v1 固定三折](../docs/configuration/protocol_v1.md)。v2 仅供规划，既有材料独立保留，不用于当前实验。
+
 为方法比较提供可复用的评分接口。数据划分、查询范围、相关性和汇总方式以[固定实验指导方案](../零样本跨模态检索固定实验指导方案.md)
 当前版本为准；本文说明代码位置和调用约定。
 
@@ -51,10 +53,4 @@ JFSE、MDVAE、DePro / PuXIM 的当前阶段1入口调用本目录的连续评�
 
 ## 指南 4.2 补充评价
 
-连续表示的 `evaluate_run` 默认同时生成补充评价；原生哈希统一入口与后置 ITQ 在 32 bit 下执行同样流程，其他码长明确标记 `not_required_at_this_code_length`。`supplement.py` 复用冻结表示与公共评分器，分别计算纯未见候选库、排除训练及检查样本的候选库、逐个未见类别，不重新训练或拟合。
-
-运行前必须已通过 `python -m tools.runtime.prepare checks --execute` 恢复公共检查名单；默认从 `ZS_CMR_CHECKS_ROOT/{dataset}/fold_N.npz` 读取，并核对冻结内容签名及样本隔离。共同名单存在不表示基线使用检查标签选参。
-
-结果保存为 `supplement/results.json`，并保存各方向、各场景的逐查询指标及实际候选行号。无查询类别记为 `no_queries` 和缺失指标。主评价完成后先记录 `main_complete=true`；要求的补充评价完成且输入签名保持一致后才写 `complete=true`。缺少名单会在单实验资源检查阶段阻止启动，独立评价也会明确报错。
-
-最小回归验证：`python -m unittest evaluation.test_protocol_evaluation`。测试覆盖 MSIH 有符号码接入、变更候选库后相关数重算、混合查询语义、空类别及完整状态写入。
+v1 主评保留训练和检查样本，候选库排除查询。连续和 32 bit 表示另存纯未见库、剔除训练和检查样本、逐未见类三项补评。后置编码仅在 train 拟合。v1 无需额外编码 excluded。主评沿用并列期望评分，函数名中的 v11 为评分算法历史命名。详见[指南](../零样本跨模态检索固定实验指导方案.md)。

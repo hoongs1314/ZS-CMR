@@ -1,0 +1,616 @@
+{
+  "version": "v2",
+  "plan_sha256": "5e4bda1b2faa13eb13f1a12bedf89cb6cb7ee8cbeb47dcb6e8a5a27244ee87ac",
+  "outer_seed": 2024,
+  "inner_seed": 2025,
+  "datasets": {
+    "nuswide": {
+      "title": "NUS-WIDE",
+      "source_sha256": {
+        "classes.json": "f852f797b8f91757031db45572cd9d7550992940252b596d693ee848986e7bcd",
+        "labels_task.npy": "09ab2f51a9240ef623b9b384ce5fd6bc2124a23fd37bda5ec330cc0055e91d88",
+        "eligible": "2d318e75ac44a42aa26f9915ab7efdce984227c3015bc4bc2b16630d6a87cb43"
+      },
+      "base_sha256": {
+        "samples.jsonl": "8d566b861db24637eddbe309233c66d804ff69b566ea45b75fdc6d4721e784e7",
+        "texts.jsonl": "6f0ae486b63f592cb44a4afae6b08dbd0af883734c9e13e4c87d5b695579c895",
+        "labels.npy": "145ef6225308424f6271ecf1c9665a02b9bc97c8c95fdf69490db26a6afe2c22"
+      },
+      "text_kind": "tags_1k",
+      "removed": [],
+      "groups": {
+        "A": [
+          "lake",
+          "reflection",
+          "sky",
+          "sunset",
+          "tree"
+        ],
+        "B": [
+          "buildings",
+          "clouds",
+          "grass",
+          "ocean",
+          "snow"
+        ],
+        "C": [
+          "flowers",
+          "person",
+          "road",
+          "rocks",
+          "vehicle"
+        ],
+        "D": [
+          "animal",
+          "beach",
+          "mountain",
+          "plants",
+          "water",
+          "window"
+        ]
+      },
+      "heldout": {
+        "A": [
+          "buildings",
+          "clouds",
+          "grass",
+          "ocean",
+          "snow"
+        ],
+        "B": [
+          "lake",
+          "reflection",
+          "sky",
+          "sunset",
+          "tree"
+        ],
+        "C": [
+          "animal",
+          "beach",
+          "mountain",
+          "plants",
+          "water",
+          "window"
+        ],
+        "D": [
+          "flowers",
+          "person",
+          "road",
+          "rocks",
+          "vehicle"
+        ]
+      },
+      "same_image_rows": [
+        [
+          6974,
+          79208
+        ],
+        [
+          34189,
+          126990
+        ],
+        [
+          34729,
+          150166
+        ],
+        [
+          55412,
+          132983
+        ],
+        [
+          122745,
+          238181
+        ]
+      ],
+      "counts": {
+        "eligible_dev_query_gallery": [
+          190421,
+          114251,
+          19044,
+          57126
+        ],
+        "outer": [
+          [
+            66113,
+            48138,
+            11056,
+            954,
+            7034,
+            32902,
+            2799,
+            21425
+          ],
+          [
+            63673,
+            50578,
+            10565,
+            928,
+            7551,
+            31640,
+            2880,
+            22606
+          ],
+          [
+            69316,
+            44935,
+            11552,
+            4233,
+            3259,
+            34703,
+            12684,
+            9739
+          ],
+          [
+            58421,
+            55830,
+            9715,
+            3186,
+            6143,
+            29023,
+            9464,
+            18639
+          ]
+        ],
+        "inner": [
+          [
+            30096,
+            1602,
+            19836,
+            138,
+            419
+          ],
+          [
+            30119,
+            1347,
+            19102,
+            75,
+            227
+          ],
+          [
+            15280,
+            4405,
+            20797,
+            198,
+            593
+          ],
+          [
+            15273,
+            3296,
+            17528,
+            106,
+            321
+          ]
+        ],
+        "minimum": [
+          446,
+          26,
+          420,
+          45,
+          96
+        ]
+      }
+    },
+    "coco2017": {
+      "title": "COCO2017",
+      "source_sha256": {
+        "classes.json": "efcbb5c21741f5e7722efcdd012bd86f0ec66270ae98615db6c56f381123fc5b",
+        "labels_task.npy": "4061c93f8a660890db4a199c82467a59f25bb145d2f919d09ce9e7ee26cdd810",
+        "eligible": "fe3bd15a4673768edaad96c031a182427a8311a2393f09597ea876dbb10b4c84"
+      },
+      "base_sha256": {
+        "samples.jsonl": "b3956f2ebeab10cb9613ce510f511538fa49802d2fd5f544d61c4a74dec94d13",
+        "texts.jsonl": "6c12d902c566e54872458b623299b1c023f03e62eca0a0a2401eda5f74798173",
+        "labels.npy": "f48f528caab3352c4c838f6b6e95c0eba41b7b0c19edc037dde0c2180cb8ed40"
+      },
+      "text_kind": "caption",
+      "removed": [],
+      "groups": {
+        "A": [
+          "backpack",
+          "baseball bat",
+          "baseball glove",
+          "bicycle",
+          "frisbee",
+          "handbag",
+          "horse",
+          "kite",
+          "motorcycle",
+          "person",
+          "skateboard",
+          "skis",
+          "snowboard",
+          "sports ball",
+          "suitcase",
+          "surfboard",
+          "tennis racket",
+          "tie",
+          "umbrella",
+          "wine glass"
+        ],
+        "B": [
+          "airplane",
+          "boat",
+          "bus",
+          "cake",
+          "car",
+          "cat",
+          "cell phone",
+          "chair",
+          "clock",
+          "donut",
+          "fire hydrant",
+          "keyboard",
+          "mouse",
+          "parking meter",
+          "potted plant",
+          "stop sign",
+          "traffic light",
+          "train",
+          "truck",
+          "tv"
+        ],
+        "C": [
+          "bottle",
+          "bowl",
+          "couch",
+          "cow",
+          "cup",
+          "dining table",
+          "fork",
+          "hair drier",
+          "knife",
+          "laptop",
+          "microwave",
+          "oven",
+          "refrigerator",
+          "scissors",
+          "sink",
+          "spoon",
+          "toaster",
+          "toilet",
+          "toothbrush",
+          "vase"
+        ],
+        "D": [
+          "apple",
+          "banana",
+          "bear",
+          "bed",
+          "bench",
+          "bird",
+          "book",
+          "broccoli",
+          "carrot",
+          "dog",
+          "elephant",
+          "giraffe",
+          "hot dog",
+          "orange",
+          "pizza",
+          "remote",
+          "sandwich",
+          "sheep",
+          "teddy bear",
+          "zebra"
+        ]
+      },
+      "heldout": {
+        "A": [
+          "airplane",
+          "boat",
+          "bus",
+          "cake",
+          "car",
+          "cat",
+          "cell phone",
+          "chair",
+          "clock",
+          "donut",
+          "fire hydrant",
+          "keyboard",
+          "mouse",
+          "parking meter",
+          "potted plant",
+          "stop sign",
+          "traffic light",
+          "train",
+          "truck",
+          "tv"
+        ],
+        "B": [
+          "backpack",
+          "baseball bat",
+          "baseball glove",
+          "bicycle",
+          "frisbee",
+          "handbag",
+          "horse",
+          "kite",
+          "motorcycle",
+          "person",
+          "skateboard",
+          "skis",
+          "snowboard",
+          "sports ball",
+          "suitcase",
+          "surfboard",
+          "tennis racket",
+          "tie",
+          "umbrella",
+          "wine glass"
+        ],
+        "C": [
+          "apple",
+          "banana",
+          "bear",
+          "bed",
+          "bench",
+          "bird",
+          "book",
+          "broccoli",
+          "carrot",
+          "dog",
+          "elephant",
+          "giraffe",
+          "hot dog",
+          "orange",
+          "pizza",
+          "remote",
+          "sandwich",
+          "sheep",
+          "teddy bear",
+          "zebra"
+        ],
+        "D": [
+          "bottle",
+          "bowl",
+          "couch",
+          "cow",
+          "cup",
+          "dining table",
+          "fork",
+          "hair drier",
+          "knife",
+          "laptop",
+          "microwave",
+          "oven",
+          "refrigerator",
+          "scissors",
+          "sink",
+          "spoon",
+          "toaster",
+          "toilet",
+          "toothbrush",
+          "vase"
+        ]
+      },
+      "same_image_rows": [],
+      "counts": {
+        "eligible_dev_query_gallery": [
+          122218,
+          73332,
+          12222,
+          36664
+        ],
+        "outer": [
+          [
+            29506,
+            43826,
+            4989,
+            2440,
+            4793,
+            14579,
+            7318,
+            14767
+          ],
+          [
+            38754,
+            34578,
+            6509,
+            1302,
+            4411,
+            19366,
+            3815,
+            13483
+          ],
+          [
+            50261,
+            23071,
+            8383,
+            754,
+            3085,
+            25107,
+            2115,
+            9442
+          ],
+          [
+            46284,
+            27048,
+            7697,
+            1282,
+            3243,
+            23153,
+            3821,
+            9690
+          ]
+        ],
+        "inner": [
+          [
+            9182,
+            1426,
+            8857,
+            21,
+            64
+          ],
+          [
+            9128,
+            2345,
+            11628,
+            61,
+            184
+          ],
+          [
+            20045,
+            1679,
+            15082,
+            26,
+            77
+          ],
+          [
+            20103,
+            1313,
+            13890,
+            9,
+            28
+          ]
+        ],
+        "minimum": [
+          57,
+          3,
+          11,
+          13,
+          23
+        ]
+      }
+    },
+    "mirflickr": {
+      "title": "MIRFlickr-18",
+      "source_sha256": {
+        "classes.json": "b71f06acfa52469f1a6365dafc295bcd5877352518726d1b6562f4e418474885",
+        "labels_task.npy": "46613d910c89b634f8909de25fae6dc4424267b6f1d73e74867addf5227e5589",
+        "eligible": "371ea7024b2515cc823a928cdedaf05d98032cb752e69be946041a4914e4f13a"
+      },
+      "base_sha256": {
+        "samples.jsonl": "e83705ba47a927eea0e7e60b120db6751a131316916d7a5c6122851bd96a9d53",
+        "texts.jsonl": "502f1fc931f89ed773aa03314549c8eb49f864336eed896fe83fe031d1a76537",
+        "labels.npy": "c7ad589b9cce7599eab73626525fe86a8d1cd6ba6ab1a0c800a030fb3f0ef196"
+      },
+      "text_kind": "tags",
+      "removed": [
+        "animals",
+        "people",
+        "plant_life",
+        "water",
+        "transport",
+        "sky"
+      ],
+      "groups": {
+        "A": [
+          "bird",
+          "car",
+          "dog",
+          "flower",
+          "night",
+          "tree"
+        ],
+        "B": [
+          "baby",
+          "female",
+          "food",
+          "indoor",
+          "male",
+          "portrait"
+        ],
+        "C": [
+          "clouds",
+          "lake",
+          "river",
+          "sea",
+          "structures",
+          "sunset"
+        ]
+      },
+      "heldout": {
+        "A": [
+          "baby",
+          "female",
+          "lake",
+          "river"
+        ],
+        "B": [
+          "dog",
+          "flower",
+          "lake",
+          "river"
+        ],
+        "C": [
+          "bird",
+          "dog",
+          "flower",
+          "food"
+        ]
+      },
+      "same_image_rows": [],
+      "counts": {
+        "eligible_dev_query_gallery": [
+          21594,
+          12951,
+          2163,
+          6480
+        ],
+        "outer": [
+          [
+            7315,
+            5636,
+            1238,
+            195,
+            730,
+            3689,
+            577,
+            2214
+          ],
+          [
+            5296,
+            7655,
+            896,
+            630,
+            637,
+            2632,
+            1877,
+            1971
+          ],
+          [
+            6007,
+            6944,
+            1015,
+            313,
+            835,
+            3023,
+            934,
+            2523
+          ]
+        ],
+        "inner": [
+          [
+            2923,
+            255,
+            2194,
+            12,
+            36
+          ],
+          [
+            2275,
+            145,
+            1590,
+            18,
+            55
+          ],
+          [
+            2601,
+            168,
+            1804,
+            22,
+            66
+          ]
+        ],
+        "minimum": [
+          79,
+          5,
+          4,
+          26,
+          46
+        ]
+      }
+    }
+  }
+}

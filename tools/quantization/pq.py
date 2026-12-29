@@ -3,7 +3,7 @@ import numpy as np
 
 
 class ProductQuantizer:
-	def __init__(self, subspaces = 4, centroids = 256, iterations = 50, seed = 2024):
+	def __init__(self, subspaces = 4, centroids = 256, iterations = 50, seed = 2026):
 		self.subspaces = int(subspaces)
 		self.centroids = int(centroids)
 		self.iterations = int(iterations)

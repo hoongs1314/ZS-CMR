@@ -42,31 +42,16 @@ class Corpus:
 		paths = dataset_paths(dataset, data_root)
 		self.base = paths["base"]
 		self.splits = paths["splits"]
-		self.labels = np.load(self.splits / 'labels_task.npy');
-		self.split = dict(np.load(self.splits / f'fold_{fold}.npz'))
+		from tools.data_access.fixed_splits import fixed_split
+		from tools.data_access.fixed_splits import load_pairs
+		self.labels, self.split = fixed_split(self.splits,dataset,fold)
 		self.train, self.query, self.gallery, self.seen, self.unseen = validate_split(self.split, self.labels)
 		self.classes = [x['name'] for x in json.loads((self.splits / 'classes.json').read_text())['columns']]
 		self.rows = np.sort(self.split['eligible']);
-		needed = set(self.rows.tolist())
-		self.samples = { s['row_index']: s for s in map(json.loads, (self.base / 'samples.jsonl').open()) if
-										 s['row_index'] in needed }
-		assert set(self.samples) == needed
-		self.image_root = paths['images'];
-		self.texts = { }
-		if dataset == 'nuswide':
-			tags = np.load(self.base / 'tags_1k.npy', mmap_mode = 'r');
-			vocab = json.loads((self.base / 'tag_vocabulary.json').read_text())
-			assert len(vocab) == 1000
-			for row, s in self.samples.items(): self.texts[row] = [' '.join(vocab[j] for j in np.flatnonzero(tags[row]))]
-		else:
-			kind = 'caption' if dataset == 'coco2017' else 'tags';
-			by_id = { s['sample_id']: r for r, s in self.samples.items() }
-			for t in map(json.loads, (self.base / 'texts.jsonl').open()):
-				if t['sample_id'] in by_id and t['kind'] == kind:
-					row = by_id[t['sample_id']];
-					assert t['text_id'] in self.samples[row]['text_ids']
-					self.texts.setdefault(row, []).append(t['text'])
-		assert all(self.texts.get(r) and all(t.strip() for t in self.texts[r]) for r in self.rows)
+		pairs = load_pairs(dataset,self.base,self.rows,self.splits.parent)
+		self.samples = {p["row_index"]:p for p in pairs}
+		self.texts = {r:p["texts"] for r,p in self.samples.items()}
+		self.image_root = paths["images"]
 		self.transforms = { True: image_transform(True), False: image_transform(False) }
 
 	def image(self, row, train = False):

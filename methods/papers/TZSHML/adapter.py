@@ -3,6 +3,11 @@ from tools.runtime.config import path
 
 def make_plan(a, context):
 	method = context.method
+	# 各档保持原实验的有效位数设定 用两者比值求稀疏率
+	bits = a.bits or 32
+	active = a.active_bits or {16: 1, 32: 2, 64: 3, 128: 6}[bits]
+	if active > bits:
+		raise ValueError("有效位数不能超过总码长")
 	d = context.d
 	out = context.out
 	spec = context.spec
@@ -16,7 +21,7 @@ def make_plan(a, context):
 		cmd(
 			spec["folder"] + "/run_fixed_fold.py", "--splits", d["splits"], "--features", d["tzshml"],
 			"--attributes", d["attributes"], "--fold", a.fold, "--seed", a.seed, "--output", trainout,
-			"--device", a.device, "--active-bits", a.active_bits or 2, "--batch-size", a.batch_size or 1024
+			"--device", a.device, "--active-bits", active, "--sparsity", active / bits, "--batch-size", a.batch_size or 1024
 			)
 	]
 	commands.append(
@@ -44,5 +49,6 @@ def prepare(dataset, c, d, py):
 
 
 def add_arguments(p):
+	p.add_argument("--bits", type=int, choices=(16, 32, 64, 128))
 	p.add_argument("--batch-size", type = int)
 	p.add_argument("--active-bits", type = int, help = "仅 TZSHML 使用作者结构参数，不等同最终码长")

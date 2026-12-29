@@ -7,7 +7,7 @@ sys.path.insert(
 		next(p for p in _RuntimePath(__file__).resolve().parents if (p / '零样本跨模态检索固定实验指导方案.md').is_file())
 		)
 	)
-from tools.runtime.config import settings
+from tools.runtime.config import settings,folds_for,split_dir
 import argparse, json, os
 from pathlib import Path
 import numpy as np
@@ -19,12 +19,14 @@ def main():
 	p.add_argument('--data-root', type = Path, default = (settings()['data']));
 	a = p.parse_args()
 	for ds in ['mirflickr', 'coco2017', 'nuswide']:
-		src = a.data_root / 'processed' / (ds + '_clip_global')
-		splits = a.data_root / 'processed' / (ds + '_splits')
-		out = a.data_root / 'features' / (ds + '_tzshml')
+		src = a.data_root / 'processed' / (ds + '_clip_global_v2')
+		splits = split_dir(ds)
+		out = a.data_root / 'features' / (ds + '_tzshml_v2')
 		rows = np.load(src / 'row_indices.npy');
 		y = np.load(splits / 'labels_task.npy')
-		for fold in [1, 2, 3]:
+		from tools.data_access.fixed_splits import validate_directory
+		validate_directory(ds,splits)
+		for fold in folds_for(ds):
 			with np.load(splits / f'fold_{fold}.npz') as z: sp = dict(z)
 			validate_split(sp, y)
 			assert np.array_equal(rows, np.sort(sp['eligible']))

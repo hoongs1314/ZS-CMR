@@ -1,0 +1,166 @@
+{
+  "columns": [
+    {
+      "column": 0,
+      "source_column": 1,
+      "name": "baby",
+      "v1_column": 1
+    },
+    {
+      "column": 1,
+      "source_column": 2,
+      "name": "bird",
+      "v1_column": 2
+    },
+    {
+      "column": 2,
+      "source_column": 3,
+      "name": "car",
+      "v1_column": 3
+    },
+    {
+      "column": 3,
+      "source_column": 4,
+      "name": "clouds",
+      "v1_column": 4
+    },
+    {
+      "column": 4,
+      "source_column": 5,
+      "name": "dog",
+      "v1_column": 5
+    },
+    {
+      "column": 5,
+      "source_column": 6,
+      "name": "female",
+      "v1_column": 6
+    },
+    {
+      "column": 6,
+      "source_column": 7,
+      "name": "flower",
+      "v1_column": 7
+    },
+    {
+      "column": 7,
+      "source_column": 8,
+      "name": "food",
+      "v1_column": 8
+    },
+    {
+      "column": 8,
+      "source_column": 9,
+      "name": "indoor",
+      "v1_column": 9
+    },
+    {
+      "column": 9,
+      "source_column": 10,
+      "name": "lake",
+      "v1_column": 10
+    },
+    {
+      "column": 10,
+      "source_column": 11,
+      "name": "male",
+      "v1_column": 11
+    },
+    {
+      "column": 11,
+      "source_column": 12,
+      "name": "night",
+      "v1_column": 12
+    },
+    {
+      "column": 12,
+      "source_column": 15,
+      "name": "portrait",
+      "v1_column": 15
+    },
+    {
+      "column": 13,
+      "source_column": 16,
+      "name": "river",
+      "v1_column": 16
+    },
+    {
+      "column": 14,
+      "source_column": 17,
+      "name": "sea",
+      "v1_column": 17
+    },
+    {
+      "column": 15,
+      "source_column": 19,
+      "name": "structures",
+      "v1_column": 19
+    },
+    {
+      "column": 16,
+      "source_column": 20,
+      "name": "sunset",
+      "v1_column": 20
+    },
+    {
+      "column": 17,
+      "source_column": 22,
+      "name": "tree",
+      "v1_column": 22
+    }
+  ],
+  "groups": {
+    "A": [
+      "bird",
+      "car",
+      "dog",
+      "flower",
+      "night",
+      "tree"
+    ],
+    "B": [
+      "baby",
+      "female",
+      "food",
+      "indoor",
+      "male",
+      "portrait"
+    ],
+    "C": [
+      "clouds",
+      "lake",
+      "river",
+      "sea",
+      "structures",
+      "sunset"
+    ]
+  },
+  "heldout": {
+    "A": [
+      "baby",
+      "female",
+      "lake",
+      "river"
+    ],
+    "B": [
+      "dog",
+      "flower",
+      "lake",
+      "river"
+    ],
+    "C": [
+      "bird",
+      "dog",
+      "flower",
+      "food"
+    ]
+  },
+  "removed": [
+    "animals",
+    "people",
+    "plant_life",
+    "water",
+    "transport",
+    "sky"
+  ]
+}

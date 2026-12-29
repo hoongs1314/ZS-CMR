@@ -2,18 +2,21 @@
 import numpy as np
 
 
-def training_pairs(features, split, limit = None, seed = 2024):
+def training_pairs(features, split, limit = None, seed = 2026):
 	from evaluation.api import positions
 	rows = np.asarray(split['train'])
 	if limit is not None:
 		if not 2 <= limit <= len(rows):
 			raise ValueError('fit-limit必须介于2与固定训练数之间')
-		# 仅用于明确标记的pilot；不改变持久化三折索引。
+		# 仅用于明确标记的pilot；不改变持久化v2索引。
 		rows = rows[np.random.default_rng(seed).permutation(len(rows))[:limit]]
-	at = positions(split['gallery'], rows)
-	if np.intersect1d(rows, split['query']).size:
+	at = positions(split['train'], rows)
+	# v1 训练集本来就在图库中，两个协议都严格禁止用查询行拟合
+	from tools.runtime.config import PROTOCOL
+	forbidden = split['query'] if PROTOCOL == 'v1' else np.r_[split['query'],split['gallery']]
+	if np.intersect1d(rows, forbidden).size:
 		raise ValueError('拟合名单与查询重叠')
-	return features['gallery_image'][at], features['gallery_text'][at], rows
+	return features['train_image'][at], features['train_text'][at], rows
 
 
 def matrix(x):

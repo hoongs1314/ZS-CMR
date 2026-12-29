@@ -12,5 +12,5 @@ def make_plan(a, context):
 
 
 def add_arguments(p):
-    p.add_argument('--bits', type=int, choices=(8,16,32,64,128))
+    p.add_argument('--bits', type=int, choices=(16,32,64,128))
     p.add_argument('--epochs', type=int)

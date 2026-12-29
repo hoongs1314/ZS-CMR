@@ -1,0 +1,22 @@
+{
+  "version": "v2",
+  "dataset": "mirflickr",
+  "title": "MIRFlickr-18",
+  "index_space": "global row_index, zero based",
+  "text_kind": "tags",
+  "source_sha256": {
+    "classes.json": "b71f06acfa52469f1a6365dafc295bcd5877352518726d1b6562f4e418474885",
+    "labels_task.npy": "46613d910c89b634f8909de25fae6dc4424267b6f1d73e74867addf5227e5589",
+    "eligible": "371ea7024b2515cc823a928cdedaf05d98032cb752e69be946041a4914e4f13a"
+  },
+  "base_sha256": {
+    "samples.jsonl": "e83705ba47a927eea0e7e60b120db6751a131316916d7a5c6122851bd96a9d53",
+    "texts.jsonl": "502f1fc931f89ed773aa03314549c8eb49f864336eed896fe83fe031d1a76537",
+    "labels.npy": "c7ad589b9cce7599eab73626525fe86a8d1cd6ba6ab1a0c800a030fb3f0ef196"
+  },
+  "outer_seed": 2024,
+  "inner_seed": 2025,
+  "plan_sha256": "5e4bda1b2faa13eb13f1a12bedf89cb6cb7ee8cbeb47dcb6e8a5a27244ee87ac",
+  "partition": "rarest positive, column tie break, Q10/G30/D60, same-image exact-label swaps",
+  "scoring": "v2 scopes; no model scores generated"
+}

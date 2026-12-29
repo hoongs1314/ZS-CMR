@@ -19,14 +19,14 @@ from methods.papers._shared.paired_training import encode_all
 from tools.data_access.checks import validate_checks
 from tools.data_access.fixed_splits import validate_directory
 from tools.experiments.depro_puxim.data import Corpus, digest
-from tools.runtime.config import DATASETS, settings
+from tools.runtime.config import DATASETS, settings, folds_for, MANIFEST_ID
 from .model import BASELINE, LOSS_WEIGHTS
 from .quantization import BITS, ITQ_STEPS, KMEANS_STEPS
 from .scoring import score
 from .summary import summarize
 from .training import WARMUP_EPOCHS, fit, save_model
 
-SEEDS = (2024,)
+SEEDS = (2026,)
 CHECKPOINTS = (10, 20, 40)
 VERSION = "PuXIMH-full-v2"
 CLIP_SHA = "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f"
@@ -62,7 +62,7 @@ def inner_selection(c, inner, output, weights, device, identity):
     if choice.exists():
         return read(choice)["selected_epoch"]
     small = copy.copy(c)
-    check, gallery = inner["check"], inner["inner_gallery"]
+    check, gallery = inner["inner_query_all"], inner["inner_gallery"]
     small.train = inner["inner_train"]
     small.seen = inner["inner_seen_columns"]
     held = inner["heldout_columns"]
@@ -82,7 +82,7 @@ def inner_selection(c, inner, output, weights, device, identity):
             if any(v["unseen_semantics"]["queries"] != len(inner["inner_query"]) for v in metrics.values()):
                 raise ValueError("选轮查询数与固定名单不符")
 
-    state = fit(small, weights, device, 2024, max(CHECKPOINTS), folder, validate, dict(identity, stage="inner"))
+    state = fit(small, weights, device, 2026, max(CHECKPOINTS), folder, validate, dict(identity, stage="inner"))
     candidates = []
     for epoch in CHECKPOINTS:
         scores = read(folder / str(epoch) / "adc" / "directions.json")
@@ -155,7 +155,7 @@ def run_fold(dataset, fold, seeds, root, weights):
     else:
         epochs = inner_selection(c, inner, output, weights, device, identity)
     for seed in seeds:
-        formal(c, inner["check"], output / f"seed{seed}", weights, device, epochs, seed,
+        formal(c, c.split, output / f"seed{seed}", weights, device, epochs, seed,
                dict(identity, stage="formal", seed=seed))
 
 
@@ -174,8 +174,8 @@ def configuration(args):
     folders = ("methods/ours/PuXIMH", "evaluation", "tools/quantization", "tools/experiments/pq",
                "tools/experiments/posthoc", "methods/papers/PuXIM", "methods/papers/_shared",
                "tools/experiments/depro_puxim", "tools/data_access", "tools/runtime")
-    return dict(method=VERSION, datasets=args.datasets, folds=args.folds, seeds=args.seeds, bits=list(BITS),
-                inner_checkpoints=list(CHECKPOINTS), inner_seed=2024, inner_selection="32-bit PQ-ADC",
+    return dict(method=VERSION, protocol="v2", manifest_id=MANIFEST_ID, datasets=args.datasets, folds={d:list(folds_for(d,args.folds)) for d in args.datasets}, seeds=args.seeds, bits=list(BITS),
+                inner_checkpoints=list(CHECKPOINTS), inner_seed=2026, inner_selection="32-bit PQ-ADC",
                 warmup_epochs=WARMUP_EPOCHS, itq_init_steps=ITQ_STEPS, kmeans_init_steps=KMEANS_STEPS,
                 batch_pairs=batch, student_lr=1e-5, new_modules_lr=1e-4, weight_decay=.001, losses=LOSS_WEIGHTS,
                 pq_centroids=256, pq_block_width=8, pq_temperature=2., primary="PQ-ADC",
@@ -192,7 +192,7 @@ def main():
     gpu.add_argument("--devices", nargs="+", help="每个设备独立训练一折，例如 cuda:0 cuda:1")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--datasets", nargs="+", choices=DATASETS, default=["mirflickr", "coco2017", "nuswide"])
-    p.add_argument("--folds", nargs="+", type=int, choices=(1, 2, 3), default=[1, 2, 3])
+    p.add_argument("--folds", nargs="+", type=int, choices=(1,2,3,4), default=None)
     p.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     p.add_argument("--resume", action="store_true", help="按同一配置、数据和代码签名续跑")
     p.add_argument("--paired-baseline-reference", type=Path, metavar="FULL_RUN",
@@ -205,7 +205,7 @@ def main():
     if not torch.cuda.is_available():
         p.error("PyTorch 未检测到 CUDA")
     devices = [f"cuda:{d.index if d.index is not None else torch.cuda.current_device()}" for d in devices]
-    for values in (args.datasets, args.folds, args.seeds, devices):
+    for values in (args.datasets, args.folds or [], args.seeds, devices):
         if len(values) != len(set(values)):
             p.error("数据集、折、种子和设备各自应唯一")
     if any(seed < 0 or seed >= 2**32 for seed in args.seeds):
@@ -227,7 +227,7 @@ def main():
             epochs = {}
             for ds in args.datasets:
                 epochs[ds] = {}
-                for fold in args.folds:
+                for fold in folds_for(ds,args.folds):
                     folder = ref / ds / f"fold{fold}"
                     epoch = read(folder / "selection.json")["selected_epoch"]
                     if epoch not in CHECKPOINTS or any(read(folder / f"seed{s}" / "complete.json")["epochs"] != epoch for s in args.seeds):
@@ -246,7 +246,7 @@ def main():
         if len(devices) == 1:
             use_device(devices[0])
             for dataset in args.datasets:
-                for fold in args.folds:
+                for fold in folds_for(dataset,args.folds):
                     run_fold(dataset, fold, args.seeds, root, weights)
         else:
             ctx = mp.get_context("spawn")
@@ -255,7 +255,7 @@ def main():
                 names.put(device)
             with ProcessPoolExecutor(len(devices), mp_context=ctx, initializer=initialize_worker, initargs=(names,)) as pool:
                 for dataset in args.datasets:
-                    jobs = [pool.submit(run_fold, dataset, fold, args.seeds, root, weights) for fold in args.folds]
+                    jobs = [pool.submit(run_fold, dataset, fold, args.seeds, root, weights) for fold in folds_for(dataset,args.folds)]
                     for job in jobs:
                         job.result()
                     summarize(root, [dataset], args.folds, args.seeds, target=root / dataset / "summary.json")

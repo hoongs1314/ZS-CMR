@@ -1,4 +1,4 @@
-[本项目 COCO/NUS-WIDE 固定三折配置与运行说明](README_GZSL.md)
+[本项目 三个数据集 v1 固定划分配置与运行说明](README_GZSL.md)
 
 # Code_JFSE
 

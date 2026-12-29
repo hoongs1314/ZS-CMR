@@ -25,7 +25,7 @@ def main():
 	assert sha(a.output / 'model_delta.pt') == cfg['checkpoint_sha256']
 	for file, expected in cfg['provenance']['sha256'].items(): assert sha(file) == expected, file
 	evaluate_run(
-		a.output, (settings()['processed']) / (cfg['dataset'] + '_splits'),
+		a.output, settings()['split_source'] / cfg['dataset'],
 		cfg['dataset'], cfg['fold'], cfg['method'].replace('+ITQ', ''), a.evaluation_output, a.device, cfg['seed']
 		)
 

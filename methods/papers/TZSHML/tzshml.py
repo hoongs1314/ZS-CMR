@@ -105,7 +105,7 @@ class Parameters:
 	alpha9: float = .1
 	regularization: float = 1.
 	theta: float = 1.
-	seed: int = 2024
+	seed: int = 2026
 
 	@property
 	def code_dimension(self):

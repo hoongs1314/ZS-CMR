@@ -84,7 +84,14 @@ def score(head, features, rows, query, gallery, labels, seen, unseen, device, ou
         elif bits == 32 and check is not None:
             timing[direction] = search_timing(pq, q, codes)
 
-    split = dict(query=query, gallery=gallery, train=train, seen_columns=seen, unseen_columns=unseen)
+    split = check
+    if bits == 32 and check is not None:
+        indices = positions(rows, split["excluded"])
+        for modality in ("image","text"):
+            values = np.concatenate([project(modality,indices[i:i+512]) for i in range(0,len(indices),512)])
+            adc_features["excluded_"+modality] = values
+            if hamming_out is not None:
+                binary_features["excluded_"+modality] = np.where(values>=0,1,-1).astype(np.int8)
     adc_identity = dict(representation="pq_adc", comparison_group="PQ-ADC", hamming_main_table_eligible=False,
                         ranking="squared_euclidean_adc_float64", query_bytes_per_item=bits * 4,
                         codebook_bytes=pq.codebooks.nbytes, occupied_centroids_per_subspace=books_used)
