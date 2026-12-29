@@ -1,5 +1,8 @@
 # 方法实现
 
+> 公共单次入口默认使用 [v1 固定三折](../docs/configuration/protocol_v1.md)。仅支持 v2 的独立入口保留作规划参考，不用于当前实验。
+后续零样本图文检索的内层检查、选头、正式训练、消融和后置拟合统一使用种子 2026，每折一次。禁止沿用旧训练种子和旧模型。固定 v1 划分及生成种子保持不变。
+
 按来源组织文献方法和自研网络。每个方法独立维护环境、训练入口和适配说明。
 
 本文中的子目录路径相对 `methods/`；文献表中的脚本名相对该方法目录。
@@ -10,7 +13,7 @@
 |-------------------------|--------------------------------|--------------------------------------------------------------|
 | `papers/`               | 文献源码及其本项目适配                    | 在下表选择方法，阅读项目适配说明。                                            |
 | [hash/](hash/README.md) | IDGH、DPBE、DDSPH、KDPH 原始训练与迁移测试 | 阅读训练协议和当前准备状态。                                               |
-| `ours/`（新增方法时创建）        | 本项目自研网络；当前尚无实现                 | 按[方法对接](../docs/configuration/method_integration.md)建立独立子目录。 |
+| `ours/` | 本项目自研网络 | [MSIH 自研系列和 Budget16 全码长](ours/MSIH/README.md) · [DeepITQPQ](ours/DeepITQPQ/) · [PuXIMH](ours/PuXIMH/) · [方法对接](../docs/configuration/method_integration.md) |
 
 ## 文献入口
 
@@ -18,8 +21,8 @@
 
 | 方法                                                  | 说明                          | 主要入口                                    |
 |-----------------------------------------------------|-----------------------------|-----------------------------------------|
-| [MSIH](papers/MSIH/README.md)                       | 广义跨模态哈希及固定三折适配              | `main_gzsl.py`、`run_experiments.py`     |
-| [JFSE](papers/Code_JFSE/README_GZSL.md)             | 合成表示、固定三折连续检索适配             | `run_gzsl.py`、`run_full_experiments.py` |
+| [MSIH](papers/MSIH/README.md)                       | 广义跨模态哈希及v1 三折适配              | `run_experiment.py`、`main_gzsl.py`     |
+| [JFSE](papers/Code_JFSE/README_GZSL.md)             | 合成表示、v1 三折连续检索适配             | `run_experiment.py`、`run_gzsl_torch.py` |
 | [MDVAE](papers/MDVAE/README_GZSL.md)                | 第三方参考结构及连续检索适配              | `run_experiments.py`、`evaluate_gzsl.py` |
 | [TZSHML](papers/TZSHML/README.md)                   | 作者 MATLAB 实现的 Python 移植     | `run_fixed_fold.py`                     |
 | [ZSDH_ACC](papers/ZSDH_ACC/README_GZSL.md)          | MATLAB/Octave 方法及固定数据接入     | `run_gzsl.m`                            |
@@ -28,7 +31,7 @@
 | [CSD](papers/CSD/README.md)                         | 交叉借鉴，当前为 KIT-ML 检索代码        | `train.py`；尚未接入图文固定实验                   |
 | [Uni-Retrieval](papers/Uni-Retrieval/ADAPTATION.md) | ACL 2025 对比候选；提示路径核心实现待补齐   | `prepare_check.py`；不可正式训练               |
 | [STNET](papers/STNET/ADAPTATION.md)                 | AAAI 2024 条件对比候选；完整草图交互实现缺失 | `prepare_check.py`；不可正式训练               |
-| [普通哈希](hash/README.md)                              | 作者原始训练后在本项目三折迁移测试           | 作者入口待核验；迁移入口待接入                         |
+| [普通哈希](hash/README.md)                              | 作者原始训练后在本项目各折迁移测试           | 作者入口待核验；迁移入口待接入                         |
 
 ## 开始实验
 

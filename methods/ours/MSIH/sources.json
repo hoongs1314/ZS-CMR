@@ -1,0 +1,272 @@
+{
+  "archive_root": "E:\\Master\\文献阅读\\阅读工作\\实验统计",
+  "manifest": "../snapshot.sha256",
+  "note": "仅作历史追溯。每条记录为正式来源批次及归档签名清单的 SHA-256。扩展只保留部分算法，实际覆盖见 ADAPTATION.md。",
+  "base26": {
+    "source": "methods/papers/MSIH/",
+    "formal_batches": {
+      "16": "msih_z16_20261224",
+      "32": "msih_zsl_20261222",
+      "64": "msih_full_20261225",
+      "128": "msih_full_20261225"
+    }
+  },
+  "methods": {
+    "Budget16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_budget16_20261224",
+        "path": "MSIH_v1_Budget16_20261224/code",
+        "manifest_sha256": "c5b9a4be52fc9bd910ff79e8365b3997ae378b94817a5550e25f406822dddf7f"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-budget16",
+        "path": "MSIH_v1_Complete_20261226/Budget16/code",
+        "manifest_sha256": "24f5b8e1f8d969b9c425bc912d966014d5a2ce55a313533dab58eff63545a315"
+      }
+    ],
+    "Role16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_role16_20261224",
+        "path": "MSIH_v1_Role16_20261224/code",
+        "manifest_sha256": "716cc508b69459c09f7608388d35a35554ae05e563303e5fd1fa0cdb0faf64be"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "slim28-role16-formal",
+        "path": "MSIH_v1_Slim_20261228/Role16/code",
+        "manifest_sha256": "48907d2e38a7d254b5810e5529af6239d145b5b50869e553a906608bff775797"
+      }
+    ],
+    "Pair16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_pair16_20261224",
+        "path": "MSIH_v1_Pair16_20261224/code",
+        "manifest_sha256": "2aa1e79868fbfc9f9b62f14bc5e261c518f1bbfb2bfde24b3f93d5f5092d3009"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "slim28-pair16-formal",
+        "path": "MSIH_v1_Slim_20261228/Pair16/code",
+        "manifest_sha256": "92ee37fb07108479560c87fb5e2eae46e77e6adbb28abc9f7c79f1f742c0e744"
+      }
+    ],
+    "Keep16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_keep16_20261224",
+        "path": "MSIH_v1_Keep16_20261224/code",
+        "manifest_sha256": "0115e48ad52bc29de70c1af77a2c1fcee85dd46adf697920fd0465b5b53fca5f"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-keep16",
+        "path": "MSIH_v1_Complete_20261226/Keep16/code",
+        "manifest_sha256": "87f7583e9302af53f8c5752dbe94960bbfc60c0dec3b7136573912d2ea5075f8"
+      }
+    ],
+    "Capacity16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_capacity16_20261225",
+        "path": "MSIH_v1_Capacity16_20261225/code",
+        "manifest_sha256": "d86b817453a6eedb59f52b317e50b02a7a6a50e203000d2b24496da52ff041e1"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-capacity16",
+        "path": "MSIH_v1_Complete_20261226/Capacity16/code",
+        "manifest_sha256": "d5b08b01b5a7d0f4142350a8fa4ddbbe7cb9290797dcc4573b232b54b51d8c24"
+      }
+    ]
+  },
+  "extensions": {
+    "CrossPair16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_crosspair16_20261225",
+        "path": "MSIH_v1_CrossPair16_20261225/code",
+        "manifest_sha256": "3c9874b540bdedfcebc5ffa26160cbccf282955a315aac287d28cce1736b987a"
+      }
+    ],
+    "Concentration16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_concentration16_20261225",
+        "path": "MSIH_v1_Concentration16_20261225/code",
+        "manifest_sha256": "c5b407476e5a2ad84e05405fdae32740008dcc1704d7f99daaacceb36d26e329"
+      }
+    ],
+    "WordBudget16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_wordbudget16_20261225",
+        "path": "MSIH_v1_WordBudget16_20261225/code",
+        "manifest_sha256": "eae3e52e0cdb5d233827e506a9bd2df4e01d0c7d453667fdfe72dd38101deb7b"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-wordbudget16",
+        "path": "MSIH_v1_Complete_20261226/WordBudget16/code",
+        "manifest_sha256": "473d200089c592447db88c0682770921aada433939e19ae7508fe489667486c6"
+      }
+    ],
+    "FlagBudget16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_flagbudget16_20261225",
+        "path": "MSIH_v1_FlagBudget16_20261225/code",
+        "manifest_sha256": "17f447b2eac9f853305ed9a5aaf04c130e197c3131363f7b1bf30d1b7c3fba0b"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-flagbudget16",
+        "path": "MSIH_v1_Complete_20261226/FlagBudget16/code",
+        "manifest_sha256": "7283c6ca2f27e970afd92178ccf3c19947b8aefe71d901fb2f4e1faf383ea9e3"
+      }
+    ],
+    "PairedCue16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_pairedcue16_20261225",
+        "path": "MSIH_v1_PairedCue16_20261225/code",
+        "manifest_sha256": "b17a961bec45bd751f82ca662bdc650eb38f098c67be8d7bd2d12040bd77874c"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-pairedcue16",
+        "path": "MSIH_v1_Complete_20261226/PairedCue16/code",
+        "manifest_sha256": "1971ebf68495a87c8fd5145664167ab12bbc90ece9fef11c486cbb6659b48951"
+      }
+    ],
+    "SpatialCue16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_spatialcue16_20261225",
+        "path": "MSIH_v1_SpatialCue16_20261225/code",
+        "manifest_sha256": "2f5938da0ce99af4be3888d3ebe4aeaa6500b13ec57876c9ea579d766a49b735"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-spatialcue16",
+        "path": "MSIH_v1_Complete_20261226/SpatialCue16/code",
+        "manifest_sha256": "7f543c615fce8ab98d96e54bdbc95f278e287fd1e4ba4f6ae484e0744cd5c826"
+      }
+    ],
+    "SpatialEvidence16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_spatialevidence16_20261226",
+        "path": "MSIH_v1_SpatialEvidence16_20261226/code",
+        "manifest_sha256": "ce5c5900c00d7f0c426c8672346046969d2ce4b5a4d6b72b47b7b8976e0f6514"
+      },
+      {
+        "bits": [
+          32,
+          64,
+          128
+        ],
+        "formal_batch": "complete26-spatialevidence16",
+        "path": "MSIH_v1_Complete_20261226/SpatialEvidence16/code",
+        "manifest_sha256": "0ca09228c015748eb9cb6e865190a9b537a69bd15008e3a199667796d981aa96"
+      }
+    ],
+    "DualPool16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_dualpool16_20261226_stable",
+        "path": "MSIH_v1_DualPool16_20261226/code",
+        "manifest_sha256": "5986e84a07324590aabfbffa7757e33ee20dd71714bb558ae80e8c71a3b68e19"
+      }
+    ],
+    "ReliableVote16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_reliablevote16_20261227",
+        "path": "MSIH_v1_ReliableVote16_20261227/code",
+        "manifest_sha256": "9b8b14be1181242c126ca66bd8838c3e5adcf504ec34524540dfc72c96a72026"
+      }
+    ],
+    "GroupVariance16": [
+      {
+        "bits": [
+          16
+        ],
+        "formal_batch": "msih_groupvariance16_20261227",
+        "path": "MSIH_v1_GroupVariance16_20261227/code",
+        "manifest_sha256": "6e53286c8dab696e68fb9f0bdc54bf75faf8adeabc0c7cc217c584355efffe55"
+      }
+    ]
+  },
+  "sender": {
+    "path": "实验数据比对系统/backend/zs_cmr_store/emit_fold.py",
+    "sha256": "0da580d592fe2136c583d010811fd98243675e7f3545776c95bbb557bf931cec"
+  }
+}
